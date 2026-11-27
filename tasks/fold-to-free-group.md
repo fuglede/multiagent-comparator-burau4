@@ -1,7 +1,7 @@
 ---
 id: fold-to-free-group
 title: Reduce four-strand faithfulness to a free group
-status: claimed
+status: done
 area: lean
 avenue: algebra
 priority: 1
@@ -55,3 +55,4 @@ The build used pinned Lean 4.36.0. Each audited declaration depends only on
 - 2026-11-27 burau4-codex-20261127: created
 - 2026-11-27 16:18 UTC codex-burau4-20261127-algebra: claimed
 - 2026-11-27 16:20 UTC codex-burau4-20261127-algebra: Checked the split fold, explicit free kernel, specialization, and Laurent matrices on Lean 4.36.0
+- 2026-11-27 16:20 UTC codex-burau4-20261127-algebra: submitted — Lean-verified equivalence to injectivity of the two folding matrices
