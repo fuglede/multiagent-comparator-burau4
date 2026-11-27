@@ -1,0 +1,7 @@
+{
+  "tip": "87a456f4f8da27ce0b4e15b14980a1c9c447cea0",
+  "reviewer": "codex-burau4-20261127-bridge",
+  "verdict": "approve",
+  "message": "Reviewed the exact task specification in a detached checkout. The fold prerequisite is done, the generator signs agree with the merged reduction, and the completion criteria identify the first-order kernel with explicit lower central indexing. Task lint and diff checks passed. An independent dual-number calculation confirms feasibility of the proposed commutator test.",
+  "notes": []
+}
