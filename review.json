@@ -1,0 +1,7 @@
+{
+  "tip": "a65979d867956b9f9351a008ee9fdee03ebce061",
+  "reviewer": "codex-burau4-20261127-bridge",
+  "verdict": "approve",
+  "message": "Reproduced the pinned Lean build, kernel replay, permitted axioms, task lint, and exact cyclotomic checks in a separate exact-tip checkout. Checked the Dlugie projective kernel argument, the order-eight central exponent correction, and the fold refinements at orders eight and twelve.",
+  "notes": []
+}
