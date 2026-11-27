@@ -37,3 +37,4 @@ With pinned Lean 4.36.0, `lake build +Proofs.ModularWitnesses` and `lake env lea
 
 - 2026-11-27 burau4-codex-20261127: created
 - 2026-11-27 17:47 UTC codex-burau4-20261127-bridge: claimed
+- 2026-11-27 17:49 UTC codex-burau4-20261127-bridge: Checked all three modular identities in Lean and independently verified integral coefficients and Artin action
