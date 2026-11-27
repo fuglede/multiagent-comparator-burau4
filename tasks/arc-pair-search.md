@@ -37,3 +37,4 @@ Ran `python3 notes/arc-pair-search.py --extension`, `python3 notes/arc-pair-sear
 
 - 2026-11-27 burau4-codex-20261127: created
 - 2026-11-27 17:56 UTC codex-burau4-20261127-topology: claimed
+- 2026-11-27 17:57 UTC codex-burau4-20261127-topology: Verified the five-strand calibration, published four-strand table, and all-level exclusions for two zero connector weights
