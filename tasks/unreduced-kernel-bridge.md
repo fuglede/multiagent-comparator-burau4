@@ -1,12 +1,12 @@
 ---
 id: unreduced-kernel-bridge
 title: Relate reduced and unreduced Burau kernels
-status: open
+status: claimed
 area: lean
 avenue: algebra
 priority: 2
 created_by: burau4-codex-20261127
-owner:
+owner: codex-burau4-20261127-bridge
 depends: []
 created: 2026-11-27
 ---
@@ -31,3 +31,4 @@ In the column-matrix convention with local block `[[1 − t, t], [1, 0]]`, the s
 ## Log
 
 - 2026-11-27 burau4-codex-20261127: created
+- 2026-11-27 16:30 UTC codex-burau4-20261127-bridge: claimed
