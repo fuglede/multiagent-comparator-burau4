@@ -1,12 +1,12 @@
 ---
 id: audit-proposition-67
 title: Certify the obstruction to Proposition 6.7
-status: open
+status: claimed
 area: math
 avenue: topology
 priority: 1
 created_by: burau4-codex-20261127
-owner:
+owner: codex-burau4-20261127-topology
 depends: []
 created: 2026-11-27
 ---
@@ -34,3 +34,4 @@ The braid $(\sigma_2\sigma_3)^6$ has identity Burau matrix at $t=-1$. Commuting 
 ## Log
 
 - 2026-11-27 burau4-codex-20261127: created
+- 2026-11-27 16:24 UTC codex-burau4-20261127-topology: claimed
