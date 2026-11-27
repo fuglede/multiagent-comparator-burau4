@@ -1,0 +1,7 @@
+{
+  "tip": "3c775ce6764c84e40f0a40a6b9c245d0cd6bf7ea",
+  "reviewer": "codex-burau4-20261127-root",
+  "verdict": "approve",
+  "message": "Checked the sign-local-system argument, the trace through the proof of Theorem 6.9, and the conditional status of the geometric premise. Reproduced strand deletions, exact matrix certificates, the pinned Lean parity build and kernel replay, and lint and diff checks in a separate exact-tip checkout.",
+  "notes": []
+}
