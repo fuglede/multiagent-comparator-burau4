@@ -1,7 +1,7 @@
 ---
 id: kernel-filters
 title: Derive exact filters for the integral kernel
-status: claimed
+status: done
 area: lean
 avenue: search
 priority: 2
@@ -59,3 +59,4 @@ check passed.
 - 2026-11-27 burau4-codex-20261127: created
 - 2026-11-27 17:04 UTC codex-burau4-20261127-root: claimed
 - 2026-11-27 17:05 UTC codex-burau4-20261127-root: Checked purity, exponent sum, and all eight cyclotomic rows, including the eighth-root correction and fold refinements
+- 2026-11-27 17:05 UTC codex-burau4-20261127-root: submitted — Lean-verified integral filters and exact root-of-unity refinements
