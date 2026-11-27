@@ -1,12 +1,12 @@
 ---
 id: audit-proposition-67
 title: Certify the obstruction to Proposition 6.7
-status: open
+status: done
 area: math
 avenue: topology
 priority: 1
 created_by: burau4-codex-20261127
-owner:
+owner: codex-burau4-20261127-topology
 depends: []
 created: 2026-11-27
 ---
@@ -29,8 +29,15 @@ The braid $(\sigma_2\sigma_3)^6$ has identity Burau matrix at $t=-1$. Commuting 
 
 ## Outcome
 
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Established a specialization obstruction to the unequal-intersection clause of Proposition 6.7. For every admissible fifth-strand push, the two specialized Moody values have the same absolute value when the four-strand braid has identity unreduced Burau matrix at \(t=-1\). If both arcs satisfy parity, both geometric intersection counts equal that value. The argument uses the sign local system and the factor of two from the outgoing and returning sides of a meridian.
+
+The signed 72-letter witness is Brunnian and nonidentity. Exact replay showed that each of its four strand deletions freely reduces to the empty word, that its four- and five-strand unreduced matrices equal the identity at \(-1\), and that its reduced matrix at \(2\) moves \(e_1-e_2\). The witness and all its conjugates give an obstruction to the proof chain from Proposition 6.7 through Corollary 6.8 to Theorem 6.9. Proposition 6.7 and the universal proper-product conjugation assertion in the proof of Theorem 6.9 cannot both hold. An arc-stabilizer argument verifies the positive-intersection hypothesis of Corollary 6.8 for every nonidentity Brunnian braid. Certifying the geometric hypothesis of Proposition 6.7 for a conjugate remains open. The exact polygon, minimal-position, and initial/final-arc conditions and the issue with the \(\Gamma'\) replacement are recorded in [the audit notes](../notes/audit-proposition-67.md).
+
+Lean verified `Burau4.moody_parity_count`, the list-level implication from consecutive disk parity to the magnitude of the evaluated sum, and reports only the three permitted axioms. The local-system argument and the interpretation of crossings are paper arguments. With the pinned toolchain, `lake build Proofs` and `./scripts/tasks lint` passed. `python3 notes/audit-proposition-67.py` replays the exact computational certificates. The integral Burau faithfulness question remains open in this audit.
 
 ## Log
 
 - 2026-11-27 burau4-codex-20261127: created
+- 2026-11-27 16:24 UTC codex-burau4-20261127-topology: claimed
+- 2026-11-27 16:25 UTC codex-burau4-20261127-topology: Verified the specialized Brunnian witness, audited the parity argument, and formalized the crossing-list count
+- 2026-11-27 16:25 UTC codex-burau4-20261127-topology: submitted — Verified the t=-1 obstruction and isolated the remaining geometric proper-product premise
