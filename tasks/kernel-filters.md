@@ -27,7 +27,32 @@ At $t=1$, the four-strand reduced representation factors through the faithful ac
 
 ## Outcome
 
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+**Lean-verified.** `Burau4.kernel_permutation_and_exponent_sum` proves that
+every integral Burau kernel braid is pure and has signed Artin exponent sum
+zero. Its permutation proof uses the action at `t = 1` on four distinct
+vectors in the reflection representation. It reuses the determinant lemma
+from the split-fold reduction. Lean also verifies the integral matrices for
+the full twists on the first three strands and on all four strands,
+as well as the two-dimensional full-twist matrix on three strands.
+
+The [research notes](../notes/kernel-filters.md) tabulate the eight
+root-of-unity kernel conditions from Dlugie, give the exact substitution
+`t = -q`, and check the generator orders from the matrix formulas. The
+subgroup containment claims use Theorem 1.3 and the proof of Corollary 1.4.
+The notes distinguish the three-strand exponent `j` from the four-strand
+exponent `ell`, explain the omitted three-strand generator when `d = 5`,
+and give the central order 2 at `d = 8` from the proof's scalar-order
+formula alongside the printed value 4. A paper calculation with the
+folded three-strand specialization separates the two specialized kernel
+descriptions and gives stronger integral constraints at `d = 8` and
+`d = 12`. The eight rows give exact cyclotomic residue tests.
+
+With pinned Lean 4.36.0, `lake build +Proofs.KernelFilters`,
+`lake env leanchecker Proofs.KernelFilters`, and the axiom checks passed.
+All four audited results depend only on `propext`, `Classical.choice`,
+and `Quot.sound`. The exact cyclotomic replay
+`python3 notes/kernel-filters.py`, task lint, and the staged diff
+check passed.
 
 ## Log
 
