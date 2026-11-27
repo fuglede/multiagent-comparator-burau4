@@ -135,7 +135,7 @@ These particular transitions also work over $\mathbb Z/p\mathbb Z$
 for every $p>1$, since the leading coefficient changes only by sign.
 
 The matrix-level orbit result is Lean-verified by
-\`Burau4.CubePingPong.unitTurnProduct_ne_one\`. This proof represents a
+`Burau4.CubePingPong.unitTurnProduct_ne_one`. This proof represents a
 scaled state by polynomials with the prescribed coefficients and compares
 constant terms. The passage from cyclic free-group words to the signed
 matrix blocks is the paper argument above.
@@ -148,7 +148,7 @@ decrease degree while preserving any positive first-coordinate gap.
 In contrast, $KJ$ fixes the explicit gap-one vector
 $(1-t+t^2,t^2-t,t^2)$, so the entire first-dominant region cannot see a
 strict decrease for every word. The displayed identities and the fixed
-vector check are certified in \`Proofs/UnitSyllables.lean\`.
+vector check are certified in `Proofs/UnitSyllables.lean`.
 
 ## Every signed syllable of absolute exponent two
 
@@ -195,7 +195,7 @@ its cube and using $W^mD(1,0)=D(1,m)$. The cyclic conjugation above
 therefore detects every signed mixed word whose syllables all have
 absolute exponent exactly two.
 
-## Higher even syllables
+## Higher powers on one orientation and mixed even syllables
 
 The square argument allows larger powers on one turn orientation.
 The same calculation of $KM^r$ starts with $D(a,0)$ as well as with
@@ -226,10 +226,10 @@ and larger even exponents.
 
 ## Verification
 
-The independent rational-cone proof in \`Proofs/LongSyllables.lean\` adapts
+The independent rational-cone proof in `Proofs/LongSyllables.lean` adapts
 the companion project's module to this challenge's folding basis. Lean
-checks \`Burau4.LongSyllables.powers_injective\` for any independently chosen
-exponents at least three. It also checks \`square_cross_iff\`, which describes
+checks `Burau4.LongSyllables.powers_injective` for any independently chosen
+exponents at least three. It also checks `square_cross_iff`, which describes
 exactly which oriented square turns map an entire rational cone into the
 next one. These analytic cones are evaluated at the exact rational
 specialization $t=-10$. The Laurent valuation arguments above establish
