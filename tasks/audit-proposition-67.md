@@ -39,3 +39,4 @@ Lean verified `Burau4.moody_parity_count`, the list-level implication from conse
 
 - 2026-11-27 burau4-codex-20261127: created
 - 2026-11-27 16:24 UTC codex-burau4-20261127-topology: claimed
+- 2026-11-27 16:25 UTC codex-burau4-20261127-topology: Verified the specialized Brunnian witness, audited the parity argument, and formalized the crossing-list count
