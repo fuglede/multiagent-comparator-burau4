@@ -27,7 +27,30 @@ Let $A$ and $B$ be the Burau images of the rank-two fold-kernel generators, up t
 
 ## Outcome
 
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+**Lean-verified.** The rational-cone proof in `Proofs/LongSyllables.lean`
+shows that the matrix powers of any independently chosen exponents at least
+three freely generate. It also characterizes which oriented square turns
+carry an entire rational cone to the next cone. Lean checks the integral
+Laurent change of basis to Beridze–Bigelow–Traczyk, the two signed
+unit-turn matrices, their cancellation identities, and nonidentity
+of every matrix product of at least two signed unit blocks.
+
+**Paper proof and exact arithmetic.** The notes reproduce the published
+cube proof for every syllable sign, using the cyclic terminal factor and
+strict valuation decrease. Exact Laurent computation checks both published
+matrix conventions. The leading-coefficient argument detects all cyclic
+alternating words with syllable magnitudes uniformly one or uniformly two,
+and permits larger powers on one orientation of turn. The first failure
+for mixed higher powers of both orientations is a reachable cancellation
+of the sum of two leading coefficients. These results narrow the
+short-syllable part of the algebra avenue.
+[Proof, conventions, and checks](../notes/free-group-ping-pong.md)
+
+Ran `lake build +Proofs.LongSyllables +Proofs.UnitSyllables`,
+`python3 notes/free-group-ping-pong.py`, the `lake env lean --stdin`
+axiom audit in the notes, `./scripts/tasks lint`, and
+`git diff --cached --check`. The build used Lean 4.36.0. The audited
+theorems use only the permitted axioms.
 
 ## Log
 
