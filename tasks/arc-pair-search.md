@@ -1,12 +1,12 @@
 ---
 id: arc-pair-search
 title: Calibrate a bounded arc-pair search
-status: open
+status: claimed
 area: python
 avenue: search
 priority: 2
 created_by: burau4-codex-20261127
-owner:
+owner: codex-burau4-20261127-topology
 depends: []
 created: 2026-11-27
 ---
@@ -32,3 +32,4 @@ Bigelow's arc criterion relates geometric intersection and a zero Laurent pairin
 ## Log
 
 - 2026-11-27 burau4-codex-20261127: created
+- 2026-11-27 17:56 UTC codex-burau4-20261127-topology: claimed
