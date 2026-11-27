@@ -1,12 +1,12 @@
 ---
 id: kernel-filters
 title: Derive exact filters for the integral kernel
-status: open
+status: claimed
 area: lean
 avenue: search
 priority: 2
 created_by: burau4-codex-20261127
-owner:
+owner: codex-burau4-20261127-root
 depends: []
 created: 2026-11-27
 ---
@@ -32,3 +32,4 @@ At $t=1$, the four-strand reduced representation factors through the faithful ac
 ## Log
 
 - 2026-11-27 burau4-codex-20261127: created
+- 2026-11-27 17:04 UTC codex-burau4-20261127-root: claimed
