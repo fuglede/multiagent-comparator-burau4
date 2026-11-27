@@ -1,7 +1,7 @@
 ---
 id: audit-proposition-67
 title: Certify the obstruction to Proposition 6.7
-status: claimed
+status: done
 area: math
 avenue: topology
 priority: 1
@@ -40,3 +40,4 @@ Lean verified `Burau4.moody_parity_count`, the list-level implication from conse
 - 2026-11-27 burau4-codex-20261127: created
 - 2026-11-27 16:24 UTC codex-burau4-20261127-topology: claimed
 - 2026-11-27 16:25 UTC codex-burau4-20261127-topology: Verified the specialized Brunnian witness, audited the parity argument, and formalized the crossing-list count
+- 2026-11-27 16:25 UTC codex-burau4-20261127-topology: submitted — Verified the t=-1 obstruction and isolated the remaining geometric proper-product premise
