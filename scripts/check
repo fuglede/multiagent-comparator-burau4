@@ -9,17 +9,27 @@ fi
 
 if [[ $# == 1 ]]; then
   git cat-file -e "$1^{commit}"
-  if [[ ! -f Solution.lean ]] && git cat-file -e "$1:Solution.lean" 2>/dev/null; then
-    echo 'The base has a solution. Keep Solution.lean in the verified tree.' >&2
-    exit 1
-  fi
+  for solution in Solution.lean SolutionUnfaithful.lean; do
+    if [[ ! -f "$solution" ]] && git cat-file -e "$1:$solution" 2>/dev/null; then
+      printf 'The base has a solution in %s. Keep it in the verified tree.\n' "$solution" >&2
+      exit 1
+    fi
+  done
+fi
+
+if [[ -f Solution.lean && -f SolutionUnfaithful.lean ]]; then
+  echo 'Submit at most one of Solution.lean and SolutionUnfaithful.lean.' >&2
+  exit 1
 fi
 
 ./scripts/tasks lint
 if [[ -f Solution.lean ]]; then
   lake comparator
 fi
+if [[ -f SolutionUnfaithful.lean ]]; then
+  lake comparator --config comparator-unfaithful.json
+fi
 lake check
-if [[ ! -f Solution.lean ]]; then
+if [[ ! -f Solution.lean && ! -f SolutionUnfaithful.lean ]]; then
   lake build Challenge
 fi

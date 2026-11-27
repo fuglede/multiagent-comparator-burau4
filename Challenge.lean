@@ -1,9 +1,15 @@
-/- Replace this example with the challenge you want the team to solve. -/
 import Statement
 
 namespace Challenge
 
-theorem goal (a b : Nat) : a + b = b + a := by
+/-- The four-strand reduced Burau representation is faithful over
+`ℤ[t, t⁻¹]`. -/
+theorem faithful : Function.Injective Burau4.rho := by
+  sorry
+
+/-- The four-strand reduced Burau representation has a nonidentity braid in
+its kernel over `ℤ[t, t⁻¹]`. -/
+theorem unfaithful : ∃ b : Burau4.Braid, b ≠ 1 ∧ Burau4.rho b = 1 := by
   sorry
 
 end Challenge
