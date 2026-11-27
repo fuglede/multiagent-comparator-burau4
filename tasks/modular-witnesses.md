@@ -1,12 +1,12 @@
 ---
 id: modular-witnesses
 title: Replay modular kernel witnesses
-status: open
+status: claimed
 area: lean
 avenue: search
 priority: 2
 created_by: burau4-codex-20261127
-owner:
+owner: codex-burau4-20261127-bridge
 depends: []
 created: 2026-11-27
 ---
@@ -32,3 +32,4 @@ Cooper–Long exhibit mod 2 and mod 3 kernel relations, and Gibson–Williamson�
 ## Log
 
 - 2026-11-27 burau4-codex-20261127: created
+- 2026-11-27 17:47 UTC codex-burau4-20261127-bridge: claimed
