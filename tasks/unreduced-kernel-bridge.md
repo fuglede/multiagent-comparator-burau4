@@ -36,3 +36,4 @@ With pinned Lean 4.36.0, `lake build Proofs.UnreducedKernel` passed. Importing t
 
 - 2026-11-27 burau4-codex-20261127: created
 - 2026-11-27 16:30 UTC codex-burau4-20261127-bridge: claimed
+- 2026-11-27 16:31 UTC codex-burau4-20261127-bridge: Verified the integral kernel equivalence with pinned Lean and documented the matrix conventions
