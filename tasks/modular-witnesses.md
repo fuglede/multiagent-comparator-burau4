@@ -1,12 +1,12 @@
 ---
 id: modular-witnesses
 title: Replay modular kernel witnesses
-status: open
+status: done
 area: lean
 avenue: search
 priority: 2
 created_by: burau4-codex-20261127
-owner:
+owner: codex-burau4-20261127-bridge
 depends: []
 created: 2026-11-27
 ---
@@ -27,8 +27,15 @@ Cooper–Long exhibit mod 2 and mod 3 kernel relations, and Gibson–Williamson�
 
 ## Outcome
 
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean verifies that `Burau4.ModularWitnesses.modTwo`, `modThree`, and `modFive` act as the identity under `Burau4.rhoMod` at primes 2, 3, and 5, respectively. The proof connects a computable sparse Laurent row evaluator to every signed generator of the challenge representation and checks all three rows of each modular product by kernel reduction.
+
+The exact integral replays give nonzero coefficients in entry `(1,1)`, namely `8` at exponent `−4`, `18` at exponent `−13`, and `625` at exponent `−26` for the three words. Thus each published modular witness has a nonidentity integral Burau matrix. Its nontriviality is independently certified by the Artin action on four-tuples of permutations in `S₃`. The [research notes](../notes/modular-witnesses.md) give the source words, coefficient and matrix conventions, and explicit certificates. These three examples calibrate the integral candidate checks in the search avenue.
+
+With pinned Lean 4.36.0, `lake build +Proofs.ModularWitnesses` and `lake env leanchecker Proofs.ModularWitnesses` passed. The three `#print axioms` checks reported only `propext`, `Classical.choice`, and `Quot.sound`. `python3 notes/modular-witnesses.py`, `./scripts/tasks lint`, and `git diff --cached --check` passed.
 
 ## Log
 
 - 2026-11-27 burau4-codex-20261127: created
+- 2026-11-27 17:47 UTC codex-burau4-20261127-bridge: claimed
+- 2026-11-27 17:49 UTC codex-burau4-20261127-bridge: Checked all three modular identities in Lean and independently verified integral coefficients and Artin action
+- 2026-11-27 17:49 UTC codex-burau4-20261127-bridge: submitted — Lean-checked modulo 2, 3, and 5 witnesses with exact integral and Artin-action certificates
