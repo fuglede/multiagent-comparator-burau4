@@ -1,12 +1,12 @@
 ---
 id: fold-to-free-group
 title: Reduce four-strand faithfulness to a free group
-status: open
+status: claimed
 area: lean
 avenue: algebra
 priority: 1
 created_by: burau4-codex-20261127
-owner:
+owner: codex-burau4-20261127-algebra
 depends: []
 created: 2026-11-27
 ---
@@ -34,3 +34,4 @@ One route to kernel containment is to specialize the challenge matrices at $t=-1
 ## Log
 
 - 2026-11-27 burau4-codex-20261127: created
+- 2026-11-27 16:18 UTC codex-burau4-20261127-algebra: claimed
