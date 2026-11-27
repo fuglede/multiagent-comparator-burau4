@@ -29,7 +29,26 @@ One route to kernel containment is to specialize the challenge matrices at $t=-1
 
 ## Outcome
 
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+**Lean-verified.** The presented fold `B₄ → B₃` splits over the first
+two Artin generators. Its kernel is explicitly isomorphic to
+`FreeGroup Bool` via `Burau4.foldKernelEquiv`, with `false` mapping to
+`σ₃ σ₁⁻¹` and `true` to its conjugate by `σ₂`.
+`Burau4.rho_ker_le_foldToThree_ker` proves that every integral Burau
+kernel braid lies in the fold kernel. The proof uses the quotient of the
+specialization at `t = -1` and the zero exponent-sum consequence of the
+generic determinant.
+
+`Burau4.rho_foldFree_of` verifies the two Laurent matrices in the
+challenge's column-vector convention. `Burau4.faithful_iff_free` reduces
+faithfulness to injectivity of the free-group map determined by those
+matrices. This completes the split-fold reduction in the algebra avenue.
+The remaining challenge is to decide injectivity of that map.
+[Proof and conventions](../notes/fold-to-free-group.md)
+
+Ran `lake build +Proofs.Reduction`, the `lake env lean --stdin` axiom
+audit in the notes, `./scripts/tasks lint`, and `git diff --cached --check`.
+The build used pinned Lean 4.36.0. Each audited declaration depends only on
+`propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 
