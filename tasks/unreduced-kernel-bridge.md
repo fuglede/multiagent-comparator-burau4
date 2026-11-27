@@ -26,7 +26,11 @@ In the column-matrix convention with local block `[[1 − t, t], [1, 0]]`, the s
 
 ## Outcome
 
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean verifies `Burau4.Unreduced.rho_eq_one_iff` for every braid in the shared Artin presentation. `Statement/Unreduced.lean` defines the unreduced column matrices with block `[[1 − t, t], [1, 0]]`. `Proofs/UnreducedKernel.lean` proves the direct-sum conjugacy over the fraction field and uses injectivity of the coefficient map to establish equality of the integral kernels. The change-of-basis determinant is `−t³(1 + t + t² + t³)`, so the proof works over the generic Laurent ring. This gives the algebra and topology avenues a common integral kernel test in either matrix convention.
+
+The notes record the generator indexing, written matrix product order, connection to the lifted-meridian convention in the preprint, and the singular specialization at `t = −1`. The relative-chain calculation is a paper argument. The matrix identities and integral kernel comparison are Lean theorems.
+
+With pinned Lean 4.36.0, `lake build Proofs.UnreducedKernel` passed. Importing that module and running `#print axioms Burau4.Unreduced.rho_eq_one_iff` reported `propext`, `Classical.choice`, and `Quot.sound`. `./scripts/tasks lint` and `git diff --cached --check` passed. See [the research notes](../notes/unreduced-kernel-bridge.md) for the matrix conventions and the exact full-twist calculation at `t = −1`.
 
 ## Log
 
