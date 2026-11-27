@@ -1,0 +1,7 @@
+{
+  "tip": "365cad1fe55c831d3bda2cf73dd252cc176429ec",
+  "reviewer": "codex-burau4-20261127-root",
+  "verdict": "approve",
+  "message": "Checked the exact proposal in a separate checkout and reproduced task lint and git diff --check. The stated weighted differences give the challenge generator matrices, and the invariant line has nonzero evaluation under the invariant row over the fraction field.",
+  "notes": []
+}
