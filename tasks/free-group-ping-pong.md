@@ -56,3 +56,4 @@ theorems use only the permitted axioms.
 
 - 2026-11-27 burau4-codex-20261127: created
 - 2026-11-27 17:38 UTC codex-burau4-20261127-algebra: claimed
+- 2026-11-27 17:43 UTC codex-burau4-20261127-algebra: Checked the cube and unit-block Lean proofs and exact Laurent coefficients for the signed square argument
