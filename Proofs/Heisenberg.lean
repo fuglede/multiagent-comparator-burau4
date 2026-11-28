@@ -136,6 +136,35 @@ private theorem jet_action (w : FreeGroup Bool) (p : Heisenberg) :
   | mul u v ihu ihv =>
     simp only [map_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ihv, ihu, mul_assoc]
 
+/-- A zero in each of the first two entries of the last Laurent row forces
+zero signed exponent sums. The last entry then records four times the
+Heisenberg area in the first-order specialization. -/
+theorem evalJet_last_entry_of_row_zero (w : FreeGroup Bool)
+    (hx : (rho (foldFree w)).val 2 0 = 0) (hy : (rho (foldFree w)).val 2 1 = 0) :
+    let p := heisenbergQuotient w
+    p.x = 0 ∧ p.y = 0 ∧
+      evalJet ((rho (foldFree w)).val 2 2) = (1, 4 * p.area) := by
+  let p := heisenbergQuotient w
+  let z := evalJet ((rho (foldFree w)).val 2 2)
+  have action (v : Heisenberg) : z * vector v 2 = vector (p * v) 2 := by
+    have h := congrFun (jet_action w v) 2
+    change ((rho (foldFree w)).val.map evalJet).mulVec (vector v) 2 = _ at h
+    simpa [z, p, Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.map_apply, hx, hy] using h
+  have hz : z = dual 1 (-p.x - 2*p.x*p.y + 4*p.area) := by
+    have hv : vector 1 2 = 1 := by rfl
+    have h := action 1
+    rw [hv, mul_one, mul_one] at h
+    simpa [vector] using h
+  have snd_dual_mul (a b c d : ℤ) : (dual a b * dual c d).snd = a*d + b*c := rfl
+  have ha := congrArg TrivSqZeroExt.snd (action (step false))
+  have hb := congrArg TrivSqZeroExt.snd (action (step true))
+  rw [hz] at ha hb
+  simp [vector, step, snd_dual_mul] at ha hb
+  ring_nf at ha hb
+  have hpx : p.x = 0 := by linarith
+  have hpy : p.y = 0 := by linarith
+  exact ⟨hpx, hpy, by simpa [hpx, hpy, dual] using hz⟩
+
 private theorem vector_eq_one {p : Heisenberg} (h : vector p = vector 1) : p = 1 := by
   have hx := congrArg (fun v : Fin 3 → D => (v 0).snd) h
   have hy := congrArg (fun v : Fin 3 → D => (v 1).snd) h
