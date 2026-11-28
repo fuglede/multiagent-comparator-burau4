@@ -1,0 +1,201 @@
+"""Calibrate the modular sweep and check every modular survivor over Z[t,t^-1]."""
+
+from argparse import ArgumentParser
+from collections import Counter
+from functools import reduce
+from itertools import product
+from math import comb, gcd, isqrt
+from pathlib import Path
+from runpy import run_path
+from subprocess import check_output
+
+PARSER = ArgumentParser(description=__doc__)
+PARSER.add_argument("sweep", type=Path, help="compiled native replay")
+PARSER.add_argument("logs", type=Path, nargs="*", help="completed output files from one sweep")
+PARSER.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
+PARSER.add_argument("--necklaces", action="store_true", help="validate the rotational quotient")
+ARGS = PARSER.parse_intermixed_args()
+SWEEP = ARGS.sweep.resolve()
+PRIME = 998244353
+ARITH = run_path(str(ARGS.repository / "notes" / "modular-witnesses.py"))
+multiply = ARITH["multiply"]
+burau = ARITH["burau"]
+free_reduce = ARITH["reduce_word"]
+inverse = ARITH["inverse"]
+identity = ARITH["IDENTITY"]
+zero, one, t, u = ARITH["ZERO"], ARITH["ONE"], ARITH["T"], ARITH["T_INV"]
+
+
+def add(*polynomials):
+    coefficients = Counter()
+    for polynomial in polynomials:
+        coefficients.update(polynomial)
+    return {power: value for power, value in coefficients.items() if value}
+
+
+def neg(polynomial):
+    return {power: -coefficient for power, coefficient in polynomial.items()}
+
+
+s = add(t, u)
+p = add(s, neg(one))
+q = add(one, neg(t))
+qb = add(one, neg(u))
+sqb = ARITH["dot"]((s,), (qb,))
+generators = (
+    ((zero, one, zero), (one, zero, zero), (zero, zero, one)),
+    ((zero, neg(u), zero), (neg(t), zero, zero), (zero, zero, one)),
+    ((one, zero, zero), (zero, p, sqb), (zero, q, neg(p))),
+)
+fold = {1: (3, -1), 2: (2, 3, -1, -2)}
+fold.update({-letter: inverse(word) for letter, word in tuple(fold.items())})
+
+
+def laurent_trace(word):
+    matrix = reduce(multiply, (generators[int(symbol)] for symbol in word), identity)
+    return add(*(matrix[i][i] for i in range(3)))
+
+
+def half_word(word):
+    assert len(word) % 2 == 1
+    letters = (0, 1, -2)
+    return free_reduce(
+        letters[int(symbol)] * (1 if i % 2 == 0 else -1)
+        for i, symbol in enumerate(word)
+        if symbol != "0"
+    )
+
+
+def exact_original_identity(word):
+    half = half_word(word)
+    candidate = free_reduce(half + tuple(-letter for letter in half))
+    expanded = tuple(artin for letter in candidate for artin in fold[letter])
+    return candidate, burau(expanded) == identity
+
+
+def parse_output(output):
+    candidates, tested = set(), {}
+    for line in output.splitlines():
+        kind, *fields = line.split()
+        if kind == "candidate":
+            candidates.add(fields[0])
+        elif kind in {"length", "necklace"}:
+            if kind == "necklace":
+                assert fields.pop(0) == "length"
+            length, label, total, survivor_label, survivor_count = fields
+            assert label == "tested" and survivor_label == "survived"
+            tested[int(length)] = (int(total), int(survivor_count))
+        else:
+            raise ValueError(line)
+    assert Counter(map(len, candidates)) == Counter(
+        {length: count for length, (_, count) in tested.items() if count}
+    )
+    return candidates, tested
+
+
+def calibrate():
+    assert all(PRIME % divisor for divisor in range(2, isqrt(PRIME) + 1))
+    assert all(multiply(matrix, matrix) == identity for matrix in generators)
+    assert laurent_trace("010") == one
+    assert exact_original_identity("010") == ((), True)
+    tested = []
+    for length in (3, 5, 7, 9):
+        for symbols in product("012", repeat=length - 1):
+            word = "0" + "".join(symbols)
+            if word[-1] != "0" and all(a != b for a, b in zip(word, word[1:])):
+                exact = laurent_trace(word)
+                candidate, is_identity = exact_original_identity(word)
+                assert candidate
+                assert (exact == one) == is_identity
+                tested.append((word, exact))
+    for value in (1, 2, 37, 53):
+        native, counts = parse_output(check_output([SWEEP, str(value), "9"], text=True))
+        direct = {word for word, trace in tested if sum(
+            c * pow(value, degree, PRIME) for degree, c in trace.items()
+        ) % PRIME == 1}
+        assert direct == native
+        assert sum(total for total, _ in counts.values()) == len(tested)
+    print(f"Calibrated {len(tested)} exact trace and half-turn comparisons at four finite values.")
+
+
+def necklace_count(length):
+    # Burnside counts rotations of binary words of a fixed Hamming weight.
+    total = 0
+    for ones in range(length // 2 + 1):
+        if (length - 2 * ones) % 3:
+            continue
+        for repeats in range(1, length + 1):
+            if length % repeats or ones % repeats:
+                continue
+            rotations = sum(gcd(j, repeats) == 1 for j in range(repeats))
+            total += rotations * comb(length // repeats, ones // repeats)
+    assert total % length == 0
+    return total // length
+
+
+def color_word(turns):
+    color = 0
+    colors = [str(color)]
+    for turn in turns:
+        color = (color + 1 + turn) % 3
+        colors.append(str(color))
+    assert color == 0
+    return "".join(colors[:-1])
+
+
+def calibrate_necklaces():
+    for length in (3, 5, 7, 9, 11, 13):
+        words = []
+        for turns in product((0, 1), repeat=length):
+            ones = sum(turns)
+            if ones > length // 2 or (length - 2 * ones) % 3:
+                continue
+            if turns != min(turns[i:] + turns[:i] for i in range(length)):
+                continue
+            words.append(color_word(turns))
+        value = 1
+        native, counts = parse_output(
+            check_output([SWEEP, str(value), str(length), "--necklaces"], text=True)
+        )
+        direct = {word for word in words if sum(laurent_trace(word).values()) % PRIME == 1}
+        assert direct == native
+        assert counts[length][0] == len(words) == necklace_count(length)
+    print("Calibrated cyclic necklace enumeration through length 13.")
+
+
+def verify_files(paths, necklaces=False):
+    per_length, survivors = Counter(), set()
+    for path in paths:
+        candidates, tested = parse_output(path.read_text())
+        assert not survivors.intersection(candidates)
+        survivors.update(candidates)
+        per_length.update({length: total for length, (total, _) in tested.items()})
+    lengths = sorted(per_length)
+    assert lengths == list(range(lengths[0], lengths[-1] + 1, 2)), lengths
+    for length, count in sorted(per_length.items()):
+        if necklaces:
+            assert count == necklace_count(length), (length, count, necklace_count(length))
+            print(f"Length {length}: {count:,} canonical turn sequences.")
+        else:
+            assert count == (2**length - 2) // 3, (length, count)
+    print(f"Screened {per_length.total():,} cyclically reduced odd words, "
+          f"with {len(survivors):,} modular survivors.")
+    kernel_count = 0
+    for word in sorted(survivors):
+        exact = laurent_trace(word)
+        candidate, is_identity = exact_original_identity(word)
+        assert candidate
+        assert (exact == one) == is_identity
+        if is_identity:
+            kernel_count += 1
+            print("Laurent kernel candidate:", word, candidate)
+    print(f"Exact Laurent kernel candidates: {kernel_count}")
+    if kernel_count:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    calibrate()
+    calibrate_necklaces()
+    if ARGS.logs:
+        verify_files(ARGS.logs, necklaces=ARGS.necklaces)
