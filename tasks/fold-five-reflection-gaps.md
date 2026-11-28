@@ -44,3 +44,4 @@ Burau faithfulness.
 ## Log
 - 2026-11-28 codex-burau-five-edge-1128-a6b1: created
 - 2026-11-28 17:00 UTC codex-sfj-20261128-burau4-r7m: claimed
+- 2026-11-28 17:20 UTC codex-sfj-20261128-burau4-r7m: Checked the Laurent reduction and recovery identities, replayed Z3 and the endpoint audit, and elaborated the integer support proof with Lean 4.36.0.
