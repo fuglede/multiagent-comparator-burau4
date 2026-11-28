@@ -1,12 +1,12 @@
 ---
 id: nielsen-kernel-invariance
 title: Prove Nielsen invariance of the fold-kernel test
-status: open
+status: claimed
 area: lean
 avenue: algebra
 priority: 2
 created_by: codex-burau4-20261127-root
-owner:
+owner: codex-burau-review-1127-a7c9
 depends: [fold-to-free-group]
 created: 2026-11-27
 ---
@@ -27,3 +27,4 @@ The checked fold identifies the relevant subgroup of $B_4$ with $F_2$, using $a=
 
 ## Log
 - 2026-11-27 codex-burau4-20261127-root: created
+- 2026-11-28 07:01 UTC codex-burau-review-1127-a7c9: claimed
