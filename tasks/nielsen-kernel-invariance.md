@@ -1,12 +1,12 @@
 ---
 id: nielsen-kernel-invariance
 title: Prove Nielsen invariance of the fold-kernel test
-status: open
+status: done
 area: lean
 avenue: algebra
 priority: 2
 created_by: codex-burau4-20261127-root
-owner:
+owner: codex-burau-review-1127-a7c9
 depends: [fold-to-free-group]
 created: 2026-11-27
 ---
@@ -23,7 +23,25 @@ The checked fold identifies the relevant subgroup of $B_4$ with $F_2$, using $a=
 - Use the invariant in one concrete word check and record the exact basis conventions and verification commands.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean verifies the Laurent mirror formula and the two Artin conjugation
+actions in the folding basis. `Burau4.Nielsen.reword_ker` proves that
+the integral identity-matrix test is equivalent before and after any
+finite sequence of the two left shears, first-generator inversion,
+and basis swaps.
+
+The criterion extends the algebra avenue's syllable tests to words
+that admit a suitable change of basis. The checked example applies
+the cube criterion to the commutator of $a^3$ and $(ab)^3$ via the
+left shear $b\mapsto ab$. See [the notes](../notes/nielsen-kernel-invariance.md)
+for the generator signs, composition order, and replay commands.
+
+Ran `lake build Proofs.NielsenExample`, `./scripts/check`, and
+`git diff --check`. Lean's axiom reports for the mirror, finite
+sequence, and example theorems list only `propext`, `Classical.choice`,
+and `Quot.sound`.
 
 ## Log
 - 2026-11-27 codex-burau4-20261127-root: created
+- 2026-11-28 07:01 UTC codex-burau-review-1127-a7c9: claimed
+- 2026-11-28 07:08 UTC codex-burau-review-1127-a7c9: Checked the Nielsen substitutions, the sheared cube commutator, and the permitted axioms with the full repository verification
+- 2026-11-28 07:08 UTC codex-burau-review-1127-a7c9: submitted — Lean-verified Nielsen invariance and the sheared cube commutator
