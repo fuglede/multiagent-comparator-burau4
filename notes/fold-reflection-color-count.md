@@ -4,7 +4,7 @@ Let \(F=\langle a,b\rangle\) be the folding group. Extend it by the involution \
 \[
 \Gamma=\langle S,U,T\mid S^2=U^2=T^2=1\rangle.
 \]
-Its even subgroup is \(F\), with generators \(a=US\) and \(b=ST\). We prove that the image of a cyclically reduced odd word of length greater than one cannot square to the identity if any color occurs at most six times. The length between occurrences of a color is unrestricted. A larger sufficient condition uses the parity of those gaps.
+Its even subgroup is \(F\), with generators \(a=US\) and \(b=ST\). We prove that the image of a cyclically reduced odd word of length greater than one cannot square to the identity if any color occurs at most seven times. The length between occurrences of a color is unrestricted. A larger sufficient condition uses the parity of those gaps.
 
 ## Matrices and parity
 
@@ -103,9 +103,39 @@ D_3(1,1)=720m_5\left[2-3\left(d+\frac52m_5\right)^2-\frac{125}{4}m_5^2\right].
 \]
 Since \(m_5\) is a nonzero integer, the bracket is strictly negative. This completes the case of six appearances.
 
-The exclusion uses paper arguments with exact coefficient replays. No bound is placed on word length. The replay checks the three-crossing first-derivative coefficients by both the product rule and direct Laurent multiplication. It checks the five- and six-occurrence identities as polynomial equalities in the unrestricted exponents.
+## Seven occurrences
+
+The possible odd-gap counts are zero, two, four, and six. The first two are covered by the plane argument. Inversion reverses the gaps and preserves their parities. The even-gap exponents change sign, and odd gaps \(a^mS\) are involutions. Up to cyclic rotation and inversion, the four-odd patterns are \(0001111,0010111,0011011,0101011\), and the six-odd pattern is \(1111110\). The replay checks these equivalence classes by enumerating the binary gap strings.
+
+For the four-odd patterns, impose the first logarithmic derivative equations before making the following substitutions.
+
+- In \(0001111\), \(D_3(1,1)=72(m_4-m_5)(\tfrac{22}{25}(m_4-m_5)^2-1)\) forces \(m_4=m_5\). The first-jet equations then give \(m_1=-m_3+m_6\). The second derivative \(D_2(1,2)=288m_2(m_3-m_6)\) contradicts the nonzero even gaps \(m_1,m_2\).
+- In \(0010111\), set \(u=m_2-m_4\), \(x=m_4-m_5\), and \(y=m_3\), where \(y\ne0\). The difference \(D_3(2,2)-18(u+7y)D_2(1,2)\) equals
+  \[
+  144y(5+90uy+470y^2-12xu-84xy).
+  \]
+  Its bracket is an odd integer.
+- In \(0011011\), \(D_3(1,1)=720m_4(1-32m_4^2)\) cannot vanish because \(m_4\ne0\).
+- In \(0101011\), \(D_2(1,2)=48m_4(-2m_2+m_5-m_6)\) gives \(m_5=m_6+2m_2\). Under this restriction \(D_3(2,2)=-5184m_2m_4^2\), with both factors nonzero at their even gaps.
+
+For \(1111110\), set \(v=m_0-m_5\), \(x=m_3-m_4\), \(y=m_4-m_5\), \(h=m_4\), and \(e=m_6\ne0\). The first-jet equations give
+\[
+(m_0,\ldots,m_6)=(h-y+v,\ h-5v+14e,\ h+x+10v-35e,\ h+x,\ h,\ h-y,\ e).
+\]
+The second derivative \(D_2(1,2)\) evaluates to \(336(3ey-15v^2-2vx+100ve+8xe-175e^2)\). Thus for \(V=v/e\) and \(X=x/e\),
+\[
+y/e=(15V^2+2VX-100V-8X+175)/3.
+\]
+Substitute this relation. The replay subtracts the respective multiples \(1,2,1,2,4\) of \(D_3(1,1)\) from \(D_3(1,2),D_3(1,3),D_3(2,2),D_3(2,3),D_3(3,3)\). Each difference is \(e^3\) times a polynomial in \(V,X\), independent of \(h/e\). They must all vanish. Exact rational row reduction shows that the span of those five polynomials multiplied by monomials of degree at most two contains
+\[
+77V^5-1321V^4+8855V^3-28955V^2+46018V-28238.
+\]
+The rational root theorem reduces its possible roots to signed divisor ratios of \(28238\) and \(77\). Exact substitution rules them out. Since \(V=v/e\) is rational, this closes the seven-occurrence case.
+
+The exclusion uses paper arguments with exact coefficient replays. No bound is placed on word length. The replay checks the three-crossing first-derivative coefficients by both the product rule and direct Laurent multiplication. It checks the five- and six-occurrence identities as polynomial equalities in the unrestricted exponents. The seven-occurrence replay applies the matrix product rule through order three and checks the resulting polynomial identities and the exact eliminant.
 
 ```sh
 python3 -B notes/fold-reflection-color-count/check_first_jet.py
 python3 -B notes/fold-reflection-color-count/check_third_jet.py
+python3 -B notes/fold-reflection-color-count/check_seven_gaps.py
 ```
