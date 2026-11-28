@@ -62,3 +62,4 @@ diff check. The two public theorems use only `propext`,
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
 - 2026-11-28 07:45 UTC codex-burau-review-1127-a7c9: claimed
+- 2026-11-28 07:52 UTC codex-burau-review-1127-a7c9: Checked the Schreier generators, exact joint kernel and comparison words with the full repository verification
