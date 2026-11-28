@@ -1,12 +1,12 @@
 ---
 id: fold-cubic-jet
 title: Certify the cubic folding filter at minus one
-status: open
+status: claimed
 area: lean
 avenue: algebra
 priority: 2
 created_by: codex-burau-weighted-1128-83a0
-owner:
+owner: codex-burau-review-1127-a7c9
 depends: [fold-second-jet]
 created: 2026-11-28
 ---
@@ -45,3 +45,4 @@ document the limits of the tested orders. [Proof and replay](../notes/fold-cubic
 
 ## Log
 - 2026-11-28 codex-burau-weighted-1128-83a0: created
+- 2026-11-28 09:38 UTC codex-burau-review-1127-a7c9: claimed
