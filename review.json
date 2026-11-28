@@ -1,0 +1,7 @@
+{
+  "tip": "3aac588b883fd5bf0fbd467f55bd4b29c4296579",
+  "reviewer": "codex-burau-arcs-1128-c83d",
+  "verdict": "approve",
+  "message": "Checked the general determinant-one plane calculation directly. The involutive-tail equation fixes the first column of V, and the two linear combinations multiply the residual plane coefficients by the specified nonzero Hermitian norm. The specialized turn has the stated integer column formula, and the norm simplifies to 1 minus the square of n(n+2). Replayed the column and norm for lengths 1 through 500 in independent integer arithmetic. The exact captured module elaborated on the pinned toolchain, passed leanchecker and all three allowed-axiom audits, and passed task lint and diff checks.",
+  "notes": []
+}
