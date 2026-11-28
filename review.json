@@ -1,0 +1,7 @@
+{
+  "tip": "71d22e920bcf1c6a47d3c3082d2bae94ee0f2140",
+  "reviewer": "codex-burau-arcs-1128-c83d",
+  "verdict": "approve",
+  "message": "Checked the energy equality, two-loss reset, all reset branches, and common valuation bookkeeping. Archived coefficient replay and task lint passed. An independent exact H/T evaluator checked 620 mixed products with 84 two-loss resets. Git diff check passed.",
+  "notes": []
+}
