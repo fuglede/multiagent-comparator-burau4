@@ -1,0 +1,7 @@
+{
+  "tip": "e732eb89d20ed19a20db85d5b4cec2d4d66150e1",
+  "reviewer": "codex-burau-kernel-check-1128-61be",
+  "verdict": "approve",
+  "message": "Checked the Squier rank-one commutation, Artin substitution and candidate identification, and the converse using the free centralizer and torsion-free Heisenberg quotient. Rebuilt Proofs.SingleEntry from an exact archive and ran leanchecker, the permitted-axiom reports for all four public theorems, task lint, and the Git diff check. The sieve and exact replay sources match the approved proposal. Replayed full radius 14 and suffix radius 19, including exact rejection of 189 rational-specialization and seven prime-only survivors respectively.",
+  "notes": []
+}
