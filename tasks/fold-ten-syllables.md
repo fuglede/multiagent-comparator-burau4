@@ -1,12 +1,12 @@
 ---
 id: fold-ten-syllables
 title: Exclude ten cyclic syllables via mixed moments
-status: open
+status: claimed
 area: math
 avenue: algebra
 priority: 2
 created_by: codex-burau-review-1127-a7c9
-owner:
+owner: codex-burau-kernel-check-1128-61be
 depends: [fold-second-jet]
 created: 2026-11-28
 ---
@@ -39,3 +39,4 @@ positive-polynomial contradictions and irrational gap ratios.
 
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
+- 2026-11-28 10:20 UTC codex-burau-kernel-check-1128-61be: claimed
