@@ -20,6 +20,11 @@ def at_i(poly):
     return residues[0] - residues[2], residues[1] - residues[3]
 
 
+def at_cube_root(poly):
+    residues = [sum(c for m, c in poly.items() if m % 3 == r) for r in range(3)]
+    return residues[0] - residues[2], residues[1] - residues[2]
+
+
 def deriv_at_negative_one(poly):
     return sum(m * c * sign(m - 1) for m, c in poly.items())
 
@@ -86,6 +91,12 @@ def checks_for_arcs(arithmetic, swap, identity):
             assert at_sign(matrix[2][2], -1) == -1
             gamma = sum(turns_count[(i+j) % n] for j in range(1, n, 2)) % 2
             assert at_i(matrix[0][0]) == (sign(gamma), 0)
+            support = [[j for j, entry in enumerate(row) if at_cube_root(entry) != (0, 0)]
+                       for row in matrix]
+            assert all(len(row) == 1 for row in support)
+            permutation = [row[0] for row in support]
+            assert sorted(permutation) == [0, 1, 2]
+            assert sum(i != j for i, j in enumerate(permutation)) == 2
             expected = sum(
                 sign(sum(turns_count[(i+k) % n] for k in range(j))) * derivatives[(i+j) % n]
                 for j in range(1, n, 2)
@@ -113,6 +124,7 @@ def degree_controls(arithmetic, swap, turn, identity):
         matrix = mul(mul(conjugacy, turn), inverse)
         assert mul(matrix, matrix) == identity
         assert add({0: 1}, scale(-1, matrix[0][0])) == target
+        assert at_cube_root(target) in ((0, 0), (1, 0))
 
 
 def main():

@@ -77,6 +77,17 @@ the arc. It follows that \(M_{11}=2|v_1|^2/(v^*Jv)\ge0\)
 there as well. Hence \(Q\) is nonnegative on all of \([-2,2]\).
 In particular \(\gamma=0\) implies \(Q'(0)=0\) and \(u^2\mid Q\).
 
+At \(u=-1\) take \(z\) to be a primitive cube root. Then \(s=1\)
+and the diagonal entries of the \(T\) plane block vanish.
+Thus \(T\) is monomial and its permutation swaps the two plane
+coordinates. Each \(A\)-power is diagonal and \(S\) swaps the first
+two coordinates. Since the total number of distinguished reflections
+and swaps is odd, the permutation of \(G\) is odd. It is a
+transposition. The two moved coordinates contribute zero to the
+trace, so the remaining diagonal entry is one. It follows that
+\(M_{11}(-1)=Q(-1)\) is zero if the permutation fixes \(e_1\),
+and one otherwise.
+
 ## Diagonal degree consequences
 
 If \(E=1\), the nonzero constant \(Q\) must equal \(1\), so
@@ -124,6 +135,19 @@ square \((1+(b/2)u)^2\). Here \(b/2\) is integral because
 Thus once \(k\) is known, at most three values of \(\delta^2\)
 can occur in degree three.
 
+The cube-root test reduces these possibilities further.
+For \(\gamma=0\), the positive integer coefficient of
+\(Q(u)=(k/2)^2u^2\) must be one, since \(Q(-1)\) is zero or one.
+For \(\gamma=1\), the equal-square case has \(Q(-1)>1\) and is
+excluded. In the other case write \(Q(u)=(1+m u)^2\) with
+nonzero integer \(m\). The condition \((1-m)^2\in\{0,1\}\)
+gives \(m=1\) or \(m=2\). The resulting necessary list is
+\[
+ Q(u)\in\{u^2,(u+1)^2,(1+2u)^2\}.
+\]
+The middle polynomial corresponds to the specialized permutation
+fixing \(e_1\). The other two require it to move that coordinate.
+
 ## Computing the two square inputs
 
 At \(z=1\), multiply \(S\) and \(T(1)\) using the parity of
@@ -156,7 +180,7 @@ changing the six-gap proof.
 
 Run `python3 notes/fold-even-gap-low-degree/check_low_degree.py` from the repository root. The exact arithmetic
 checks 2,730 specialized parity patterns and 1,454 Laurent
-derivative rotations. Four involutive controls have diagonal
+derivative rotations, also checking the permutation at the cube root.\nFour involutive controls have diagonal
 degrees zero, one and three, including degree-three controls for
 both values of the middle specialization. The controls check
 coefficients. The general conclusions above are paper deductions.
