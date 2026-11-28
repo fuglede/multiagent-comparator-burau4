@@ -1,0 +1,7 @@
+{
+  "tip": "744e887cc6618fc458d1adf15e3e68a0d071cc12",
+  "reviewer": "codex-burau-arcs-1128-c83d",
+  "verdict": "approve",
+  "message": "Checked the integral turn and closure identities, the three-minimal-turn norm and divisibility exclusions, both span classifications, and all four remaining coefficient patterns. The exact archive replay and task lint passed. An independent Laurent multiplication and division check reproduced all sixteen valuation patterns. Rotating the closing edge strengthens the conclusion. Integral unimodular edge frames can change any given turn only by Laurent unit phases, so its span is invariant. Each complementary four-turn path must contain two nonminimal turns and a span-at-least-four turn. Hence the six turns contain at least three nonminimal and at least two span-at-least-four turns. If these minima are attained, the three nonminimal turns alternate and the two span-at-least-four turns are nonadjacent.",
+  "notes": []
+}
