@@ -1,0 +1,63 @@
+# A color-count obstruction for odd reflection words
+
+Let \(F=\langle a,b\rangle\) be the folding group. Extend it by the involution \(S\) which conjugates \(a,b\) to their inverses. With \(U=aS\) and \(T=Sb\) this extension is
+\[
+\Gamma=\langle S,U,T\mid S^2=U^2=T^2=1\rangle.
+\]
+Its even subgroup is \(F\), with generators \(a=US\) and \(b=ST\). We prove that the image of a cyclically reduced odd word of length greater than one cannot square to the identity if any color occurs at most four times. The length between occurrences of a color is unrestricted. A larger sufficient condition uses the parity of those gaps.
+
+## Matrices and parity
+
+Use the integral frame \((e_1,te_3,(1,1+t,t)^{\mathsf T})\) and form \(J=\operatorname{diag}(1,1,s)\) of the [integral folding representation](fold-hnn-orbit.md). Set \(s=t+t^{-1}\), \(p=s-1\), \(q=1-t\), and \(\bar q=1-t^{-1}\). In this frame \(S\) swaps the first two coordinates, and
+\[
+ A=\operatorname{diag}(-t^{-1},-t,1),\qquad
+ T=\begin{pmatrix}1&0&0\\0&p&s\bar q\\0&q&-p\end{pmatrix},
+ \qquad U=AS .
+\]
+Here \(A\) is the image of \(a\), and \(ST\) is the image of \(b\). The identity \(p^2+s q\bar q=1\) verifies the reflection and isometry equations for \(T\). Each reflection has determinant \(-1\).
+
+For an odd matrix \(G\), \(G^2=I\) implies trace one. Indeed, at \(t=-1\) both \(S\) and \(T\) fix \((1,1,-1)^{\mathsf T}\), and \(U(-1)=S\), so \(G\ne-I\). Its negative eigenspace then has dimension one. Conversely, trace one implies \(G^2=I\). The isometry equation gives \(\operatorname{tr}(G^{-1})=\overline{\operatorname{tr}(G)}\). The characteristic polynomial is then \((X-1)^2(X+1)\) and \(N=G^2-I\) satisfies \(N^2=0\). The isometries \(I+N\) and \(I-N\) yield \(N^*JN=0\) by adding their equations. The Laurent form is anisotropic. Divide a hypothetical nonzero vector of zero norm by the maximal common power of \(t-1\) and evaluate at \(t=1\), where the form is positive definite and the vector is nonzero. Applying this to the columns gives \(N=0\). In particular a trace-one matrix satisfies \(JG=G^*J\).
+
+Cyclic rotation of a reflection spelling conjugates its matrix. A global permutation of \(S,U,T\) preserves the kernel test on the square of an odd word. The transpositions \((S,U)\) and \((U,T)\) send \((a,b)\) to \((a^{-1},ab)\) and \((b^{-1},a^{-1})\) respectively. These transformations are compositions of the elementary Nielsen changes whose kernel invariance is checked in [Proofs/Nielsen.lean](../Proofs/Nielsen.lean). It is enough to analyze the chosen color \(T\).
+
+## The plane stabilizer
+
+Define \(K=\langle a,T\rangle\cong\mathbb Z*C_2\). In a reduced spelling in \(a=US\) and \(T\), the nonzero \(a\)-powers are words on \(S,U\) separated by \(T\). Its even subgroup is free on \(a,c\), where \(c=T a^{-1}T=b^{-1}ab\). Pairing successive occurrences of \(T\) produces these generators, and expanding nonzero powers in a reduced alternating \(a,c\) spelling proves freeness. Each element of \(K\) preserves the first coordinate line and the plane \(\langle e_2,e_3\rangle\). Its plane stabilizer of the line \(\langle e_3\rangle\) is exactly \(\langle a\rangle\).
+
+To prove this, take the slope \(r=z/y\) on the plane over \(\mathbb Q(t)\), with valuation \(\nu\) at \(t^{-1}=0\). The two \(a\)-domains have \(\nu(r)>0\) and \(\nu(r)<0\), including zero and infinity with their extended valuations. The map of \(a^k\) is multiplication by \((-t^{-1})^k\). It sends the complement of its repelling domain into its attracting domain for \(k\ne0\). Conjugation by \(T\) gives the two \(c\)-domains. On either \(a\)-domain, the map
+\[
+r\longmapsto\frac{q-pr}{p+s\bar q r}
+\]
+has valuation zero and leading coefficient \(-1\). For positive valuation the constant contributions dominate and for negative valuation the terms in \(r\) dominate. At zero and infinity the same assertion follows by the corresponding homogeneous coordinates. The four domains are therefore disjoint and the slope 1 lies outside all four. A nonempty alternating word sends this slope into the domain of its last applied syllable, so the action of \(\langle a,c\rangle\) on the plane is faithful.
+
+The \(a\)-powers fix infinity. Strip the exterior \(a\)-powers from any reduced word containing a \(c\)-syllable. Ping-pong from infinity sends the remaining word into a \(c\)-domain. Thus the even plane stabilizer of infinity is \(\langle a\rangle\). If an odd element \(hT\), with \(h\in\langle a,c\rangle\), fixed infinity, then \(hch^{-1}\) would also fix infinity because \(c\) fixes \(T(\infty)\). This is impossible in the abelianization of \(\langle a,c\rangle\), where the class of \(hch^{-1}\) is the class of \(c\). This proves the stabilizer assertion. It also proves that both plane off-diagonal entries of an element of \(K\setminus\langle a\rangle\) are nonzero. If either entry vanishes, orthogonality and invertibility force the other to vanish.
+
+## Odd gaps and the local obstruction
+
+In a cyclically reduced odd reflection word of length greater than one, all three colors occur. The nonempty gaps between occurrences of \(T\) alternate \(S,U\). An even gap is a nonzero power of \(a\). An odd gap has the form \(a^mS\). If there are \(n>0\) odd gaps, a cyclic rotation therefore writes the word as
+\[
+ k_1 S\,k_2 S\cdots k_n S,\qquad k_i\in K\setminus\langle a\rangle.
+\]
+Each \(k_i\) contains a \(T\), and consecutive occurrences of \(T\) inside it have nonempty even gaps, so they survive in the free product normal form.
+
+With zero odd gaps the word lies in \(K\). Its square is in the even subgroup, where the plane action is faithful. The abstract square of the given cyclically reduced word is nontrivial. With one odd gap the word is \(hS\) for even \(h\in K\). Its trace equals the \((3,3)\) entry of \(h\), since \(h\) preserves the first coordinate line and its complement while \(S\) swaps the first two coordinates. If that entry is one, the norm of \(h e_3\) gives \(N(h_{23})+s=s\), so \(h\) fixes \(e_3\) and belongs to \(\langle a\rangle\). With two odd gaps the image of \(k_1 S k_2 S\) has zero \((1,2)\) entry and \((2,1)\) entry \((k_1)_{23}(k_2)_{32}\). Both factors are nonzero. This violates \(JG=G^*J\).
+
+For three odd gaps let \(k_i=h_iT^{\epsilon_i}\) with \(h_i\in\langle a,c\rangle\), and denote the signed \(a,c\) exponents of \(h_i\) by \(m_i,n_i\). Odd parity gives \(\epsilon=(0,0,0)\) or, up to cyclic rotation, \(\epsilon=(0,1,1)\). Use the parameter \(x=-t\). At \(x=1\), both \(A\) and the matrix of \(c\) are identity, so the first derivative of \(h_i\) is \(m_iD-n_iT_0DT_0\), where \(D=\operatorname{diag}(-1,1,0)\) and \(T_0=T(1)\) in the parameter \(x\). The product with all \(h_i=1\) is an abstract involution in the two-color subgroup. Its contribution to the derivative of \(JG-G^*J\) vanishes. Since \(J'(1)=0\), that derivative is \(J(1)G'(1)+G'(1)^{\mathsf T}J(1)\). Multiplying the displayed small matrices gives the following components with indices starting at one.
+
+| Parities | Component | Derivative |
+| --- | --- | --- |
+| \((0,0,0)\) | \((3,3)\) | \(-32(n_1+n_2+n_3)\) |
+| \((0,1,1)\) | \((1,2)\) | \(-48n_1\) |
+| \((0,1,1)\) | \((1,1)\) | \(16(m_1-n_1-m_2+n_3)\) |
+
+For \((0,0,0)\) a candidate must have total signed \(c\)-sum zero. For \((0,1,1)\) it must have \(n_1=0\) and \(m_1-m_2+n_3=0\). General three-crossing words satisfying these equations still require analysis.
+
+## Four occurrences
+
+If \(T\) occurs \(r\) times, the parity of the number of odd gaps is \(1-r\) modulo two. Thus \(r\le3\) gives at most two odd gaps. For \(r=4\) the only new possibility is three odd gaps with one even gap. Rotate so the even \(K\)-factor comes first. It has the form \(T a^d T a^e=c^{-d}a^e\) with \(d\ne0\) because the even gap is nonempty. Each of the other two factors contains just one \(T\). This is the mixed-parity case of the derivative calculation and forces \(-d=n_1=0\), a contradiction.
+
+The exclusion uses paper arguments with an exact coefficient replay. No bound is placed on word length. The replay checks all first-derivative coefficients both by the product rule and by Laurent multiplication of the corresponding generator insertions.
+
+```sh
+python3 -B notes/fold-reflection-color-count/check_first_jet.py
+```
