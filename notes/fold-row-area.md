@@ -107,6 +107,24 @@ python3 notes/fold-projective-row.py "$run/pairs20" --expected 0
 grep '^total' "$run/counts6" "$run/counts15" "$run/counts19" "$run/counts20"
 ```
 
-The task will add the Lean proofs of the exact normalization and
-signed-exponent condition with the pinned toolchain. The paper proof
-and replay above specify the conventions and the evidence to check.
+## Lean verification
+
+`Proofs/Heisenberg.lean` checks the vanishing signed exponents and the
+linear coefficient of the last entry. `Proofs/RowAreaNormalization.lean`
+checks the Laurent monomial formula, the equality of the two signed
+exponents under projective comparison, and the normalized-row equivalence.
+The checked half-ball and parity reduction is
+`Burau4.SingleEntry.kernel_word_eq_one_of_row_ball`; the finite input to
+that reduction is the external exact computation above.
+
+```sh
+./scripts/check
+lake env leanchecker Proofs.RowAreaNormalization
+lake env lean --stdin <<'LEAN'
+import Proofs.RowAreaNormalization
+#print axioms Burau4.Heisenberg.evalJet_last_entry_of_row_zero
+#print axioms Burau4.SingleEntry.last_entry_of_row_zero
+#print axioms Burau4.SingleEntry.signed_exponents_eq_of_sameProjectiveRow
+#print axioms Burau4.SingleEntry.sameProjectiveRow_iff_areaNormalizedRow_eq
+LEAN
+```
