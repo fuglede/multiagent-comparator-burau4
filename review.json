@@ -1,0 +1,7 @@
+{
+  "tip": "4b80fa395ba64ed53b53c1d6e525bb361e187fd6",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Reviewed the normalization, dihedral shape reduction, paired-tail exclusion, and derivative and row-span certificates. Ran the complete exact replay from an isolated archive, including all twelve order-seven residue screens and both residual checks, and verified that the corrected exact tip changes only the completed task Outcome. Task lint and git diff --check passed.",
+  "notes": []
+}
