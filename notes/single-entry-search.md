@@ -54,7 +54,17 @@ as follows by checking its multiplication law and its values on $a,b$. It fixes 
 
 Write a reduced word as $a$ runs separated by single letters $b^{\pm1}$. The shear inserts $a^{-1}$ before each $b$ and $a$ after each $b^{-1}$. These insertions cancel across any interior $a$ run when the surrounding $b$ signs are opposite. With equal surrounding signs the run changes by one. Even if it becomes empty, the same-signed $b$ letters do not cancel. A leading or trailing insertion changes the corresponding end $a$ run. Thus a word is fixed exactly when it has no $b$ letters, or the $b$ signs alternate beginning with $b^{-1}$ and ending with $b$. Equivalently, the fixed group is $\langle a,b^{-1}ab\rangle$. Each fixed word commutes with $s$ after applying `foldFree`, so its matrix preserves the $(-t)$-eigenline $\langle e_1\rangle$ of $\rho(s)$. Thus $P(w)=0$ on this subgroup.
 
-Consequently, the implication $P(w)=0\Rightarrow \tau(w)=w$ for every folding word is equivalent to faithfulness. Under faithfulness the pairing implies a kernel braid and hence a trivial candidate. Conversely, if the implication holds, a nonidentity integral folding-kernel word $w$ must be fixed by $\tau$. A nonidentity pure power of $b$ fails the fixed-word criterion, so $w$ has an $a$ letter. For a positive integer $N$ larger than the length of $w$, the reduced word $b^N w b^{-N}$ begins with a positive $b$, since the inner $a$ letter prevents the two exterior powers from meeting. This conjugate is still in the kernel and has $P=0$, yet it fails the fixed-word criterion. Thus the folding representation is injective, and the checked fold reduction implies faithfulness of $\rho$. The fixed-group characterization and this equivalence are paper arguments. The companion's `Burau4/Pairing.lean` proves `faithful_iff_linear_pairing` for a related outer half-twist pairing.
+Consequently, the implication $P(w)=0\Rightarrow \tau(w)=w$ for every folding word is equivalent to faithfulness. Under faithfulness the pairing implies a kernel braid and hence a trivial candidate. Conversely, if the implication holds, a nonidentity integral folding-kernel word $w$ must be fixed by $\tau$. A nonidentity pure power of $b$ fails the fixed-word criterion, so $w$ has an $a$ letter. For a positive integer $N$ larger than the length of $w$, the reduced word $b^N w b^{-N}$ begins with a positive $b$, since the inner $a$ letter prevents the two exterior powers from meeting. This conjugate is still in the kernel and has $P=0$, yet it fails the fixed-word criterion. Thus the folding representation is injective, and the checked fold reduction implies faithfulness of $\rho$. The fixed-group characterization above is a paper argument.
+Lean's `Burau4.SingleEntry.faithful_iff_single_entry` proves the exact
+equivalence with triviality of the free candidate word whenever
+$P(w)=0$. In its converse, a hypothetical kernel word has a shear
+displacement in the kernel. If the candidate is trivial, the
+displacement commutes with $L$. Mathlib's cyclic centralizer theorem
+expresses these two words as powers of a common word. The torsion-free
+Heisenberg quotient detects $L$ and therefore forces the displacement
+to be trivial. Applying the same argument to the kernel word and its
+$b^{-1}$-conjugate shows that the word commutes with $a$. The
+Heisenberg quotient detects $a$, so the kernel word is trivial. The companion's `Burau4/Pairing.lean` proves `faithful_iff_linear_pairing` for a related outer half-twist pairing.
 
 ## Enumeration and results
 
@@ -78,4 +88,18 @@ g++ -O3 -std=c++17 -Wall -Wextra -Wpedantic notes/single-entry-search.cpp -o /tm
 python3 notes/single-entry-search.py /tmp/burau-entry-survivors-17.txt /tmp/burau-entry-counts-17.txt
 /tmp/burau-entry-search 21 quotient > /tmp/burau-entry-survivors-21.txt 2> /tmp/burau-entry-counts-21.txt
 python3 notes/single-entry-search.py --quotient /tmp/burau-entry-survivors-21.txt /tmp/burau-entry-counts-21.txt
+```
+
+## Lean verification
+
+```sh
+lake build Proofs.SingleEntry
+lake env leanchecker Proofs.SingleEntry
+lake env lean --stdin <<'LEAN'
+import Proofs.SingleEntry
+
+#print axioms Burau4.SingleEntry.unfaithful_of_entry
+#print axioms Burau4.SingleEntry.faithful_iff_single_entry
+LEAN
+./scripts/check
 ```
