@@ -34,7 +34,24 @@ on a cyclic word. The same transfer supports future larger-power tests.
   nonidentity statement on the corresponding free folding words.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+**Lean-verified.** `Burau4.CubePingPong.rho_signedSyllables_eq_one_iff`
+identifies the integral Laurent identity test for a cyclically
+alternating signed folding word with the identity test for its product
+of signed quarter-turn blocks. It covers arbitrary syllable magnitudes
+and includes the last-to-first turn. The matrix proof checks the
+order-four turn and inverse-generator frames in the challenge's signs.
+
+`Burau4.CubePingPong.alternatingUnitWord_ne_one` applies this transfer
+to at least two cyclically alternating unit syllables. It gives a
+nonidentity Burau matrix directly for the free word `FreeGroup.mk`,
+for either sign of each letter. The general transfer is available for
+future block tests. The nonidentity conclusion proved here is for
+unit magnitudes. See [the proof and conventions](../notes/signed-syllable-transfer.md).
+
+Ran `lake build Proofs.SignedUnitWords`,
+`lake env leanchecker Proofs.SignedUnitWords`, the axiom audit in the
+notes, `./scripts/check`, and the staged Git diff check. The two public
+result theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 - 2026-11-27 codex-burau4-20261127-root: created
