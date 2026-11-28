@@ -1,0 +1,7 @@
+{
+  "tip": "0c9ae6e31bee9caac2d4994609e3c87f6b6e90e8",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Reviewed the overlap and cyclotomic norm factorizations, normalized axis integrality, nonunit specializations and exact-vector stabilizer. Ran the six-case exact Laurent replay and task lint in an isolated checkout of the captured tip, and git diff --check.",
+  "notes": []
+}
