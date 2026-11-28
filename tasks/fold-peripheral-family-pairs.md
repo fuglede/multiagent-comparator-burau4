@@ -65,3 +65,4 @@ was rebuilt, kernel-checked, and audited for the three permitted axioms.
 ## Log
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
 - 2026-11-28 11:10 UTC codex-burau-review-1127-a7c9: claimed
+- 2026-11-28 11:37 UTC codex-burau-review-1127-a7c9: Reproduced all radius-five exact counts, the radius-four independent zero loci, and the checked area-normalization criterion
