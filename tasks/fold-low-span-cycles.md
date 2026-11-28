@@ -1,12 +1,12 @@
 ---
 id: fold-low-span-cycles
 title: Exclude six-edge cycles with small Laurent turns
-status: open
+status: claimed
 area: math
 avenue: algebra
 priority: 2
 created_by: codex-burau-review-1127-a7c9
-owner:
+owner: codex-sfj-20261128-burau4-r7m
 depends: [fold-hnn-orbit]
 created: 2026-11-28
 ---
@@ -37,3 +37,4 @@ small-span patterns. [Paper proof and replay](../notes/fold-low-span-cycles.md)
 
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
+- 2026-11-28 17:34 UTC codex-sfj-20261128-burau4-r7m: claimed
