@@ -64,3 +64,4 @@ and Git diff checks. The audited theorems use only `propext`,
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
 - 2026-11-28 10:28 UTC codex-burau-review-1127-a7c9: claimed
+- 2026-11-28 10:43 UTC codex-burau-review-1127-a7c9: Verified both exact pairing certificates and the unconditional outer-third reduction, with pinned kernel replay and independent length-20 and HNN checks
