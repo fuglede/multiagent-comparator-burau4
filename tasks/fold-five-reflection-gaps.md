@@ -33,12 +33,14 @@ axis product identity, and both column-recovery identities were checked.
 Lean proves the integer support contradiction as
 `Burau4.FiveGapWidths.support_impossible`. Its hypotheses are the cyclic
 endpoint and minor inequalities derived in the paper argument. The proof
-uses unbounded integers.
+uses unbounded integers. `lake build Proofs.FiveGapWidths` and
+`lake env leanchecker Proofs.FiveGapWidths` passed with Lean 4.36.0.
+The theorem uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
 The Z3 replay found the support system infeasible over the reals.
 The Laurent endpoint replay checked 5,000 products, 25,000 rotations,
 and 50,000 endpoints, with half-integral gauges and forced ties.
-This excludes one gap count in the folding reduction for integral
+Task lint and the Git diff check passed. This excludes one gap count in the folding reduction for integral
 Burau faithfulness.
 
 ## Log
