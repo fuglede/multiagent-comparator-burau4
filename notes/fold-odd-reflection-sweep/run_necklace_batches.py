@@ -28,10 +28,14 @@ def main():
     parser.add_argument("sweep", type=Path)
     parser.add_argument("length", type=int)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--parameter", type=int, default=37)
+    parser.add_argument("--prime", type=int, choices=(998244353, 2147483647), default=998244353)
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--prefix-depth", type=int, default=10)
     parser.add_argument("--limit", type=int, help="maximum number of unfinished prefixes to run")
     args = parser.parse_args()
+    if not 0 < args.parameter < args.prime:
+        parser.error("require a nonzero parameter in the selected field")
     if args.length < 3 or args.length % 2 == 0:
         parser.error("require an odd length of at least three")
     if not 0 <= args.prefix_depth < args.length or args.jobs < 1:
@@ -45,9 +49,13 @@ def main():
     parameters = {
         "length": args.length,
         "prefix_depth": args.prefix_depth,
-        "parameter": 37,
+        "parameter": args.parameter,
         "executable_sha256": sha256(sweep.read_bytes()).hexdigest(),
     }
+    field_args = []
+    if args.prime == 2147483647:
+        parameters["prime"] = args.prime
+        field_args.append("--prime31")
     if manifest.exists():
         if json.loads(manifest.read_text()) != parameters:
             raise SystemExit("Use the original sweep executable and arguments to resume this directory.")
@@ -72,7 +80,7 @@ def main():
           f"Running {len(batch)}.", flush=True)
 
     def execute(prefix):
-        result = run([sweep, "37", str(args.length), "--necklaces", prefix],
+        result = run([sweep, str(args.parameter), str(args.length), "--necklaces", prefix, *field_args],
                      capture_output=True, text=True, check=True)
         if not completed_output(result.stdout, args.length):
             raise ValueError(f"Invalid output for prefix {prefix}")

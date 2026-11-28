@@ -6,11 +6,13 @@
 
 namespace {
 
-constexpr std::uint32_t prime = 998244353;
+constexpr std::uint32_t default_prime = 998244353;
+constexpr std::uint32_t mersenne_prime = 2147483647;
 constexpr int maximum_length = 63;
 using Residue = std::uint32_t;
 using Matrix = std::array<Residue, 9>;
 
+template<Residue prime>
 Residue power(Residue value, std::uint32_t exponent) {
     std::uint64_t result = 1;
     while (exponent != 0) {
@@ -23,9 +25,10 @@ Residue power(Residue value, std::uint32_t exponent) {
     return result;
 }
 
+template<Residue prime>
 struct Sweep {
     explicit Sweep(Residue parameter, int radius)
-        : t(parameter), u(power(t, prime - 2)), s((t + u) % prime),
+        : t(parameter), u(power<prime>(t, prime - 2)), s((t + u) % prime),
           p((s + prime - 1) % prime), q((prime + 1 - t) % prime),
           sqb(std::uint64_t(s) * ((prime + 1 - u) % prime) % prime),
           max_depth(radius) {}
@@ -170,11 +173,10 @@ struct Sweep {
     std::array<std::uint64_t, maximum_length + 1> tested{}, survived{};
 };
 
-}  // namespace
-
-int main(int argc, char** argv) {
+template<Residue prime>
+void sweep(int argc, char** argv) {
     if (argc < 3 || argc > 5) {
-        throw std::runtime_error("usage: reflection_sweep parameter maximum-odd-length [prefix | --necklaces [turn-prefix]]");
+        throw std::runtime_error("usage: reflection_sweep parameter maximum-odd-length [prefix | --necklaces [turn-prefix]] [--prime31]");
     }
     const auto parameter = std::stoull(argv[1]);
     const auto radius = std::stoi(argv[2]);
@@ -184,11 +186,21 @@ int main(int argc, char** argv) {
     }
     const std::string mode = argc >= 4 ? argv[3] : "0";
     if (mode == "--necklaces") {
-        Sweep(parameter, radius).run_necklaces(argc == 5 ? argv[4] : "");
+        Sweep<prime>(parameter, radius).run_necklaces(argc == 5 ? argv[4] : "");
     } else {
         if (argc == 5) {
             throw std::runtime_error("a fifth argument requires --necklaces");
         }
-        Sweep(parameter, radius).run(mode);
+        Sweep<prime>(parameter, radius).run(mode);
+    }
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[argc-1]) == "--prime31") {
+        sweep<mersenne_prime>(argc-1, argv);
+    } else {
+        sweep<default_prime>(argc, argv);
     }
 }

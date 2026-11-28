@@ -16,6 +16,8 @@ PARSER.add_argument("--repository", type=Path, default=Path(__file__).resolve().
 PARSER.add_argument("--necklaces", action="store_true", help="validate the rotational quotient")
 PARSER.add_argument("--prefix-depth", type=int, help="require all binary prefix shards at this depth")
 PARSER.add_argument("--parameter", type=int, help="check the logged survivor residue at this value")
+PARSER.add_argument("--prime", type=int, choices=(998244353, 2147483647), default=998244353,
+                    help="field used by the logged sweep")
 ARGS = PARSER.parse_intermixed_args()
 if ARGS.prefix_depth is not None and (not ARGS.necklaces or ARGS.prefix_depth < 0):
     PARSER.error("--prefix-depth requires necklace logs and a nonnegative depth")
@@ -147,7 +149,8 @@ def color_word(turns):
     return "".join(colors[:-1])
 
 
-def calibrate_necklaces():
+def calibrate_necklaces(value=1, prime=PRIME):
+    field_args = ["--prime31"] if prime == 2147483647 else []
     for length in (3, 5, 7, 9, 11, 13):
         words = []
         for turns in product((0, 1), repeat=length):
@@ -157,14 +160,15 @@ def calibrate_necklaces():
             if turns != min(turns[i:] + turns[:i] for i in range(length)):
                 continue
             words.append(color_word(turns))
-        value = 1
         native, counts = parse_output(
-            check_output([SWEEP, str(value), str(length), "--necklaces"], text=True)
+            check_output([SWEEP, str(value), str(length), "--necklaces", *field_args], text=True)
         )
-        direct = {word for word in words if sum(laurent_trace(word).values()) % PRIME == 1}
+        direct = {word for word in words if sum(
+            c * pow(value, degree, prime) for degree, c in laurent_trace(word).items()
+        ) % prime == 1}
         assert direct == native
         assert counts[length][0] == len(words) == necklace_count(length)
-    print("Calibrated cyclic necklace enumeration through length 13.")
+    print(f"Calibrated cyclic necklace enumeration through length 13 at {value} modulo {prime}.")
 
 
 def check_shard(path, candidates, depth):
@@ -180,7 +184,7 @@ def check_shard(path, candidates, depth):
     return prefix
 
 
-def verify_files(paths, necklaces=False, prefix_depth=None, parameter=None):
+def verify_files(paths, necklaces=False, prefix_depth=None, parameter=None, prime=PRIME):
     per_length, survivors, prefixes = Counter(), set(), set()
     for path in paths:
         candidates, tested = parse_output(path.read_text())
@@ -208,7 +212,7 @@ def verify_files(paths, necklaces=False, prefix_depth=None, parameter=None):
     for word in sorted(survivors):
         exact = laurent_trace(word)
         if parameter is not None:
-            assert sum(c * pow(parameter, degree, PRIME) for degree, c in exact.items()) % PRIME == 1
+            assert sum(c * pow(parameter, degree, prime) for degree, c in exact.items()) % prime == 1
         candidate, is_identity = exact_original_identity(word)
         assert candidate
         assert (exact == one) == is_identity
@@ -223,6 +227,10 @@ def verify_files(paths, necklaces=False, prefix_depth=None, parameter=None):
 if __name__ == "__main__":
     calibrate()
     calibrate_necklaces()
+    if ARGS.prime != PRIME:
+        assert ARGS.parameter is not None
+        assert all(ARGS.prime % divisor for divisor in range(2, isqrt(ARGS.prime) + 1))
+        calibrate_necklaces(ARGS.parameter, ARGS.prime)
     if ARGS.logs:
         verify_files(ARGS.logs, necklaces=ARGS.necklaces,
-                     prefix_depth=ARGS.prefix_depth, parameter=ARGS.parameter)
+                     prefix_depth=ARGS.prefix_depth, parameter=ARGS.parameter, prime=ARGS.prime)
