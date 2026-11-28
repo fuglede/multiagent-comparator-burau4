@@ -33,7 +33,27 @@ small-span patterns. [Paper proof and replay](../notes/fold-low-span-cycles.md)
   distinguish the exact finite replay from the general proof.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+The paper argument shows that every four consecutive turns of a
+six-edge orbit cycle include at least two turns of span at least three
+and one of span at least four. Counting around the cycle forces at
+least three and two such turns, respectively. When there are exactly
+three turns of span at least three, they alternate with the span-one
+turns. Their specialization at a primitive sixth root forces all three
+larger spans to be at least four. The sum of all six spans is therefore
+at least fifteen.
+
+Lean checks the integral transition determinant and isometry,
+the three-term closing equation, completion of the norm, the cyclic
+counting inequalities, and the sixth-root permutation obstruction.
+The passage from an orbit path to its edge frames, the Laurent norm
+classification, and the valuation exclusions are paper arguments.
+See [proof and reproduction commands](../notes/fold-low-span-cycles.md).
+
+The module built and passed standalone kernel replay with Lean 4.36.0.
+The seven audited theorems use only `propext`, `Classical.choice`, and
+`Quot.sound`. The exact Python replays passed the norm coefficients,
+the small-turn valuation table, and the orbit-frame identities.
+Task lint and Git diff checks passed.
 
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
