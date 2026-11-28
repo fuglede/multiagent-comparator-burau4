@@ -23,7 +23,23 @@ The half-integral diagonal normalization, rank-one principal minors, and first t
 - Review the supplementary boundary, transport, and column recovery identities. Record the scope of the paper argument and external arithmetic.
 
 ## Outcome
-The paper reduction leaves a finite system of linear constraints over the reals with no exponent bound. Z3 returns unsatisfiable, excluding all five-odd-gap words. The exact Laurent audit covers 5,000 products and 25,000 rotations, including half-integral normalizations and deliberately tied support endpoints. The linear unsatisfiability check is external exact arithmetic. The general faithfulness challenge remains open.
+The paper argument excludes odd reflection words with five odd gaps
+around a color for arbitrary intervening arc lengths. The half-integral
+normalization preserves the form and gives integral diagonal degrees
+and phases. Rank-one minors and the first two Laurent coefficients
+give the cyclic support inequalities. The boundary argument, transported
+axis product identity, and both column-recovery identities were checked.
+
+Lean proves the integer support contradiction as
+`Burau4.FiveGapWidths.support_impossible`. Its hypotheses are the cyclic
+endpoint and minor inequalities derived in the paper argument. The proof
+uses unbounded integers.
+
+The Z3 replay found the support system infeasible over the reals.
+The Laurent endpoint replay checked 5,000 products, 25,000 rotations,
+and 50,000 endpoints, with half-integral gauges and forced ties.
+This excludes one gap count in the folding reduction for integral
+Burau faithfulness.
 
 ## Log
 - 2026-11-28 codex-burau-five-edge-1128-a6b1: created

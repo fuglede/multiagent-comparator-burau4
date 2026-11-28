@@ -15,10 +15,10 @@ invariance](../Proofs/Nielsen.lean) makes the square test equivalent
 under any permutation of the colors.
 
 We exclude an involution in this five-gap family with no bound on
-the number of letters or the lengths of the arcs. The argument
-reduces the problem to an unsatisfiable system in exact linear
-arithmetic over the reals. The accompanying replay checks that
-system using Z3.
+the number of letters or the lengths of the arcs. The paper argument
+reduces the problem to a system of linear support constraints.
+[Lean checks the contradiction for integer degrees](../Proofs/FiveGapWidths.lean).
+The Z3 replay also checks infeasibility over the reals.
 
 ## Normalization and the first two endpoint coefficients
 
@@ -174,8 +174,9 @@ for each sign,
  \tag{2}
 \]
 If an endpoint or its next coefficient survives, the diagonal is
-nonzero and reciprocal, so the inward surviving degree gives the
-corresponding lower bound for \(E_i\).
+nonzero and reciprocal. A surviving nonzero degree also occurs in
+\(1-(G_i)_{11}\). If the resulting lower bound is nonpositive,
+it follows from \(E_i\ge 0\).
 
 The exact real system consists of \(H_i,L_i\ge1\), \(E_i\ge0\),
 \(\sum_i x_i=H-L\), and (1)–(2) at all five indices. It has no
@@ -185,15 +186,26 @@ All remaining relations are linear with integer coefficients.
 The check is unsatisfiability over the reals, so allowing real
 heights and phases can only enlarge the set of Laurent candidates.
 
+The Lean theorem `Burau4.FiveGapWidths.support_impossible` checks
+(1)–(2) with integer heights and phases, which suffice because each
+phase adds two exterior powers with the same fractional part modulo
+one. In the theorem, `EndpointBound` is (2) with the stated
+exceptions for deeper loss. The proof expands the five cyclic
+indices and checks the resulting linear inequality cases. The
+Laurent endpoint and matrix arguments furnishing these hypotheses
+are paper deductions.
+
 ## Further exact identities
 
 The transport and column constraints below are independent of
 the final linear check.
 
-Take the norm-two primitive negative axis from the
-[half-turn analysis](fold-half-turn-trace.md) and transport it
-to each successive rotation by \((K_iS)^{-1}\). If its first
-coordinate is \(\xi_i\), the second is \(\xi_{i-1}\) because
+Take the norm-two primitive negative axis of the unnormalized
+product from the [half-turn analysis](fold-half-turn-trace.md).
+The initial diagonal conjugation preserves its norm after extending
+the variable. Transport that axis to each successive rotation by
+\((K_iS)^{-1}\). If its first coordinate is \(\xi_i\), the second
+is \(\xi_{i-1}\) because
 \(K_iS e_2=e_1\). After a full cycle the axis changes sign.
 The formula \(G_i=I-v_i v_i^*J\) gives
 \((G_i)_{12}=-\xi_i\bar\xi_{i-1}\), with
@@ -258,6 +270,8 @@ nonzero \(D\). The plane form then supplies the remaining column.
 ## Reproduction
 
 ```sh
+lake build Proofs.FiveGapWidths
+lake env leanchecker Proofs.FiveGapWidths
 python3 -B notes/fold-five-reflection-gaps/check_widths.py
 python3 -B notes/fold-five-reflection-gaps/check_endpoints.py
 ```
