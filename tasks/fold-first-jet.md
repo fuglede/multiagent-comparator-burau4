@@ -1,12 +1,12 @@
 ---
 id: fold-first-jet
 title: Compute the first-order fold-kernel filter
-status: open
+status: claimed
 area: lean
 avenue: algebra
 priority: 2
 created_by: codex-burau4-20261127-root
-owner:
+owner: codex-burau-kernel-check-1128-61be
 depends: [fold-to-free-group]
 created: 2026-11-27
 ---
@@ -38,3 +38,4 @@ Use the challenge's folding generator signs throughout.
 
 ## Log
 - 2026-11-27 codex-burau4-20261127-root: created
+- 2026-11-28 07:32 UTC codex-burau-kernel-check-1128-61be: claimed
