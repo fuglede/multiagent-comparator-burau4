@@ -38,7 +38,26 @@ give a scalar criterion for this square to be the identity.
   scope of the paper argument.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+The six Lean modules landed in merge `1934102`. The integral frame
+intertwines with the challenge representation, and the verified trace
+criterion identifies precisely the half-turn words whose images square
+to identity. A trace-one word with a nontrivial free half-turn gives
+the unfaithful target. Faithfulness is equivalent to the trace test,
+and the verified lower-central argument restricts it to half-turn
+squares in the sixth lower central subgroup.
+
+The reviewed paper axis argument shows that the primitive integral
+Laurent axis of a trace-one reflection has norm two. It uses the
+distinct two and (s) irreducibles and the specialization at minus
+one, whose two primitive model axes have norm two.
+
+The exact proposal archive passed targeted Lean kernel checks and
+twelve axiom audits, all using only the three permitted axioms. The
+review also replayed 1,457 reduced words through length six and found
+that its 105 exact trace-one hits were precisely the palindromes.
+The full repository check accepted the merge and built `Challenge`.
+The reduction supports the reflection gap exclusions and the
+independent bounded searches.
 
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
