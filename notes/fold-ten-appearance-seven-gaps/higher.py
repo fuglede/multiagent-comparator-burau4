@@ -76,8 +76,9 @@ def equations(shape):
          ({},poly((1,1),(0,1)),poly((1,1),(0,1),(-1,1))))
     G = tuple(tuple(unit() if i==j else {} for j in range(3)) for i in range(3))
     variable = 1
+    fixed = len(shape)-6
     for i, count in enumerate(shape):
-        phase = z(1, i+3) if i else CONST
+        phase = z(1, 4+i-fixed) if i>=fixed else CONST
         arc = matrix_mul(A(phase), T)
         remainder = phase
         for _ in range(count):

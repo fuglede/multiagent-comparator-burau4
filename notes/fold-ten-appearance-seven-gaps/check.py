@@ -1,4 +1,4 @@
-"""Replay the exact exclusion of ten appearances with seven odd gaps."""
+"""Replay the exact exclusions with three interior powers and six exterior phases."""
 
 from argparse import ArgumentParser
 from collections import Counter
@@ -14,19 +14,24 @@ from linear import classify
 ROOT = Path(__file__).resolve().parent
 
 
-def shapes():
+def shapes(turns):
     representatives = set()
-    for indices in combinations_with_replacement(range(7),3):
-        shape = tuple(indices.count(i) for i in range(7))
-        representatives.add(max(shape[i:]+shape[:i] for i in range(7)))
-    assert len(representatives)==12
+    for indices in combinations_with_replacement(range(turns),3):
+        shape = tuple(indices.count(i) for i in range(turns))
+        representatives.add(max(shape[i:]+shape[:i] for i in range(turns)))
+    assert len(representatives)==(12 if turns==7 else 15)
     return sorted(representatives,reverse=True)
 
 
-def palindromic(pivots):
+def palindromic(pivots, turns):
     rows = basis(pivots.values())
-    for left,right in ((4,9),(5,8),(6,7)):
-        target=[int(i==left)-int(i==right) for i in range(10)]
+    fixed = turns-6
+    def axis(phase):
+        return 4+phase-fixed if phase>=fixed else None
+
+    for left in range(1,(turns+1)//2):
+        a,b=axis(left),axis(turns-left)
+        target=[int(i==a)-int(i==b) for i in range(10)]
         if not in_span(rows,target):
             return False
     return True
@@ -38,7 +43,7 @@ def validate_retained(shape, retained):
     for line in retained.open():
         item=json.loads(line)
         pivots={int(i):row for i,row in item["pivots"].items()}
-        if shape[0]==3 and palindromic(pivots):
+        if shape[0]==3 and palindromic(pivots,len(shape)):
             findings["palindromic tails"]+=1
             continue
         if polynomials is None:
@@ -53,7 +58,10 @@ def validate_retained(shape, retained):
 def main():
     parser=ArgumentParser(description=__doc__)
     parser.add_argument("--cxx",default="c++")
+    parser.add_argument("--even",action="store_true",
+                        help="check eight odd gaps at eleven appearances")
     args=parser.parse_args()
+    turns=8 if args.even else 7
     first_counts = Counter()
     final_counts = Counter()
     with TemporaryDirectory(prefix="burau-ten-seven-gap-") as temp:
@@ -61,7 +69,7 @@ def main():
         for name in ("screen","first"):
             run([args.cxx,"-std=c++17","-O3","-Wall","-Wextra","-Wpedantic",
                  str(ROOT/(name+".cpp")),"-o",str(scratch/name)],check=True)
-        for shape in shapes():
+        for shape in shapes(turns):
             spelling="".join(map(str,shape))
             raw,jet,retained=(scratch/label for label in ("residues","jets","retained"))
             with raw.open("w") as out:
@@ -75,9 +83,10 @@ def main():
             first_counts.update(counts)
             final_counts.update(findings)
             print(spelling,dict(counts),dict(findings),flush=True)
-    assert sum(first_counts.values()) == 71208
-    assert sum(final_counts.values()) == 419
-    assert final_counts["palindromic tails"] == 349
+    expected = (99147, 422, 342) if args.even else (71208, 419, 349)
+    actual = (sum(first_counts.values()), sum(final_counts.values()),
+              final_counts["palindromic tails"])
+    assert actual == expected
 
 
 if __name__=="__main__":

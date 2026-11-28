@@ -1,4 +1,4 @@
-// Direct first jets at zeta_11 from the product rule in the cyclic polynomial ring.
+// Direct first jets at a seventh root from the product rule in the cyclic polynomial ring.
 #include <array>
 #include <cassert>
 #include <cstdint>
@@ -90,7 +90,8 @@ void emit(const std::array<Polynomial,directions>& row) {
 int main(int argc,char** argv) {
     if (argc!=2) return 2;
     std::string shape(argv[1]);
-    if (shape.size()!=7) return 2;
+    if (shape.size()!=7 && shape.size()!=8) return 2;
+    const int fixed=static_cast<int>(shape.size())-6;
     int sum=0;
     for (char c:shape) {
         if (c<'0' || c>'3') return 2;
@@ -121,15 +122,16 @@ int main(int argc,char** argv) {
             if (r<0 || r>=order) return 2;
         Jet g=identity;
         int inner=1;
-        for (int i=0;i<7;++i) {
-            Jet arc=i ? A(residues[i+2],i+3) : identity;
+        for (int i=0;i<static_cast<int>(shape.size());++i) {
+            const int axis=4+i-fixed;
+            Jet arc=i>=fixed ? A(residues[axis-1],axis) : identity;
             arc=mul(arc,turn);
             int start=inner;
             for (int k=0;k<shape[i]-'0';++k,++inner)
                 arc=mul(mul(arc,A(residues[inner-1],inner)),turn);
             for (int j=start;j<inner;++j)
                 arc=mul(arc,A(residues[j-1],j,-1));
-            if (i) arc=mul(arc,A(residues[i+2],i+3,-1));
+            if (i>=fixed) arc=mul(arc,A(residues[axis-1],axis,-1));
             g=mul(mul(g,arc),swap);
         }
         if (inner!=4) return 1;
