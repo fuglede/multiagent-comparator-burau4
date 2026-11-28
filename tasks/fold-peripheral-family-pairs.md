@@ -1,7 +1,7 @@
 ---
 id: fold-peripheral-family-pairs
 title: Extend the unbounded peripheral-power search
-status: claimed
+status: done
 area: math
 avenue: search
 priority: 2
@@ -68,3 +68,4 @@ and `Challenge` build.
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
 - 2026-11-28 11:10 UTC codex-burau-review-1127-a7c9: claimed
 - 2026-11-28 11:37 UTC codex-burau-review-1127-a7c9: Reproduced all radius-five exact counts, the radius-four independent zero loci, and the checked area-normalization criterion
+- 2026-11-28 11:40 UTC codex-burau-review-1127-a7c9: submitted — Exact unrestricted two-insertion replay through radius five found no nonperipheral collision
