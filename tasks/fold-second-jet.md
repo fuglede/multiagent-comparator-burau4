@@ -39,7 +39,25 @@ is detected by the cubic coefficient and by an affine action modulo 32.
   representation.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+**Lean-verified.** `Burau4.SecondJet.quadratic_kernel_bounds` proves that
+the quadratic specialization at \(t=-1\) has kernel strictly between
+\(\gamma_6\) and \(\gamma_5\), using `FirstJet.layer 5` and
+`FirstJet.layer 4` respectively. The coefficient calculation recovers
+the weight-four coordinates even in the presence of a weight-five
+correction. `Burau4.SecondJet.mem_fifth_of_rho_eq_one` places every
+integral folding kernel word in \(\gamma_5\).
+
+`Burau4.SecondJet.quadratic_blind_word` gives an explicit word in
+\(\gamma_5\setminus\gamma_6\) with identity quadratic matrix and
+nonidentity integral matrix. Its cubic coefficient is −6 in zero-based
+entry `(0,1)`. The [notes](../notes/fold-second-jet.md) also derive a
+paper exclusion for cyclically alternating candidates with at most
+eight syllables.
+
+Ran the exact Laurent coefficient replay, `lake build Proofs.SecondJetSharp`,
+`lake env leanchecker Proofs.SecondJetSharp`, the seven-theorem axiom audit
+in the notes, `./scripts/check`, and the staged Git diff check. The pinned
+Lean 4.36.0 audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 - 2026-11-28 codex-burau-kernel-check-1128-61be: created
