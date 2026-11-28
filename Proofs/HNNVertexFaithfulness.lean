@@ -1,4 +1,5 @@
 import Proofs.HNNVertexLift
+import Proofs.MarkedPingPong
 import Mathlib.GroupTheory.CoprodI
 import Mathlib.NumberTheory.Padics.PadicNorm
 import Mathlib.Tactic.FinCases
@@ -257,5 +258,100 @@ theorem integral_vertex_injective :
 theorem integral_vertex_injOn :
     Set.InjOn (rho.comp foldFree) (FoldingHNN.vertexEmbedding.range : Set FoldingHNN.F) :=
   HNNVertexLift.integral_vertex_injOn transverse_injective
+
+/-- Representatives of the two transverse projective directions adjacent to
+the base vertex. The labels correspond to the vertex generators. -/
+def edgeVector (i : Bool) : Fin 2 → ℚ := if i then ![1, 4/3] else ![0, 1]
+
+private def edgePoint (i : Bool) : Plane := ⟨edgeVector i, by
+  intro he
+  cases i
+  · have e := congrFun he (1 : Fin 2)
+    norm_num [edgeVector] at e
+  · have e := congrFun he (0 : Fin 2)
+    norm_num [edgeVector] at e⟩
+
+private def edgeRay (i : Bool) : Set Plane :=
+  {v | ∃ k : ℚ, k ≠ 0 ∧ v.val = k • edgeVector i}
+
+private theorem edgePoint_mem_ray (i : Bool) : edgePoint i ∈ edgeRay i :=
+  ⟨1, one_ne_zero, (one_smul ℚ (edgeVector i)).symm⟩
+
+private def signedDomain (l : Bool × Bool) : Set Plane := if l.2 then X l.1 else Y l.1
+
+private theorem signedDomain_disjoint :
+    Pairwise (fun l m => Disjoint (signedDomain l) (signedDomain m)) := by
+  rintro ⟨i,r⟩ ⟨j,s⟩ hne
+  cases r <;> cases s
+  · exact different_Y (fun e => hne (Prod.ext e rfl))
+  · exact (different_XY j i).symm
+  · exact different_XY i j
+  · exact different_X (fun e => hne (Prod.ext e rfl))
+
+private theorem signedDomain_step (l : Bool × Bool) (v : Plane)
+    (hv : v ∉ signedDomain (MarkedPingPong.opposite l)) :
+    MarkedPingPong.signed generator l • v ∈ signedDomain l := by
+  obtain ⟨i,s⟩ := l
+  cases s
+  · exact maps_to_Y i ⟨v,hv,rfl⟩
+  · exact maps_to_X i ⟨v,hv,rfl⟩
+
+private theorem edgeRay_mem_domain (i : Bool) :
+    edgeRay i ⊆ signedDomain (i,false) ∪ signedDomain (i,true) := by
+  rintro v ⟨k,hk,he⟩
+  have h0 := congrFun he (0 : Fin 2)
+  have h1 := congrFun he (1 : Fin 2)
+  cases i
+  · right
+    change padicNorm 2 (y v) < padicNorm 2 (aForm v)
+    have hy : y v = 0 := by simpa [y, edgeVector, Pi.smul_apply, smul_eq_mul] using h0
+    have hz : z v = k := by simpa [z, edgeVector, Pi.smul_apply, smul_eq_mul] using h1
+    simpa [aForm, hy, hz] using norm_pos hk
+  · left
+    change padicNorm 2 (dForm v) < padicNorm 2 (mForm v)
+    have hy : y v = k := by simpa [y, edgeVector, Pi.smul_apply, smul_eq_mul] using h0
+    have hz : z v = k * (4/3) := by simpa [z, edgeVector, Pi.smul_apply, smul_eq_mul] using h1
+    have hd : dForm v = 0 := by rw [dForm, hy, hz]; ring
+    have hm : mForm v = (4/9) * k := by rw [mForm, hy, hz]; ring
+    rw [hd, hm, padicNorm.zero]
+    exact norm_pos (mul_ne_zero (by norm_num) hk)
+
+private theorem edgeRay_preserve (i s : Bool) (v : Plane) (hv : v ∈ edgeRay i) :
+    MarkedPingPong.signed generator (i,s) • v ∈ edgeRay i := by
+  obtain ⟨k,hk,he⟩ := hv
+  have h0 := congrFun he (0 : Fin 2)
+  have h1 := congrFun he (1 : Fin 2)
+  refine ⟨(if i = s then -2 else -1/2) * k, mul_ne_zero (by split_ifs <;> norm_num) hk, ?_⟩
+  funext j
+  fin_cases j <;> cases i <;> cases s <;>
+    simp [MarkedPingPong.signed, generator, aTransverse, cTransverse, smul_val, edgeVector,
+      Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0, h1, Pi.smul_apply, smul_eq_mul] <;> ring
+
+private theorem edgePingPong : MarkedPingPong.Data generator signedDomain edgeRay :=
+  ⟨signedDomain_disjoint, signedDomain_step, edgeRay_mem_domain, edgeRay_preserve⟩
+
+/-- An edge direction can reach a marked edge direction exactly by a power
+of its own generator. In particular the two projective orbits are disjoint. -/
+theorem projective_edge_orbit_iff (i j : Bool) (w : FoldingHNN.F) :
+    (∃ k : ℚ, k ≠ 0 ∧ (FreeGroup.lift generator w).val *ᵥ edgeVector i = k • edgeVector j) ↔
+      i = j ∧ w ∈ Subgroup.zpowers (FreeGroup.of i) := by
+  exact edgePingPong.marked_orbit_iff (edgePoint_mem_ray i) w
+
+/-- The two marked transverse projective directions have disjoint orbits. -/
+theorem projective_edge_distinct_orbits (u v : FoldingHNN.F) :
+    ¬ ∃ k : ℚ, k ≠ 0 ∧
+      (FreeGroup.lift generator u).val *ᵥ edgeVector false =
+        k • ((FreeGroup.lift generator v).val *ᵥ edgeVector true) := by
+  rintro ⟨k,hk,he⟩
+  let f := FreeGroup.lift generator
+  change (f u).val *ᵥ edgeVector false = k • ((f v).val *ᵥ edgeVector true) at he
+  have e := congrArg (fun x : Fin 2 → ℚ => (f v)⁻¹.val *ᵥ x) he
+  change (f v)⁻¹.val *ᵥ ((f u).val *ᵥ edgeVector false) =
+    (f v)⁻¹.val *ᵥ (k • ((f v).val *ᵥ edgeVector true)) at e
+  simp only [Matrix.mulVec_smul, Matrix.mulVec_mulVec,
+    ← Units.val_mul, inv_mul_cancel, map_one, Units.val_one, Matrix.one_mulVec,
+    ← map_inv, ← map_mul] at e
+  exact Bool.false_ne_true ((projective_edge_orbit_iff false true (v⁻¹ * u)).mp ⟨k,hk,e⟩).1
+
 
 end Burau4.HNNVertex

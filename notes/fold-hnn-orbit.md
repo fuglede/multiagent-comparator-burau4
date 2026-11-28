@@ -150,6 +150,33 @@ Faithfulness would follow if the orbit graph were a forest.
 The finite valuation cancellations above do not decide whether
 any such cycle exists.
 
+### Checked orbit consequences
+
+Lean represents the first-axis orbit by cosets of the subgroup of
+folding elements that commute with the first half-twist matrix. The
+two graph directions adjacent to the base coset project at $t=1/2$ to
+nonzero multiples of $(0,1)$ and $(1,4/3)$. Marked ping-pong proves
+that their projective orbits under $H$ are disjoint, and each ray's
+projective stabilizer is the corresponding cyclic vertex generator.
+This gives `FoldingHNN.orbitHom_local_injective`. If the target graph
+is acyclic, distinct source vertices have distinct images, so an
+integral kernel word lies in the faithful vertex subgroup.
+`FoldingHNN.faithfulness_of_forest` certifies this implication.
+
+The conjugate of the first transposition under the $t=1$ permutation
+specialization is a two-coloring of the orbit graph. This proves that
+every closed walk has even length. For four edges, translate one edge
+to the standard first and third axes. Write the two other first columns
+as $X$ and $Y$, with coordinates numbered from one. Orthogonality to the
+third and first axes gives $X_2=(1+t^{-1})X_3$ and $Y_2=(1+t)Y_1$.
+Their mutual Squier pairing is then
+$-(1+t)(1+t^2)\overline{X_3}Y_1$. Its vanishing forces $X_3=0$ or
+$Y_1=0$, so one of the two opposite pairs coincides. A two-step Britton
+check prevents backtracking in the image of a reduced HNN walk.
+`FoldingHNN.stable_length_ge_six_of_kernel` proves that any nonidentity
+integral kernel word has at least six stable letters in reduced HNN form.
+The remaining graph problem is to exclude longer cycles.
+
 ### The integral folded lattice
 
 The folded generators preserve the lattice with $y$ divisible by
@@ -232,6 +259,17 @@ do not suffice to exclude cycles. The representatives obtained
 by the square-root normalization are formal power series.
 The Laurent orbit criterion is conditional on excluding cycles
 with the global coefficients and the relevant edge labels.
+
+### The hexagon also exists with integral formal coefficients
+
+Replace $s$ by $4s$ in the six local vectors and multiply each third
+coordinate by two. This preserves all six orthogonalities for the
+original form $\operatorname{diag}(1,1,s)$. Each new norm has form
+$1+4f(s)$ with $f(s)\in s\mathbb Z[s]$. The series
+$\sum_{k\ge0}(-1)^k\binom{2k}{k}f(s)^k$ is the formal reciprocal square
+root and has integral coefficients. The six normalized vectors thus
+already give a hexagon over $\mathbb Z[[s]]$. This local construction
+leaves the Laurent orbit problem open.
 
 The two-vertex Stallings core for $H$ has an $a$ loop at each
 vertex and an edge labeled $b^{-1}$ from the base vertex to the

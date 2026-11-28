@@ -141,4 +141,19 @@ assert all(not local_pair(v, local_hexagon[(i + 1) % 6])
 assert all(local_pair(v, local_hexagon[(i + 2) % 6])
            for i, v in enumerate(local_hexagon))
 
-print("Verified the HNN frames, both cancellations, the bandwidth reversal, and the local hexagon.")
+# Substitute s -> 4*s and scale the third coordinate by two.
+integral_hexagon = tuple(
+    tuple({degree: value * 4**degree * (2 if i == 2 else 1)
+           for degree, value in coordinate.items()}
+          for i, coordinate in enumerate(vector))
+    for vector in local_hexagon
+)
+assert all(not local_pair(v, integral_hexagon[(i + 1) % 6])
+           for i, v in enumerate(integral_hexagon))
+assert all(local_pair(v, integral_hexagon[(i + 2) % 6])
+           for i, v in enumerate(integral_hexagon))
+assert all(add(local_pair(v, v), {0: -1}).get(0, 0) == 0 and
+           all(value % 4 == 0 for value in add(local_pair(v, v), {0: -1}).values())
+           for v in integral_hexagon)
+
+print("Verified the HNN frames, both cancellations, the bandwidth reversal, and both local hexagons.")

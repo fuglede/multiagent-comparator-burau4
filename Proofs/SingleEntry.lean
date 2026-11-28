@@ -1,4 +1,5 @@
 import Proofs.FoldKernel
+import Proofs.FoldGenerators
 import Proofs.Heisenberg
 import Proofs.Reduction
 import Mathlib.Algebra.MonoidAlgebra.NoZeroDivisors
@@ -163,6 +164,178 @@ theorem rho_candidate_eq_one (w : Braid) (hz : (rho w).val 2 0 = 0) :
   simp only [Units.val_mul, disk_form, transport, mul_add, add_mul, smul_mul_assoc, mul_smul_comm,
     mul_one, one_mul, h₀, h₁, smul_zero, add_zero, smul_add]
   abel
+
+/-! ### Laurent first-axis pairings -/
+
+private theorem one_add_t_ne : (1+t : R) ≠ 0 := by
+  intro h
+  have e := congrArg (LaurentPolynomial.eval₂ (RingHom.id ℤ) (1 : ℤˣ)) h
+  simp [t, LaurentPolynomial.eval₂_T] at e
+
+private theorem one_add_t_sq_ne : (1+t^2 : R) ≠ 0 := by
+  intro h
+  have e := congrArg (LaurentPolynomial.eval₂ (RingHom.id ℤ) (1 : ℤˣ)) h
+  simp [t, LaurentPolynomial.eval₂_T] at e
+
+/-- The Squier pairing of two translated first coordinate axes. -/
+noncomputable def axisPairing (x y : Braid) : R :=
+  (adj (rho x).val * form * (rho y).val) 0 0
+
+open LaurentPolynomial in
+private theorem axisPairing_coords (x y : Braid) :
+    let X := (rho x).val
+    let Y := (rho y).val
+    axisPairing x y =
+      invert (X 0 0) * (-(1+t) * Y 0 0 + Y 1 0) +
+      invert (X 1 0) * (t * Y 0 0 - (1+t) * Y 1 0 + Y 2 0) +
+      invert (X 2 0) * (t * Y 1 0 - (1+t) * Y 2 0) := by
+  simp [axisPairing, adj, form, Matrix.mul_apply, Fin.sum_univ_three]
+  ring
+
+/-- Simultaneously translating both axes preserves the pairing. -/
+theorem axisPairing_translate (g x y : Braid) : axisPairing (g*x) (g*y) = axisPairing x y := by
+  simp only [axisPairing, map_mul, Units.val_mul, adj_mul]
+  rw [show (adj (rho x).val * adj (rho g).val) * form * ((rho g).val * (rho y).val) =
+      adj (rho x).val * (adj (rho g).val * form * (rho g).val) * (rho y).val by
+        simp only [Matrix.mul_assoc], preserves_form]
+
+/-- A matrix commuting with the first half-twist preserves the first axis. -/
+theorem axis_zero_of_commute {w : Braid} (h : Commute (rho w) (rho (sigma s1))) :
+    (rho w).val 1 0 = 0 ∧ (rho w).val 2 0 = 0 := by
+  constructor
+  · have e := congrArg (fun X : Mˣ => X.val 1 0) h.eq
+    simp [Units.val_mul, rho_sigma, genMatrix, Matrix.mul_apply, Fin.sum_univ_three] at e
+    exact (mul_eq_zero.mp (show (1+t) * (rho w).val 1 0 = 0 by linear_combination -e)).resolve_left one_add_t_ne
+  · have e := congrArg (fun X : Mˣ => X.val 2 0) h.eq
+    simp [Units.val_mul, rho_sigma, genMatrix, Matrix.mul_apply, Fin.sum_univ_three] at e
+    exact (mul_eq_zero.mp (show (1+t) * (rho w).val 2 0 = 0 by linear_combination -e)).resolve_left one_add_t_ne
+
+/-- Preserving the first axis is enough to commute with the first half-twist. -/
+theorem commute_of_axis_zero {w : Braid} (h1 : (rho w).val 1 0 = 0)
+    (h2 : (rho w).val 2 0 = 0) : Commute (rho w) (rho (sigma s1)) := by
+  let X := (rho w).val
+  let l := X 0 0
+  have left : X * firstAxis = l • firstAxis := by
+    apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      simp [X, l, firstAxis, Matrix.mul_apply, Fin.sum_univ_three, h1, h2]
+  have right : firstAxis * adj X = LaurentPolynomial.invert l • firstAxis := by
+    apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      simp [X, l, adj, firstAxis, Matrix.mul_apply, Fin.sum_univ_three, h1, h2]
+  have hnorm : l * LaurentPolynomial.invert l = 1 := by
+    simpa [l, X, h2] using first_column_norm_on_edge_plane w h1
+  apply mul_inv_eq_iff_eq_mul.mp
+  change rho w * rho (sigma s1) * (rho w)⁻¹ = rho (sigma s1)
+  apply Units.ext
+  simp only [Units.val_mul, rho_sigma, first_form]
+  rw [mul_add, mul_one, add_mul, Units.mul_inv, ← Matrix.mul_assoc X firstAxis form,
+    Matrix.mul_assoc (X * firstAxis), form_inverse, ← Matrix.mul_assoc,
+    left, smul_mul_assoc, right, smul_smul, hnorm, one_smul]
+
+private theorem first_column_transport {u v : Braid} (h : Commute (rho (u⁻¹*v)) (rho (sigma s1)))
+    (i : Fin 3) : (rho v).val i 0 = (rho (u⁻¹*v)).val 0 0 * (rho u).val i 0 := by
+  obtain ⟨h1,h2⟩ := axis_zero_of_commute h
+  have he : rho v = rho u * rho (u⁻¹*v) := by simp
+  have hm := congrArg (fun X : Mˣ => X.val i 0) he
+  simp only [Units.val_mul, Matrix.mul_apply, Fin.sum_univ_three, h1, h2, mul_zero, add_zero] at hm
+  exact hm.trans (mul_comm _ _)
+
+/-- The pairing vanishes on alternate representatives of the same two orbit
+axes whenever it vanishes on the original representatives. -/
+theorem axisPairing_zero_of_representatives {u v x y : Braid}
+    (hx : Commute (rho (u⁻¹*x)) (rho (sigma s1)))
+    (hy : Commute (rho (v⁻¹*y)) (rho (sigma s1)))
+    (hz : axisPairing u v = 0) : axisPairing x y = 0 := by
+  have e : axisPairing x y = LaurentPolynomial.invert ((rho (u⁻¹*x)).val 0 0) *
+      (rho (v⁻¹*y)).val 0 0 * axisPairing u v := by
+    simp only [axisPairing_coords, first_column_transport hx, first_column_transport hy, map_mul]
+    ring
+  rw [e,hz,mul_zero]
+
+private theorem foldB_col (i : Fin 3) : (rho foldB).val i 0 = if i=2 then t else 0 := by
+  have h := rho_foldFree_of true
+  rw [foldFree_of_true] at h
+  rw [h]
+  fin_cases i <;> simp [foldMatrix]
+
+/-- The first axis and its positive stable-letter translate are orthogonal. -/
+theorem axisPairing_base_forward : axisPairing 1 foldB = 0 := by
+  simp [axisPairing_coords, foldB_col]
+
+/-- Orthogonality of the base edge with the other orientation. -/
+theorem axisPairing_base_backward : axisPairing foldB 1 = 0 := by
+  simp [axisPairing_coords, foldB_col]
+
+open Matrix LaurentPolynomial in
+private theorem commute_of_proportional_columns {u v : Braid} (l : R)
+    (he : ∀ i : Fin 3, (rho v).val i 0 = l * (rho u).val i 0) :
+    Commute (rho (u⁻¹*v)) (rho (sigma s1)) := by
+  let e : Fin 3 → R := Pi.single 0 1
+  have eqVec : (rho v).val *ᵥ e = l • ((rho u).val *ᵥ e) := by
+    funext i
+    simpa [e, Matrix.mulVec_single, Pi.smul_apply, smul_eq_mul] using he i
+  have hr : (rho (u⁻¹*v)).val *ᵥ e = l • e := by
+    have eq := congrArg (fun w => (rho u)⁻¹.val *ᵥ w) eqVec
+    simpa [Matrix.mulVec_mulVec, Matrix.mulVec_smul, Units.inv_mul, ← Units.val_mul,
+      map_mul, map_inv] using eq
+  have hr1 := congrFun hr 1
+  have hr2 := congrFun hr 2
+  exact commute_of_axis_zero (by simpa [e, Matrix.mulVec_single, Pi.smul_apply] using hr1)
+    (by simpa [e, Matrix.mulVec_single, Pi.smul_apply] using hr2)
+
+open LaurentPolynomial in
+/-- A quadrilateral with the base edge has coinciding opposite first axes.
+The common orthogonality condition reduces to a product of two coordinates. -/
+theorem axis_base_square (u v : Braid) (hu : axisPairing foldB u = 0)
+    (hv : axisPairing 1 v = 0) (hpair : axisPairing u v = 0) :
+    Commute (rho u) (rho (sigma s1)) ∨ Commute (rho (foldB⁻¹*v)) (rho (sigma s1)) := by
+  let X := (rho u).val
+  let Y := (rho v).val
+  let r : R := LaurentPolynomial.T (-1)
+  have hr : r * t = 1 := by
+    change LaurentPolynomial.T (-1) * LaurentPolynomial.T 1 = (1 : R)
+    rw [← T_add]
+    rfl
+  have hrt : LaurentPolynomial.invert t = r := by simp [t, r]
+  have htr : LaurentPolynomial.invert r = t := by simp [t, r]
+  have hr_ne : r ≠ 0 := (LaurentPolynomial.isUnit_T (R := ℤ) (-1)).ne_zero
+  have hu0 : r * (t * X 1 0 - (1+t) * X 2 0) = 0 := by
+    simpa [axisPairing_coords, foldB_col, hrt, X] using hu
+  have hu' : t * X 1 0 = (1+t) * X 2 0 := sub_eq_zero.mp ((mul_eq_zero.mp hu0).resolve_left hr_ne)
+  have hX : X 1 0 = (1+r) * X 2 0 := by
+    calc
+      _ = r * (t * X 1 0) := by rw [← mul_assoc, hr, one_mul]
+      _ = _ := by rw [hu', ← mul_assoc, mul_add, mul_one, hr, add_comm]
+  have hY : Y 1 0 = (1+t) * Y 0 0 := by
+    have hv' : -(1+t) * Y 0 0 + Y 1 0 = 0 := by
+      simpa [axisPairing_coords, Matrix.one_apply, Y] using hv
+    linear_combination hv'
+  have hp : LaurentPolynomial.invert (X 2 0) * (1+t) * (1+t^2) * Y 0 0 = 0 := by
+    rw [axisPairing_coords] at hpair
+    change LaurentPolynomial.invert (X 0 0) * (-(1+t) * Y 0 0 + Y 1 0) +
+      LaurentPolynomial.invert (X 1 0) * (t * Y 0 0 - (1+t) * Y 1 0 + Y 2 0) +
+      LaurentPolynomial.invert (X 2 0) * (t * Y 1 0 - (1+t) * Y 2 0) = 0 at hpair
+    rw [hX, hY, map_mul, map_add, map_one, htr] at hpair
+    linear_combination -hpair
+  rcases mul_eq_zero.mp hp with he | hy
+  · left
+    have hz' : LaurentPolynomial.invert (X 2 0) = 0 :=
+      (mul_eq_zero.mp ((mul_eq_zero.mp he).resolve_right one_add_t_sq_ne)).resolve_right one_add_t_ne
+    have hz : X 2 0 = 0 := (LaurentPolynomial.invert (R := ℤ)).injective (by simpa using hz')
+    exact commute_of_axis_zero (show X 1 0 = 0 by rw [hX,hz,mul_zero]) hz
+  · right
+    have hy' : Y 1 0 = 0 := by rw [hY,hy,mul_zero]
+    apply commute_of_proportional_columns (Y 2 0 * r)
+    intro i
+    rw [foldB_col]
+    fin_cases i
+    · simpa using hy
+    · simpa using hy'
+    · change Y 2 0 = Y 2 0 * r * t
+      rw [mul_assoc, hr, mul_one]
 
 local notation "S" => sigma s1
 local notation "T" => sigma s2

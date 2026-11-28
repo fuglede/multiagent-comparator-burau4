@@ -2,6 +2,7 @@ import Proofs.FoldGenerators
 import Proofs.FoldingHNN
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
 
 /-! The transverse specialization of the folding vertex subgroup. -/
 namespace Burau4.HNNVertexLift
@@ -68,7 +69,7 @@ theorem vertexEmbedding_range :
 private def half : ℚˣ := ⟨1/2, 2, by norm_num, by norm_num⟩
 private noncomputable def evalHalf : R →+* ℚ := LaurentPolynomial.eval₂ (Int.castRingHom ℚ) half
 
-private noncomputable def specialized : F →* QMat3ˣ :=
+noncomputable def specialized : F →* QMat3ˣ :=
   (Matrix.GeneralLinearGroup.map evalHalf).comp (rho.comp foldFree)
 
 noncomputable abbrev vertexAtHalf := specialized.comp vertexEmbedding
@@ -187,5 +188,131 @@ theorem integral_vertex_injOn (h : Function.Injective (FreeGroup.lift generator)
     Set.InjOn (rho.comp foldFree) (vertexEmbedding.range : Set F) := by
   rintro _ ⟨u, rfl⟩ _ ⟨v, rfl⟩ huv
   exact congrArg vertexEmbedding (integral_vertex_injective h huv)
+
+/-- The first coordinate vector of the specialized Burau representation. -/
+def firstVector : Fin 3 → ℚ := ![1, 0, 0]
+
+/-- The first column after evaluating the folding matrix at `t=1/2`. -/
+noncomputable def firstColumn (w : F) : Fin 3 → ℚ := (specialized w).val *ᵥ firstVector
+
+theorem firstColumn_mul (x y : F) :
+    firstColumn (x*y) = (specialized x).val *ᵥ firstColumn y := by
+  simp [firstColumn, Matrix.mulVec_mulVec]
+
+theorem project_smul (k : ℚ) (v : Fin 3 → ℚ) : project (k • v) = k • project v := by
+  funext i
+  fin_cases i <;> rfl
+
+/-- Left multiplication by a vertex word acts on projected columns by the
+transverse rational representation. -/
+theorem project_firstColumn_vertex_mul (u w : F) :
+    project (firstColumn (vertexEmbedding u * w)) =
+      (FreeGroup.lift generator u).val *ᵥ project (firstColumn w) := by
+  rw [firstColumn_mul]
+  exact project_intertwines u (firstColumn w)
+
+private theorem firstColumn_ne_zero (w : F) : firstColumn w ≠ 0 := by
+  intro h
+  have he := congrArg (fun v : Fin 3 → ℚ => (specialized w)⁻¹.val *ᵥ v) h
+  change (specialized w)⁻¹.val *ᵥ ((specialized w).val *ᵥ firstVector) =
+    (specialized w)⁻¹.val *ᵥ (0 : Fin 3 → ℚ) at he
+  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    Matrix.one_mulVec, Matrix.mulVec_zero] at he
+  have he₀ := congrFun he (0 : Fin 3)
+  norm_num [firstVector] at he₀
+
+private noncomputable def firstAtHalf : QMat3ˣ :=
+  Matrix.GeneralLinearGroup.map evalHalf (rho (sigma Gen.s1))
+
+private theorem firstAtHalf_val :
+    firstAtHalf.val = !![-1/2, 1, 0; 0, 1, 0; 0, 0, 1] := by
+  change (rho (sigma Gen.s1)).val.map evalHalf = _
+  rw [rho_sigma]
+  have ht : evalHalf t = 1/2 := by simp [evalHalf, t, half, eval₂_T]
+  apply Matrix.ext
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [genMatrix, Matrix.map_apply, ht]
+
+private theorem firstAtHalf_action (v : Fin 3 → ℚ) :
+    firstAtHalf.val *ᵥ v = ![-(1/2) * v 0 + v 1, v 1, v 2] := by
+  rw [firstAtHalf_val]
+  funext i
+  fin_cases i <;> norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+
+private theorem firstAtHalf_first : firstAtHalf.val *ᵥ firstVector = (-1/2 : ℚ) • firstVector := by
+  rw [firstAtHalf_action]
+  funext i
+  fin_cases i <;> norm_num [firstVector, Pi.smul_apply, smul_eq_mul]
+
+private theorem firstColumn_of_commute (w : F)
+    (h : Commute (rho (foldFree w)) (rho (sigma Gen.s1))) :
+    ∃ k : ℚ, k ≠ 0 ∧ firstColumn w = k • firstVector := by
+  have hc : Commute (specialized w) firstAtHalf :=
+    h.map (Matrix.GeneralLinearGroup.map evalHalf)
+  have he := congrArg (fun g : QMat3ˣ => g.val *ᵥ firstVector) hc.symm.eq
+  change (firstAtHalf * specialized w).val *ᵥ firstVector =
+    (specialized w * firstAtHalf).val *ᵥ firstVector at he
+  rw [Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+    firstAtHalf_first, Matrix.mulVec_smul] at he
+  change firstAtHalf.val *ᵥ firstColumn w = (-1/2 : ℚ) • firstColumn w at he
+  rw [firstAtHalf_action] at he
+  have h₁ := congrFun he (1 : Fin 3)
+  have h₂ := congrFun he (2 : Fin 3)
+  change firstColumn w 1 = (-1/2 : ℚ) * firstColumn w 1 at h₁
+  change firstColumn w 2 = (-1/2 : ℚ) * firstColumn w 2 at h₂
+  have hy : firstColumn w 1 = 0 := by linarith
+  have hz : firstColumn w 2 = 0 := by linarith
+  refine ⟨firstColumn w 0, ?_, ?_⟩
+  · intro hx
+    apply firstColumn_ne_zero w
+    funext i
+    fin_cases i
+    · exact hx
+    · exact hy
+    · exact hz
+  · funext i
+    fin_cases i <;> simp [firstVector, Pi.smul_apply, smul_eq_mul, hy, hz]
+
+/-- Exact commutation by the quotient word identifies the two specialized
+first columns up to a nonzero rational scalar. -/
+theorem specialized_columns_proportional (x y : F)
+    (h : Commute (rho (foldFree (x⁻¹*y))) (rho (sigma Gen.s1))) :
+    ∃ k : ℚ, k ≠ 0 ∧ firstColumn y = k • firstColumn x := by
+  obtain ⟨k,hk,he⟩ := firstColumn_of_commute (x⁻¹*y) h
+  refine ⟨k,hk,?_⟩
+  calc
+    firstColumn y = firstColumn (x * (x⁻¹*y)) := by simp
+    _ = (specialized x).val *ᵥ firstColumn (x⁻¹*y) := firstColumn_mul _ _
+    _ = k • firstColumn x := by rw [he, Matrix.mulVec_smul, firstColumn]
+
+theorem projected_columns_proportional (x y : F)
+    (h : Commute (rho (foldFree (x⁻¹*y))) (rho (sigma Gen.s1))) :
+    ∃ k : ℚ, k ≠ 0 ∧ project (firstColumn y) = k • project (firstColumn x) := by
+  obtain ⟨k,hk,he⟩ := specialized_columns_proportional x y h
+  exact ⟨k,hk,by rw [he, project_smul]⟩
+
+/-- The positive stable letter projects to the direction of the first
+vertex generator. -/
+theorem project_b_firstColumn :
+    project (firstColumn FoldingHNN.c) = (1/2 : ℚ) • ![0, 1] := by
+  change project ((specialized (FreeGroup.of true)).val *ᵥ firstVector) = _
+  rw [specialized_of]
+  funext i
+  fin_cases i <;>
+    norm_num [project, bAtHalf, firstVector, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+      Pi.smul_apply, smul_eq_mul]
+
+/-- The negative stable letter projects to the direction of the conjugate
+vertex generator. -/
+theorem project_b_inv_firstColumn :
+    project (firstColumn FoldingHNN.c⁻¹) = (3/4 : ℚ) • ![1, 4/3] := by
+  change project ((specialized ((FreeGroup.of true)⁻¹)).val *ᵥ firstVector) = _
+  rw [map_inv, specialized_of]
+  funext i
+  fin_cases i <;>
+    norm_num [project, bAtHalf, firstVector, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+      Pi.smul_apply, smul_eq_mul]
+
 
 end Burau4.HNNVertexLift

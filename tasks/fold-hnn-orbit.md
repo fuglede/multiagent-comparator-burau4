@@ -41,7 +41,34 @@ through length four. [Paper proof and exact replay](../notes/fold-hnn-orbit.md)
   insufficient. Record the pinned Lean and exact arithmetic checks.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+**Lean-verified.** `FoldingHNN.equivFree` gives the HNN presentation,
+`nonvertex_of_nonempty` applies Britton's lemma, and
+`HNNVertex.integral_vertex_injOn` proves faithfulness on the full vertex
+subgroup using the transverse rational specialization at $t=1/2$.
+Marked 2-adic ping-pong proves the two projective directions have
+disjoint orbits and the asserted cyclic stabilizers.
+
+`FoldingHNN.orbitHom_local_injective` proves local injectivity of the
+map from folding cosets to the Burau orbit. The checked integral
+edge-plane identity restricts first-axis translates in the plane to
+the two endpoints. `faithfulness_of_forest` reduces faithfulness to
+acyclicity of the target graph. Its two-coloring makes every closed
+walk even, and `opposite_eq_of_orbit_square` rules out simple
+four-cycles. `stable_length_ge_six_of_kernel` uses these facts and
+Britton reduction to exclude every nonidentity kernel word with fewer
+than six stable letters.
+
+**Exact replay and paper argument.** The frame changes, both valuation
+cancellations, the bandwidth reversal, and both local hexagons replay
+exactly. The second hexagon has norm-one representatives over integral
+formal power series by the reciprocal square-root argument. The
+Laurent orbit acyclicity problem remains open.
+
+Ran the pinned build of `Proofs.StableLetterBound` and
+`Proofs.IntegralEdgePlane`, standalone kernel replay, the theorem
+axiom audits, `python3 -B notes/fold-hnn-orbit.py`, task lint,
+`./scripts/check`, and the staged diff check. The audited proofs use
+only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 - 2026-11-28 codex-burau-weighted-1128-83a0: created
