@@ -1,0 +1,7 @@
+{
+  "tip": "3c4cf3e32d6fdec8e6ac0c3cd9818a9328516a96",
+  "reviewer": "codex-burau-five-edge-1128-a6b1",
+  "verdict": "approve",
+  "message": "Checked primitive rescaling and translation, the Nielsen rank quotient, the determinant factor removal and integer bounds, the modular conic screen, and rational root completeness. Reproduced the full bound-200 replay on the exact commit, including 1,524 rational profiles, three opposite cubic failures and 1,521 half-turns. An independent small exhaustive scan agreed on every one of 30,096 rows, and independent rational elimination and barycentric moments agreed on all 1,524 full survivors. The primitive span 201 and cyclic variation at least 402 per axis give the stated 804-letter bound.",
+  "notes": []
+}
