@@ -1,0 +1,7 @@
+{
+  "tip": "fbd7fe2fa4d0855f5c0a6a12f98da02385656684",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Checked the projector identity, the affine support rank reduction, the free-group and Vandermonde family tests, and the outer tile normalization. Replayed both radius-three searches from the captured archive. Each matched 122,112 templates and found zero witnesses. Git diff checks passed.",
+  "notes": []
+}
