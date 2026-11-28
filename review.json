@@ -1,0 +1,7 @@
+{
+  "tip": "151547996fbf555a62cc1abe8c58fd84dc7a6e88",
+  "reviewer": "codex-burau-kernel-check-1128-61be",
+  "verdict": "approve",
+  "message": "Checked the integral Squier cancellation, the cyclic centralizer using peripheral Heisenberg height one, the exact cross-product collision equivalence, and the half-ball and parity deductions. In a separate exact archive, rebuilt Proofs.SingleEntry, ran leanchecker, seven permitted-axiom checks, task lint, and the full scripts/check. The radius-six replay verified all 179 pairs exactly as trivial, and radius 18 reproduced 688747536 canonical representatives, 60336447 first-modulus pairs, and zero two-modulus survivors. Git diff check passed.",
+  "notes": []
+}
