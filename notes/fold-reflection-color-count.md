@@ -4,7 +4,7 @@ Let \(F=\langle a,b\rangle\) be the folding group. Extend it by the involution \
 \[
 \Gamma=\langle S,U,T\mid S^2=U^2=T^2=1\rangle.
 \]
-Its even subgroup is \(F\), with generators \(a=US\) and \(b=ST\). We prove that the image of a cyclically reduced odd word of length greater than one cannot square to the identity if any color occurs at most five times. The length between occurrences of a color is unrestricted. A larger sufficient condition uses the parity of those gaps.
+Its even subgroup is \(F\), with generators \(a=US\) and \(b=ST\). We prove that the image of a cyclically reduced odd word of length greater than one cannot square to the identity if any color occurs at most six times. The length between occurrences of a color is unrestricted. A larger sufficient condition uses the parity of those gaps.
 
 ## Matrices and parity
 
@@ -72,7 +72,38 @@ Their vanishing forces \(m_0=m_3+5m_4\) and \(m_1=m_2-10m_4\). After that substi
 \]
 It does not vanish for nonzero integer \(m_4\). The coefficient replay expands the product in the diagonal projector modes of \(A\). A term of Laurent degree \(d\) and exponent mode \(\alpha\) contributes \((d+\alpha\mathbin{\cdot}m)^j\) times its coefficient to its \(j\)-th logarithmic derivative. The two coordinates of \(J\) involved are both one, and inversion of \(x\) negates odd logarithmic derivatives.
 
-The exclusion uses paper arguments with exact coefficient replays. No bound is placed on word length. The replay checks all first-derivative coefficients both by the product rule and by Laurent multiplication of the corresponding generator insertions.
+## Six occurrences
+
+With six appearances of \(T\) there are one, three, or five odd gaps. One odd gap was already excluded. Encode an odd gap by 1 and an even gap by 0, and attach the exponent \(m_i\) to the \(i\)-th gap, starting at zero. In every 0 position \(m_i\ne0\). There are four cyclic representatives with three odd gaps, \(111000,110100,110010,101010\), and one with five odd gaps, \(111110\). The replay checks the four three-gap rotation classes against all twenty binary strings with three ones.
+
+Write \(D_\ell(i,j)\) for the \(\ell\)-th logarithmic derivative of the \((i,j)\)-entry of \(JG-G^*J\) at \(x=1\), with entry indices starting at one. The following computations use the same Laurent projector expansion as the five-occurrence calculation. The first derivatives of the indicated entries give the listed linear restrictions.
+
+| Gap pattern | Entries of the first derivative used | Necessary equations | Next nonzero test |
+| --- | --- | --- | --- |
+| \(111000\) | \((1,2),(1,1)\) | \(m_0=m_2-m_4,\ m_3=-m_5\) | \(D_2(1,2)=288m_4m_5\) |
+| \(110100\) | \((1,1)\) | \(m_2=0\) | |
+| \(110010\) | \((1,2),(1,1)\) | \(m_0=m_2+m_4,\ m_5=0\) | |
+| \(101010\) | \((2,2)\) | \(m_1=-m_3-m_5\) | See below |
+| \(111110\) | \((1,1),(1,2)\) | \(m_0=m_4+4m_5,\ m_1=m_3-5m_5\) | See below |
+
+For \(111000,110100,110010\), the displayed equations or the second derivative contradict nonzero even gaps directly. For \(101010\), substituting the first derivative condition gives
+\[
+\begin{aligned}
+ D_2(1,2)&=48\bigl[m_3(m_0-m_4)+m_5(m_2-m_4)\bigr],\\
+ D_3(1,1)&=-432m_3(m_3+m_5)\bigl[2(m_0-m_4)+3m_5\bigr].
+\end{aligned}
+\]
+The even gaps have \(m_1m_3m_5\ne0\). The two equations therefore force \(m_0=m_4-3m_5/2\) and \(m_2=m_4+3m_3/2\). Under these additional substitutions,
+\[
+D_3(1,2)=630m_3m_5(m_3+m_5)\ne0.
+\]
+For \(111110\), after the two linear substitutions put \(d=m_2-m_3\). The cubic is
+\[
+D_3(1,1)=720m_5\left[2-3\left(d+\frac52m_5\right)^2-\frac{125}{4}m_5^2\right].
+\]
+Since \(m_5\) is a nonzero integer, the bracket is strictly negative. This completes the case of six appearances.
+
+The exclusion uses paper arguments with exact coefficient replays. No bound is placed on word length. The replay checks the three-crossing first-derivative coefficients by both the product rule and direct Laurent multiplication. It checks the five- and six-occurrence identities as polynomial equalities in the unrestricted exponents.
 
 ```sh
 python3 -B notes/fold-reflection-color-count/check_first_jet.py
