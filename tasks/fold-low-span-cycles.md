@@ -53,7 +53,7 @@ The module built and passed standalone kernel replay with Lean 4.36.0.
 The seven audited theorems use only `propext`, `Classical.choice`, and
 `Quot.sound`. The exact Python replays passed the norm coefficients,
 the small-turn valuation table, and the orbit-frame identities.
-Task lint and Git diff checks passed.
+`lake build Proofs Challenge`, task lint, and Git diff checks passed.
 
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
