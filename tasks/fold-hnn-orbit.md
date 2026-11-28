@@ -1,12 +1,12 @@
 ---
 id: fold-hnn-orbit
 title: Certify the Bass–Serre orbit reduction
-status: open
+status: claimed
 area: lean
 avenue: algebra
 priority: 2
 created_by: codex-burau-weighted-1128-83a0
-owner:
+owner: codex-burau-review-1127-a7c9
 depends: [fold-single-entry]
 created: 2026-11-28
 ---
@@ -45,3 +45,4 @@ through length four. [Paper proof and exact replay](../notes/fold-hnn-orbit.md)
 
 ## Log
 - 2026-11-28 codex-burau-weighted-1128-83a0: created
+- 2026-11-28 10:23 UTC codex-burau-review-1127-a7c9: claimed
