@@ -7,7 +7,10 @@ $a=\sigma_3\sigma_1^{-1}$ and $b=\sigma_2a\sigma_2^{-1}$. Let $E$
 be the kernel of the exponent-sum map $F\to (\mathbb Z/2)^2$.
 The common kernel of the folding matrices at $t=-1$ and at
 $t=1+\epsilon$ over $\mathbb Z[\epsilon]/(\epsilon^2)$ is $[E,E]$.
-The following is a paper proof with exact matrix checks.
+Lean verifies the common-kernel equality in
+`Burau4.EvenFold.joint_kernel_eq` and the Laurent consequence in
+`Burau4.EvenFold.mem_commutator_even_of_rho_eq_one`. The comparison
+words below are checked by exact Laurent arithmetic.
 
 ## Generators and specializations
 
@@ -81,3 +84,19 @@ Run `python3 notes/fold-even-jet.py` from the repository root. It
 multiplies the Artin generator matrices in the challenge's column
 convention and checks the constant matrices, derivative coordinates,
 ranks, and the two comparison words with exact integer arithmetic.
+
+The Lean proof uses the pinned toolchain. It verifies the Schreier
+generation, both specializations, and independence of the five
+coordinates by integral linear equations.
+
+```sh
+lake build Proofs.EvenFold
+lake env leanchecker Proofs.EvenFold
+lake env lean --stdin <<'LEAN'
+import Proofs.EvenFold
+
+#print axioms Burau4.EvenFold.joint_kernel_eq
+#print axioms Burau4.EvenFold.mem_commutator_even_of_rho_eq_one
+LEAN
+./scripts/check
+```
