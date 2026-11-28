@@ -37,7 +37,30 @@ exact Laurent verification. [Proof and replay](../notes/fold-peripheral-family-p
   external exact arithmetic in the outcome.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean verifies the row criterion and the area normalization used by this
+search in `Proofs.SingleEntry` and `Proofs.RowAreaNormalization`.
+The affine-family formula, the exhaustive tile split and normalization,
+both finite sieves, the saturated integer-lattice solver, and the
+Vandermonde test for peripheral membership are paper deductions.
+In particular, independent finite directions and equal base cosets
+give exactly the parameter pair `(0, 0)`.
+
+The archived search matched the recorded exact counts at radii 3,
+4, and 5. At radius five, the 186,624 families yield 176,251,591
+first-sieve pairs and 2,166,072 finite incidence survivors. Of those,
+811,920 have a unique known peripheral zero, 853,352 have another
+nonempty exact zero locus, and 500,800 have an empty exact zero locus.
+The exact membership test performed 1,292,373 candidate checks
+and found zero nonperipheral collisions over all integer insertion
+powers. This advances the search avenue by excluding the entire
+stated two-insertion template, including negative and zero exponents.
+
+Checks included the strict C++17 incidence build, full replays at the
+three radii, calibration against 125 exact family expansions and
+8,125 direct parameter comparisons, full Python/C++ incidence agreement
+at radius three, and an independent minimum-support replay on all
+92,049 radius-four zero-locus comparisons. The Lean area criterion
+was rebuilt, kernel-checked, and audited for the three permitted axioms.
 
 ## Log
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
