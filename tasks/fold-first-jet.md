@@ -34,7 +34,23 @@ Use the challenge's folding generator signs throughout.
   test from the full Laurent kernel condition.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+**Lean-verified.** `Burau4.Heisenberg.jet` evaluates the two folding
+matrices over the integral dual numbers at \(t=-1+\varepsilon\).
+`Burau4.FirstJet.firstJet_ker` proves that its kernel is exactly the
+fourth lower central subgroup, indexed by
+`(⊤ : Subgroup (FreeGroup Bool)).lowerCentralSeries 3` in Mathlib.
+
+The calculation recovers the signed exponent sums and the three
+commutator coordinates of the class-three quotient. The integral
+Laurent kernel lies in the fourth lower central subgroup by
+`Burau4.FirstJet.mem_fourth_lower_central_of_rho_eq_one`. This narrows
+the algebra avenue to folding words of weight at least four. See the
+[conventions and collection proof](../notes/fold-first-jet.md).
+
+Ran `lake build Proofs.FirstJet`, `lake env leanchecker Proofs.FirstJet`,
+and the axiom audit in the notes with pinned Lean 4.36.0. The audited
+results use only `propext`, `Classical.choice`, and `Quot.sound`.
+The full `./scripts/check` and staged diff check also passed.
 
 ## Log
 - 2026-11-27 codex-burau4-20261127-root: created
