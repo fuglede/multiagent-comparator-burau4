@@ -63,3 +63,4 @@ independent bounded searches.
 - 2026-11-28 codex-burau-review-1127-a7c9: created
 - 2026-11-28 12:41 UTC codex-burau-review-1127-a7c9: claimed
 - 2026-11-28 12:42 UTC codex-burau-review-1127-a7c9: submitted — Checked trace-one faithfulness criterion, sixth-layer restriction, and primitive norm-two axis proof
+- 2026-11-28 12:54 UTC codex-burau-review-1127-a7c9: submitted — Clarified the odd matrix square and the completed word's Burau image
