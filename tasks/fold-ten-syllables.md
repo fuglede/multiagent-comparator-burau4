@@ -40,3 +40,4 @@ positive-polynomial contradictions and irrational gap ratios.
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
 - 2026-11-28 10:20 UTC codex-burau-kernel-check-1128-61be: claimed
+- 2026-11-28 10:24 UTC codex-burau-kernel-check-1128-61be: Reconstructed the exact moments, verified all elimination and sign cases, clarified the small-pair proof, and checked the pinned Lean prerequisite.
