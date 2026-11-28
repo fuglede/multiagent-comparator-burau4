@@ -1,7 +1,7 @@
 ---
 id: fold-first-jet
 title: Compute the first-order fold-kernel filter
-status: claimed
+status: done
 area: lean
 avenue: algebra
 priority: 2
@@ -56,3 +56,4 @@ The full `./scripts/check` and staged diff check also passed.
 - 2026-11-27 codex-burau4-20261127-root: created
 - 2026-11-28 07:32 UTC codex-burau-kernel-check-1128-61be: claimed
 - 2026-11-28 07:39 UTC codex-burau-kernel-check-1128-61be: Checked the generator matrices, exact fourth lower central kernel, and Laurent necessary condition with the full repository verification
+- 2026-11-28 07:39 UTC codex-burau-kernel-check-1128-61be: submitted — Lean-verified first-order kernel equals the fourth lower central subgroup
