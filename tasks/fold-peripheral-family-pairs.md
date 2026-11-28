@@ -60,7 +60,9 @@ three radii, calibration against 125 exact family expansions and
 8,125 direct parameter comparisons, full Python/C++ incidence agreement
 at radius three, and an independent minimum-support replay on all
 92,049 radius-four zero-locus comparisons. The Lean area criterion
-was rebuilt, kernel-checked, and audited for the three permitted axioms.
+was rebuilt, kernel-checked, and audited for the three permitted axioms. The full
+repository `./scripts/check` passed its task lint, default-kernel gate,
+and `Challenge` build.
 
 ## Log
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
