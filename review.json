@@ -1,0 +1,7 @@
+{
+  "tip": "d08f039a3d22708cb4b0c9c105991a7910dda121",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Checked the two overlap block orders and tail distances, the real conjugate argument and phase signs, and the unit and seventh-factor dependencies. Replayed the exact tip in an isolated archive: all 72 prefixes closed, all 127 common-root factorizations matched, and all 21894 finite pairs passed.",
+  "notes": []
+}
