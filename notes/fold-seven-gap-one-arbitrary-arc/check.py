@@ -38,8 +38,8 @@ def reduce_rows(rows):
     return basis
 
 
-AFFINE_WZERO_EXPONENTTH = 6
-ZERO_EXPONENT = (0,)*AFFINE_WZERO_EXPONENTTH
+AFFINE_WIDTH = 6
+ZERO_EXPONENT = (0,)*AFFINE_WIDTH
 UNIT_EXPONENT = (0, 0, 0, 0, 0, 1)
 
 
@@ -55,12 +55,14 @@ def affine_multiply(p, q):
     result = Counter()
     for x, a in p.items():
         for y, b in q.items():
-            result[affine_add(x, y)]+=a*b
+            result[affine_add(x, y)] += a*b
     return dict(result)
 
 
 def phase(index):
-    return tuple(int(j==index-2) for j in range(AFFINE_WZERO_EXPONENTTH)) if index!=1 else ZERO_EXPONENT
+    if index == 1:
+        return ZERO_EXPONENT
+    return tuple(int(j == index - 2) for j in range(AFFINE_WIDTH))
 
 
 def reciprocity_equation():
@@ -69,7 +71,7 @@ def reciprocity_equation():
     p2 = affine_multiply(p, p)
     p3 = affine_multiply(p, p2)
     p2m1 = Counter(p2)
-    p2m1[ZERO_EXPONENT]-=1
+    p2m1[ZERO_EXPONENT] -= 1
     result = Counter()
     groups = (
         (p, ((1, -2), (3, -4), (5, -6))),
@@ -84,8 +86,8 @@ def reciprocity_equation():
                 coeff = affine_add(coeff, affine_scale(phase(abs(entry)), 1 if entry>0 else -1))
             for m, w in weights.items():
                 exponent = affine_add(coeff, m)
-                result[exponent]+=w
-                result[affine_scale(exponent, -1)]-=w
+                result[exponent] += w
+                result[affine_scale(exponent, -1)] -= w
     return {m:c for m, c in result.items() if c}
 
 
@@ -123,7 +125,7 @@ def classify_zero_support(poly):
         if not remaining:
             solutions.append(basis)
             return
-        if len(basis)==AFFINE_WZERO_EXPONENTTH-1:
+        if len(basis)==AFFINE_WIDTH-1:
             return
         terms = sorted(remaining, key = lambda exponent: -abs(remaining[exponent]))
         # Choose a surviving term with fewest possible opposite-sign partners.
@@ -138,10 +140,10 @@ def classify_zero_support(poly):
                     partners.append(together)
             if best is None or len(partners)<len(best):
                 best = partners
-            if not best or len(basis)==AFFINE_WZERO_EXPONENTTH-2:
+            if not best or len(basis)==AFFINE_WIDTH-2:
                 break
         for diff in best:
-            if len(basis)==AFFINE_WZERO_EXPONENTTH-2:
+            if len(basis)==AFFINE_WIDTH-2:
                 coordinate = next(i for i, a in enumerate(diff[:-1]) if a)
                 numerator, denominator = -diff[-1], diff[coordinate]
                 if numerator%denominator:
@@ -153,12 +155,12 @@ def classify_zero_support(poly):
                 if any(specialized.values()):
                     continue
             new = reduce_rows([*map(list, basis), list(diff)])
-            if AFFINE_WZERO_EXPONENTTH-1 in new:
+            if AFFINE_WIDTH-1 in new:
                 continue
             canonical = tuple(tuple(row) for _, row in sorted(new.items()))
             visit(canonical)
 
-    moment = tuple(sum(c*e[i] for e, c in poly.items()) for i in range(AFFINE_WZERO_EXPONENTTH))
+    moment = tuple(sum(c*e[i] for e, c in poly.items()) for i in range(AFFINE_WIDTH))
     assert any(moment)
     visit((tuple(primitive(list(moment))),))
     return nodes, solutions
@@ -234,7 +236,7 @@ def main():
     for leaf in leaves:
         if set(project(dict.fromkeys(palindrome, 1), leaf)) <= {ZERO_EXPONENT}:
             continue
-        assert len(leaf) == AFFINE_WZERO_EXPONENTTH-1
+        assert len(leaf) == AFFINE_WIDTH-1
         assert all(row[i] == 1 for i, row in enumerate(leaf))
         exceptional.add((0, *(-row[-1] for row in leaf)))
     representatives = (
