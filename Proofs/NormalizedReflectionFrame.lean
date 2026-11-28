@@ -286,8 +286,8 @@ def isometries : Subgroup Mˣ where
       _ = (adj X⁻¹.val * adj X.val) * form * (X.val * X⁻¹.val) := by simp [Matrix.mul_assoc]
       _ = _ := by rw [hh,hi,one_mul,mul_one]
 
-theorem odd_isometry (w : F) : odd w ∈ isometries := by
-  apply isometries.mul_mem ?_ swap_isometry
+/-- A word in the folding generators preserves the normalized Laurent form. -/
+theorem folded_isometry (w : F) : folded w ∈ isometries := by
   induction w using FreeGroup.induction_on with
   | one => exact (map_one folded ▸ isometries.one_mem)
   | of i =>
@@ -298,12 +298,124 @@ theorem odd_isometry (w : F) : odd w ∈ isometries := by
   | inv_of _ hx => simpa only [map_inv] using isometries.inv_mem hx
   | mul _ _ hx hy => simpa only [map_mul] using isometries.mul_mem hx hy
 
-private def atMinus : R →+* ℤ := eval₂ (RingHom.id ℤ) (-1 : ℤˣ)
+theorem odd_isometry (w : F) : odd w ∈ isometries :=
+  isometries.mul_mem (folded_isometry w) swap_isometry
+
+/-- The edge orientation can be reversed by swapping the first two axes. -/
+theorem swap_mem_isometries : swap ∈ isometries := swap_isometry
+
+@[simp] theorem swap_col_zero : swap.val.col 0 = Pi.single 1 1 := by
+  funext i
+  fin_cases i <;> simp [swap, swapMatrix, Matrix.col]
+
+@[simp] theorem swap_col_one : swap.val.col 1 = Pi.single 0 1 := by
+  funext i
+  fin_cases i <;> simp [swap, swapMatrix, Matrix.col]
+
+/-- The positive stable letter carries the first reference axis to the second. -/
+theorem stable_col_zero : (folded (FreeGroup.of true)).val.col 0 = Pi.single 1 1 := by
+  rw [folded, FreeGroup.lift_apply_of]
+  change stable.val.col 0 = _
+  rw [stable_val]
+  funext i
+  fin_cases i <;> simp [Matrix.col]
+
+/-- Both stable-letter directions carry the first reference axis to an
+orthogonal axis. -/
+theorem stable_inv_entry_zero : (folded (FreeGroup.of true))⁻¹.val 0 0 = 0 := by
+  rw [folded, FreeGroup.lift_apply_of]
+  change stable⁻¹.val 0 0 = 0
+  rw [stable, _root_.mul_inv_rev, edge_inv, swap_inv]
+  simp [edge, edgeMatrix, swap, swapMatrix, Units.val_mul, Matrix.mul_apply, Fin.sum_univ_three]
+
+/-- The diagonal generator acts on each of the first two reference axes
+by a Laurent unit. -/
+theorem axis_cols :
+    (folded (FreeGroup.of false)).val.col 0 = (-u) • (Pi.single 0 1 : Fin 3 → R) ∧
+    (folded (FreeGroup.of false)).val.col 1 = (-t) • (Pi.single 1 1 : Fin 3 → R) := by
+  rw [folded, FreeGroup.lift_apply_of]
+  constructor <;> funext i <;> fin_cases i <;>
+    simp [generator, axis, aMatrix, Matrix.col]
+
+/-- Specialization of the normalized Laurent matrices at `t = -1`. -/
+def atMinus : R →+* ℤ := eval₂ (RingHom.id ℤ) (-1 : ℤˣ)
 
 private def minusFixed : Fin 3 → ℤ := ![1,1,-1]
 
 private def foldedAtMinus : F →* (Matrix (Fin 3) (Fin 3) ℤ)ˣ :=
   (Matrix.GeneralLinearGroup.map atMinus).comp folded
+
+/-- The signed exponent of the stable generator in a folding word. -/
+def stableExponent : F →* Multiplicative ℤ :=
+  FreeGroup.lift fun i => if i then Multiplicative.ofAdd 1 else 1
+
+private theorem axis_atMinus : foldedAtMinus (FreeGroup.of false) = 1 := by
+  apply Units.ext
+  apply Matrix.ext
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [foldedAtMinus, folded, generator, axis, aMatrix, atMinus, t, eval₂_T, Matrix.one_apply]
+
+private theorem stable_atMinus :
+    (foldedAtMinus (FreeGroup.of true)).val = !![0, -3, -4; 1, 0, 0; 0, 2, 3] := by
+  apply Matrix.ext
+  intro i j
+  change ((folded (FreeGroup.of true)).val.map atMinus) i j = _
+  rw [folded, FreeGroup.lift_apply_of]
+  change (stable.val.map atMinus) i j = _
+  rw [stable_val]
+  fin_cases i <;> fin_cases j <;> norm_num [atMinus, t, LaurentNorm.s, eval₂_T]
+
+private theorem foldedAtMinus_eq_pow (w : F) :
+    foldedAtMinus w = foldedAtMinus (FreeGroup.of true) ^ (stableExponent w).toAdd := by
+  let powHom : Multiplicative ℤ →* (Matrix (Fin 3) (Fin 3) ℤ)ˣ :=
+    { toFun := fun n => foldedAtMinus (FreeGroup.of true) ^ n.toAdd
+      map_one' := zpow_zero _
+      map_mul' := fun m n => zpow_add _ m.toAdd n.toAdd }
+  have h : foldedAtMinus = powHom.comp stableExponent := by
+    apply FreeGroup.ext_hom
+    intro i
+    cases i <;> simp [powHom, stableExponent, axis_atMinus]
+  exact DFunLike.congr_fun h w
+
+private def heightAxis (n : ℤ) : Fin 3 → ℤ := ![1-n^2, 2*n-n^2, n^2-n]
+
+private theorem pow_heightAxis (n : ℤ) :
+    (foldedAtMinus (FreeGroup.of true) ^ n).val *ᵥ Pi.single 0 1 = heightAxis n := by
+  let X := foldedAtMinus (FreeGroup.of true)
+  change (X ^ n).val *ᵥ Pi.single 0 1 = heightAxis n
+  have up (m : ℤ) : X.val *ᵥ heightAxis m = heightAxis (m + 1) := by
+    dsimp only [X]
+    rw [stable_atMinus]
+    funext i
+    fin_cases i <;> simp [heightAxis, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
+  have down (m : ℤ) : X⁻¹.val *ᵥ heightAxis m = heightAxis (m - 1) := by
+    have e := congrArg (fun v => X⁻¹.val *ᵥ v) (up (m - 1))
+    simpa [mulVec_mulVec, Units.inv_mul] using e.symm
+  induction n using Int.induction_on with
+  | zero =>
+    simp only [zpow_zero, Units.val_one, Matrix.one_mulVec]
+    funext i
+    fin_cases i <;> norm_num [heightAxis, Pi.single_apply]
+  | succ n ih =>
+    rw [show (n : ℤ) + 1 = 1 + n by omega, zpow_add, zpow_one, Units.val_mul,
+      ← Matrix.mulVec_mulVec, ih, up]
+    congr 1
+    omega
+  | pred n ih =>
+    rw [show -((n : ℤ)) - 1 = -1 + -((n : ℤ)) by ring,
+      zpow_add, zpow_neg_one, Units.val_mul, ← Matrix.mulVec_mulVec, ih, down]
+    congr 1
+    omega
+
+/-- At `t = -1` the first column depends only on the signed stable
+exponent. In particular its first entry is `1 - n²`. -/
+theorem first_col_atMinus (w : F) :
+    (fun i => atMinus ((folded w).val i 0)) =
+      ![1-(stableExponent w).toAdd^2, 2*(stableExponent w).toAdd-(stableExponent w).toAdd^2,
+        (stableExponent w).toAdd^2-(stableExponent w).toAdd] := by
+  change (foldedAtMinus w).val.col 0 = heightAxis (stableExponent w).toAdd
+  rw [foldedAtMinus_eq_pow, ← Matrix.mulVec_single_one, pow_heightAxis]
 
 private theorem foldedAtMinus_fixes (w : F) : (foldedAtMinus w).val *ᵥ minusFixed = minusFixed := by
   induction w using FreeGroup.induction_on with

@@ -343,7 +343,8 @@ local notation "T" => sigma s2
 local notation "A" => FreeGroup.of false
 local notation "B" => FreeGroup.of true
 
-private def shear : FreeGroup Bool →* FreeGroup Bool :=
+/-- Conjugation by the first Artin generator in the free folding group. -/
+def shear : FreeGroup Bool →* FreeGroup Bool :=
   FreeGroup.lift fun i => if i then A⁻¹ * B else A
 
 private def middle : FreeGroup Bool →* FreeGroup Bool :=
