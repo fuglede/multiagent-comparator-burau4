@@ -126,6 +126,12 @@ private theorem mixed_mod_fifth : q (wordFour (true,false)) = q (wordFour (false
   rw [← et.eq, ← ds.eq, ← mul_assoc, ← mul_assoc, ed.eq] at eqn
   exact inv_injective (mul_left_cancel eqn)
 
+/-- The two mixed weight-four words agree modulo the fifth lower central subgroup. -/
+theorem wordFour_mixed_mod_fifth :
+    (QuotientGroup.mk' (layer 4)) (wordFour (true, false)) =
+      (QuotientGroup.mk' (layer 4)) (wordFour (false, true)) :=
+  mixed_mod_fifth
+
 private def combine {G : Type*} [CommGroup G] (x y z : G) : Multiplicative (ℤ × ℤ × ℤ) →* G where
   toFun p := x^p.toAdd.1 * y^p.toAdd.2.1 * z^p.toAdd.2.2
   map_one' := by simp

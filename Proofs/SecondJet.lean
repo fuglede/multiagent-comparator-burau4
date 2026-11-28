@@ -15,7 +15,7 @@ local instance : DecidableEq (DualNumber ℤ) := inferInstanceAs (DecidableEq (�
 local instance : DecidableEq Coeff := inferInstanceAs (DecidableEq (DualNumber ℤ × DualNumber ℤ))
 
 private def coef (p q r : ℤ) : Coeff := ((p,q),(q,2*r))
-private def parameter : Coeffˣ := ⟨coef (-1) 1 0, coef (-1) (-1) (-1), by decide, by decide⟩
+def parameter : Coeffˣ := ⟨coef (-1) 1 0, coef (-1) (-1) (-1), by decide, by decide⟩
 
 noncomputable def eval : R →+* Coeff := LaurentPolynomial.eval₂ (Int.castRingHom Coeff) parameter
 noncomputable def jet : F →* Jˣ := (Units.map (eval.mapMatrix (m := Fin 3)).toMonoidHom).comp (rho.comp foldFree)
@@ -198,6 +198,17 @@ private theorem tail_injective : Function.Injective tail := by
     (congrArg (fun v : Coordinates => v.toAdd 3) h) (congrArg (fun v : Coordinates => v.toAdd 4) h))
 
 theorem fifthTangent_injective : Function.Injective fifthTangent := tangent_injective.comp tail_injective
+
+/-- Quadratic coordinates of a basic weight-five commutator. -/
+def wordFiveCoord (x y z : Bool) : Multiplicative (ℤ × ℤ) :=
+  Multiplicative.ofAdd ((fiveVec x y z).toAdd 3, (fiveVec x y z).toAdd 4)
+
+theorem jet_wordFive_eq_fifthTangent (x y z : Bool) :
+    jet (wordFive ((x,y),z)) = fifthTangent (wordFiveCoord x y z) := by
+  rw [bracket5]
+  change tangent (fiveVec x y z) = tangent (tail (wordFiveCoord x y z))
+  apply congrArg tangent
+  cases x <;> cases y <;> cases z <;> decide
 
 private theorem vec5_in (x y z : Bool) : fiveVec x y z ∈ tail.range := by
   cases x <;> cases y <;> cases z <;>
