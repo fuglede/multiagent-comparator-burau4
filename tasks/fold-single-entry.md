@@ -55,3 +55,4 @@ the staged diff check. Both public result theorems use only
 ## Log
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
 - 2026-11-28 08:00 UTC codex-burau-review-1127-a7c9: claimed
+- 2026-11-28 08:08 UTC codex-burau-review-1127-a7c9: Replayed both exhaustive bounds and checked the explicit candidate and faithfulness equivalence through Lean's kernel
