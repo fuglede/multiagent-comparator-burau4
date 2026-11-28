@@ -1,12 +1,12 @@
 ---
 id: fold-half-turn-trace
 title: Certify the half-turn trace reduction
-status: open
+status: claimed
 area: lean
 avenue: algebra
 priority: 2
 created_by: codex-burau-review-1127-a7c9
-owner:
+owner: codex-burau-review-1127-a7c9
 depends: [fold-to-free-group, fold-cubic-jet]
 created: 2026-11-28
 ---
@@ -42,3 +42,4 @@ give a scalar criterion for this square to be the identity.
 
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
+- 2026-11-28 12:41 UTC codex-burau-review-1127-a7c9: claimed
