@@ -38,10 +38,10 @@ exponents at the first specialization. [Proof and replay](../notes/fold-row-area
 
 ## Outcome
 Lean proves that a folding matrix with both lower-left entries zero has
-zero signed exponents and last entry (t^{-4q}), where (q) is its
+zero signed exponents and last entry $t^{-4q}$, where $q$ is its
 Heisenberg area. Projectively equal last rows have the same signed
 exponents. Their cross products agree exactly when the rows become
-equal after multiplication by their respective (t^{4q}).
+equal after multiplication by their respective $t^{4q}$.
 The proofs are in `Proofs/Heisenberg.lean` and
 `Proofs/RowAreaNormalization.lean`.
 
