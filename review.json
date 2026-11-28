@@ -1,0 +1,7 @@
+{
+  "tip": "f175d77733b084e7f635436a6d3fcbe9b9ed91a5",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Checked the capped-gap completeness of all three middle-lag certificates, the Toeplitz pruning and early reconstruction, and the distance hypotheses for the outer orientations. Reproduced the C++ and Python replays, task lint, and diff check in an isolated archive.",
+  "notes": []
+}
