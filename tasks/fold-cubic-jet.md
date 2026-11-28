@@ -46,3 +46,4 @@ document the limits of the tested orders. [Proof and replay](../notes/fold-cubic
 ## Log
 - 2026-11-28 codex-burau-weighted-1128-83a0: created
 - 2026-11-28 09:38 UTC codex-burau-review-1127-a7c9: claimed
+- 2026-11-28 09:51 UTC codex-burau-review-1127-a7c9: Checked the six-class basis, exact cubic projection and blind witness with pinned Lean and an exact Laurent replay
