@@ -4,7 +4,7 @@ Let \(F=\langle a,b\rangle\) be the folding group. Extend it by the involution \
 \[
 \Gamma=\langle S,U,T\mid S^2=U^2=T^2=1\rangle.
 \]
-Its even subgroup is \(F\), with generators \(a=US\) and \(b=ST\). We prove that the image of a cyclically reduced odd word of length greater than one cannot square to the identity if any color occurs at most four times. The length between occurrences of a color is unrestricted. A larger sufficient condition uses the parity of those gaps.
+Its even subgroup is \(F\), with generators \(a=US\) and \(b=ST\). We prove that the image of a cyclically reduced odd word of length greater than one cannot square to the identity if any color occurs at most five times. The length between occurrences of a color is unrestricted. A larger sufficient condition uses the parity of those gaps.
 
 ## Matrices and parity
 
@@ -52,12 +52,29 @@ For three odd gaps let \(k_i=h_iT^{\epsilon_i}\) with \(h_i\in\langle a,c\rangle
 
 For \((0,0,0)\) a candidate must have total signed \(c\)-sum zero. For \((0,1,1)\) it must have \(n_1=0\) and \(m_1-m_2+n_3=0\). General three-crossing words satisfying these equations still require analysis.
 
-## Four occurrences
+## Four and five occurrences
 
 If \(T\) occurs \(r\) times, the parity of the number of odd gaps is \(1-r\) modulo two. Thus \(r\le3\) gives at most two odd gaps. For \(r=4\) the only new possibility is three odd gaps with one even gap. Rotate so the even \(K\)-factor comes first. It has the form \(T a^d T a^e=c^{-d}a^e\) with \(d\ne0\) because the even gap is nonempty. Each of the other two factors contains just one \(T\). This is the mixed-parity case of the derivative calculation and forces \(-d=n_1=0\), a contradiction.
 
-The exclusion uses paper arguments with an exact coefficient replay. No bound is placed on word length. The replay checks all first-derivative coefficients both by the product rule and by Laurent multiplication of the corresponding generator insertions.
+For \(r=5\), the number of odd gaps is even. Zero and two are already excluded. If there are four, rotate so the unique even gap comes last. The word has the form
+\[
+(Ta^{m_0}S)(Ta^{m_1}S)(Ta^{m_2}S)(Ta^{m_3}S)(Ta^{m_4}),
+\qquad m_4\ne0.
+\]
+Use the logarithmic derivatives at \(x=1\) for \(x=-t\). The first derivatives of the \((1,1)\) and \((1,2)\) entries of \(JG-G^*J\) are
+\[
+30(m_0-m_3)+18(m_1-m_2)+30m_4,
+\qquad 48(m_0-m_3)+24(m_1-m_2).
+\]
+Their vanishing forces \(m_0=m_3+5m_4\) and \(m_1=m_2-10m_4\). After that substitution the third logarithmic derivative of the \((1,1)\) entry is
+\[
+720m_4(1-88m_4^2).
+\]
+It does not vanish for nonzero integer \(m_4\). The coefficient replay expands the product in the diagonal projector modes of \(A\). A term of Laurent degree \(d\) and exponent mode \(\alpha\) contributes \((d+\alpha\mathbin{\cdot}m)^j\) times its coefficient to its \(j\)-th logarithmic derivative. The two coordinates of \(J\) involved are both one, and inversion of \(x\) negates odd logarithmic derivatives.
+
+The exclusion uses paper arguments with exact coefficient replays. No bound is placed on word length. The replay checks all first-derivative coefficients both by the product rule and by Laurent multiplication of the corresponding generator insertions.
 
 ```sh
 python3 -B notes/fold-reflection-color-count/check_first_jet.py
+python3 -B notes/fold-reflection-color-count/check_third_jet.py
 ```
