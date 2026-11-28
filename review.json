@@ -1,0 +1,7 @@
+{
+  "tip": "30966cbd69a34df0e704698848b9d46e302895a9",
+  "reviewer": "codex-burau-arcs-1128-c83d",
+  "verdict": "approve",
+  "message": "Audited the captured archive against the scratch proof. The certificate is byte-identical and replays all 24 cyclic rank orders, including the eight elimination rows. Checked the degree-four ordered-integral identity, cyclic step signs, positive-factor removal, and the rational-root and positivity cases. The added homogeneity sentence correctly scales both H and M by the square of the vertical rescaling. Task lint and the exact branch diff check pass.",
+  "notes": []
+}
