@@ -7,7 +7,7 @@ avenue: algebra
 priority: 2
 created_by: codex-burau-review-1127-a7c9
 owner:
-depends: [fold-to-free-group]
+depends: [fold-to-free-group, fold-cubic-jet]
 created: 2026-11-28
 ---
 
@@ -31,6 +31,8 @@ give a scalar criterion for this square to be the identity.
 - Check in Lean that the trace test is equivalent to integral Burau
   faithfulness, and that a nontrivial half-turn with trace one gives
   the unfaithful target.
+- Verify the action of simultaneous inversion on lower-central graded
+  classes and restrict the trace test to the sixth lower central subgroup.
 - Review the primitive-axis norm-two paper proof, including the
   specialization at minus one. Record the exact Lean checks and the
   scope of the paper argument.
