@@ -16,8 +16,12 @@
 #endif
 constexpr int order = BURAU_CYCLIC_ORDER;
 static_assert(order == 5 || order == 7 || order == 11);
-constexpr int arc_count = 12;
-constexpr int interior_count = 1;
+#ifndef BURAU_ARC_COUNT
+#define BURAU_ARC_COUNT 12
+#endif
+constexpr int arc_count = BURAU_ARC_COUNT;
+static_assert(arc_count == 10 || arc_count == 12);
+constexpr int interior_count = 13 - arc_count;
 constexpr int unknowns = 11;
 constexpr int cols = unknowns + 1;
 using Int = std::int64_t;
@@ -124,7 +128,7 @@ std::array<Arc,arc_count> describe(const Shape& shape) {
     int internal=0;
     for (int i=0;i<arc_count;++i) {
         auto& arc=arcs[i];
-        arc.phase=i>1?i-1:-1;
+        arc.phase=i>1?i+interior_count-2:-1;
         for (int j=0;j<shape[i];++j) {
             arc.inner.push_back(internal);
             arc.variables.push_back(internal++);
@@ -226,11 +230,27 @@ bool zero(const Expression& expr) {
     return true;
 }
 
+// The even tail has specialized T-type parity, so check its plane
+// projection directly instead of using the S-type odd-coordinate argument.
+bool tail_has_plane_projection(const std::array<Arc,arc_count>& arcs,int anchor) {
+    Int x=1,y=0,z=0;
+    for (int j=arc_count-1;j>=1;--j) {
+        std::swap(x,y);  // Each turn ends in S.
+        if ((arcs[(anchor+j)%arc_count].inner.size()+1)%2) {
+            const Int new_y=-3*y-4*z;
+            z=2*y+3*z;
+            y=new_y;
+        }
+    }
+    std::swap(x,y);  // The leftmost S in the tail.
+    return y!=0 || z!=0;
+}
+
 bool palindromic_tail(const std::array<Arc,arc_count>& arcs,const std::array<Expression,unknowns>& solution) {
     for (int chosen=0;chosen<arc_count;++chosen) {
-        if (arcs[chosen].inner.size()%2==0) continue;
+        if (arcs[chosen].inner.size()%2==0 || !tail_has_plane_projection(arcs,chosen)) continue;
         bool palindrome=true;
-        for (int j=1;j<=((arc_count-1)/2) && palindrome;++j) {
+        for (int j=1;j<=arc_count/2 && palindrome;++j) {
             const Arc& left=arcs[(chosen+j)%arc_count];
             const Arc& right=arcs[(chosen-j+arc_count)%arc_count];
             if (left.inner.size()!=right.inner.size()) {

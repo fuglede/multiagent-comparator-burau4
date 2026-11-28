@@ -203,9 +203,9 @@ int main(int argc,char** argv) {
                 return false;
             };
             for (int chosen=0;chosen<arc_count;++chosen) {
-                if (arcs[chosen].inner.size()%2==0) continue;
+                if (arcs[chosen].inner.size()%2==0 || !tail_has_plane_projection(arcs,chosen)) continue;
                 bool palindrome=true;
-                for (int j=1;j<=((arc_count-1)/2) && palindrome;++j) {
+                for (int j=1;j<=arc_count/2 && palindrome;++j) {
                     const Arc& left=arcs[(chosen+j)%arc_count];
                     const Arc& right=arcs[(chosen-j+arc_count)%arc_count];
                     if (left.inner.size()!=right.inner.size()) {

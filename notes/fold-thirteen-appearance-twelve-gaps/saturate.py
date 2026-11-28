@@ -89,7 +89,15 @@ def palindromic(shape, params):
     for anchor,value in enumerate(shape):
         if int(value)%2==0:
             continue
-        for difference in range(1,(arcs+1)//2):
+        x,y,z=1,0,0
+        for j in range(arcs-1,0,-1):
+            x,y=y,x
+            if (int(shape[(anchor+j)%arcs])+1)%2:
+                y,z=-3*y-4*z,2*y+3*z
+        x,y=y,x
+        if not (y or z):
+            continue
+        for difference in range(1,arcs//2+1):
             i,j=(anchor+difference)%arcs,(anchor-difference)%arcs
             if len(inside[i])!=len(inside[j]):
                 break

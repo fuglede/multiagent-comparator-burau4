@@ -95,12 +95,8 @@ def saturated(shape,residues,parameters,conditions,max_degree,order):
                     for v in variables: factor=mul(factor,AXES[v])
                     space.insert(mul(p,factor))
         interiors=[linear(p) for p in parameters[:interior_count]]
-        if len(interiors)==max_degree:
-            # The nine-gap replay checks the product of all three interiors.
-            products=[tuple(interiors)]
-        else:
-            products=(items for degree in range(max_degree+1)
-                      for items in combinations_with_replacement(interiors,degree))
+        products=(items for degree in range(max_degree+1)
+                  for items in combinations_with_replacement(interiors,degree))
         for factors in products:
             product=UNIT
             for interior in factors:
