@@ -36,21 +36,20 @@ vertex-group ping-pong action excludes a slope stabilizer.
   criterion.
 
 ## Outcome
-**Paper proof.** For arbitrary (hin H), (P_1(b^{-n}hb^{n+1}))
-vanishes for every (h) at (n=0), exactly for
-(hinlangle a
-angle) at (n=1), and exactly for (h=1) at
-(nge2). The Laurent isometries reduce all positions and signs of
+**Paper proof.** For arbitrary $h\in H$, $P_1(b^{-n}hb^{n+1})$
+vanishes for every $h$ at $n=0$, exactly for
+$h\in\langle a\rangle$ at $n=1$, and exactly for $h=1$ at
+$n\ge2$. The Laurent isometries reduce all positions and signs of
 a balanced two-run word to these cases. Any zero in this family has
 stable length one and gives a trivial pairing commutator. The
-noncyclotomic factor fixes the Cramer phase for (nge3), after which
+noncyclotomic factor fixes the Cramer phase for $n\ge3$, after which
 the six residue cases prove the radial slope stabilizer is trivial.
-For (n=3), (1+x_3=1+2s-s^2) has a root above (2) and
-((1+x_3)+(s-1)^2=2) verifies coprimality with the radial coordinate.
+For $n=3$, $1+x_3=1+2s-s^2$ has a root above $2$ and
+$(1+x_3)+(s-1)^2=2$ verifies coprimality with the radial coordinate.
 [Proof and replay](../notes/fold-one-pivot-pairing.md)
 
 **Exact arithmetic.** The radial replay checked the reflection, the
-(t=-1) specialization, plane eigenlines, norm and Cramer identities
+$t=-1$ specialization, plane eigenlines, norm and Cramer identities
 through radial index 25, and all six valuation certificates. The
 double-coset replay checked 236,194 free-word classifications through
 radius ten, with Laurent comparisons through seven. The transfer
