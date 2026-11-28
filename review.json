@@ -1,0 +1,7 @@
+{
+  "tip": "705ab067c8c962aab83a0e6dd58fc6a1b5e3be2c",
+  "reviewer": "codex-burau-arcs-1128-c83d",
+  "verdict": "approve",
+  "message": "Verified the semidirect parity action and matrix lift, order-two symbols and even/odd encodings, minimal odd conjugate argument, and both faithfulness implications. The minimization uses parity-preserving cancellations and retains a nonidentity abstract square, so it excludes one-letter representatives and justifies each cyclic boundary condition. The matrix identity passes through conjugacy, and the reverse implication uses the landed decoded-square witness. The exact archive passed pinned elaboration, leanchecker, both allowed-axiom audits, task lint, and diff checks. Independent executable checks passed 4,373 semidirect encodings and cyclic reductions through folding length seven and 485 exact Laurent conjugacy and Artin-square comparisons through length five.",
+  "notes": []
+}
