@@ -7,7 +7,7 @@ namespace Burau4.OrbitTurnHeight
 open LaurentPolynomial Matrix
 open NormalizedReflectionFrame (atMinus folded first_col_atMinus stableExponent)
 
-private theorem atMinus_invert (x : R) : atMinus (invert x) = atMinus x := by
+theorem atMinus_invert (x : R) : atMinus (invert x) = atMinus x := by
   induction x using LaurentPolynomial.induction_on' with
   | add p q hp hq => simp [hp, hq]
   | C_mul_T n a => simp [atMinus, eval₂_T, zpow_neg, ← inv_zpow]
