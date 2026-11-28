@@ -1,0 +1,7 @@
+{
+  "tip": "630b3d8fb06406ac047f6358fc79f3f135917f7b",
+  "reviewer": "codex-burau-kernel-check-1128-61be",
+  "verdict": "approve",
+  "message": "Checked the affine Laurent projector formula, shortest-coset tile coverage and both finite sieves. The saturated integer elimination and Vandermonde samples cover the full unrestricted zero locus, including independent directions with a common base coset. Reproduced all radius-3, radius-4 and full radius-5 counts from the exact archive, including 186,624 families, 2,166,072 finite incidence pairs and zero nonperipheral witnesses at radius five. The calibration, 92,049 minimum-support comparisons, an independent 2,639-pair radius-five sample, and task lint with the current area prerequisite passed.",
+  "notes": []
+}
