@@ -4,6 +4,7 @@ import Proofs.Reduction
 import Mathlib.Algebra.MonoidAlgebra.NoZeroDivisors
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.FreeGroup.Center
+import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -721,5 +722,256 @@ theorem kernel_word_eq_one_of_row_ball (n : ℕ)
   change peripheral ^ m = w at hm
   have hmzero := (rho_peripheral_power_eq_one_iff m).1 (hm ▸ h)
   simp [← hm, hmzero]
+
+/-! ## Outer half-twist pairing -/
+
+private def outer (third : Bool) : Gen := if third then s3 else s1
+
+private def outerIndex (third : Bool) : Fin 3 := if third then 2 else 0
+
+/-- Laurent pairing of the first half-twist axis with a transported outer axis.
+The flag selects the third axis when true and the first axis otherwise. -/
+noncomputable def outerPairing (third : Bool) (w : Braid) : R :=
+  (form * (rho w).val) 0 (outerIndex third)
+
+theorem outerPairing_eq_vecMul (third : Bool) (w : Braid) :
+    outerPairing third w =
+      Matrix.vecMul (![(-(1+t)), 1, 0] : Fin 3 → R) (rho w).val (if third then 2 else 0) := by
+  simp [outerPairing, outerIndex, form, Matrix.mul_apply, Matrix.vecMul, dotProduct,
+    Fin.sum_univ_three]
+
+private noncomputable def outerAxis (third : Bool) : M :=
+  if third then !![0, 0, 0; 0, 0, 0; 0, 0, 1] else firstAxis
+
+private theorem outer_form (third : Bool) : genMatrix (outer third) = 1 + outerAxis third * form := by
+  cases third
+  · exact first_form
+  · apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [outer, outerAxis, genMatrix, form]
+
+private theorem adj_outerAxis (third : Bool) : adj (outerAxis third) = outerAxis third := by
+  cases third <;> apply Matrix.ext <;> intro i j <;> fin_cases i <;> fin_cases j <;>
+    simp [adj, outerAxis, firstAxis]
+
+private theorem adj_form_eq : adj form = (LaurentPolynomial.T (-1) : R) • form := by
+  let u : R := LaurentPolynomial.T (-1)
+  have ht : t * u = 1 := by
+    change LaurentPolynomial.T 1 * LaurentPolynomial.T (-1) = (1 : R)
+    rw [← LaurentPolynomial.T_add]
+    rfl
+  have htu : u * t = 1 := by rw [mul_comm, ht]
+  have hbar : LaurentPolynomial.invert t = u := by simp [t, u]
+  change adj form = u • form
+  apply Matrix.ext
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp [adj, form, hbar, mul_add, htu, Matrix.smul_apply] <;> ring
+
+/-- A zero of the outer half-twist pairing makes the two transported
+reflections commute as integral Laurent matrices. -/
+theorem rho_outer_commutator_eq_one (third : Bool) (w : Braid)
+    (hz : outerPairing third w = 0) :
+    rho ⁅sigma s1,w * sigma (outer third) * w⁻¹⁆ = 1 := by
+  change (form * (rho w).val) 0 (outerIndex third) = 0 at hz
+  let X := (rho w).val
+  let E := outerAxis third
+  let H := X * E * adj X * form
+  have killed : firstAxis * (form * X) * E = 0 := by
+    apply Matrix.ext
+    intro i j
+    cases third <;> fin_cases i <;> fin_cases j <;>
+      simp [firstAxis, E, outerAxis, X, Matrix.mul_apply, Matrix.vecMul, dotProduct,
+        Fin.sum_univ_three] at hz ⊢ <;> simpa [outerIndex] using hz
+  have dualKilled : E * adj X * form * firstAxis = 0 := by
+    let u := (LaurentPolynomial.T (-1) : R)
+    have hu : u ≠ 0 := (LaurentPolynomial.isUnit_T (R := ℤ) (-1)).ne_zero
+    have ht := congrArg adj killed
+    change adj (firstAxis * (form * X) * outerAxis third) = adj 0 at ht
+    have ha : adj firstAxis = firstAxis := adj_outerAxis false
+    have ho : adj (0 : M) = 0 := by simp [adj]
+    rw [adj_mul, adj_mul, adj_mul, ha, adj_outerAxis, adj_form_eq, ho] at ht
+    apply smul_right_injective M hu
+    simpa only [E, u, Matrix.mul_assoc, smul_mul_assoc, mul_smul_comm, smul_zero] using ht
+  have left : (firstAxis * form) * H = 0 := by
+    have e := congrArg (fun Y : M => Y * adj X * form) killed
+    simpa [H, Matrix.mul_assoc] using e
+  have right : H * (firstAxis * form) = 0 := by
+    have e := congrArg (fun Y : M => X * Y * form) dualKilled
+    simpa [H, Matrix.mul_assoc] using e
+  have transport : (rho (w * sigma (outer third) * w⁻¹)).val = 1 + H := by
+    simp only [map_mul, map_inv, Units.val_mul, rho_sigma, outer_form]
+    rw [mul_add, mul_one, add_mul, Units.mul_inv, ← Matrix.mul_assoc X E form,
+      Matrix.mul_assoc (X * E), form_inverse, ← Matrix.mul_assoc]
+  rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
+  apply Units.ext
+  simp only [Units.val_mul, rho_sigma, first_form, transport, mul_add, add_mul,
+    mul_one, one_mul, left, right, add_zero]
+  abel
+
+private def outerTransport (third : Bool) (w : FreeGroup Bool) : FreeGroup Bool :=
+  w * (if third then FreeGroup.of false else 1) * (shear w)⁻¹
+
+private theorem fold_outerTransport (third : Bool) (w : FreeGroup Bool) :
+    foldFree (outerTransport third w) * sigma s1 = foldFree w * sigma (outer third) * (foldFree w)⁻¹ := by
+  cases third <;>
+    simp [outerTransport, outer, shear_spec, MulAut.conj_apply, foldA] <;> group
+
+/-- Free folding expression for the outer half-twist commutator. -/
+def outerCandidateWord (third : Bool) (w : FreeGroup Bool) : FreeGroup Bool :=
+  shear (outerTransport third w) * (outerTransport third w)⁻¹
+
+theorem fold_outerCandidateWord (third : Bool) (w : FreeGroup Bool) :
+    foldFree (outerCandidateWord third w) =
+      ⁅sigma s1,foldFree w * sigma (outer third) * (foldFree w)⁻¹⁆ := by
+  rw [← fold_outerTransport]
+  simp [outerCandidateWord, shear_spec, MulAut.conj_apply, commutatorElement_def]
+  group
+
+/-- An exact outer half-twist zero can certify an integral kernel braid. -/
+theorem unfaithful_of_outer_pairing (third : Bool) (w : FreeGroup Bool)
+    (hz : outerPairing third (foldFree w) = 0)
+    (hne : outerCandidateWord third w ≠ 1) : ∃ b : Braid, b ≠ 1 ∧ rho b = 1 := by
+  refine ⟨foldFree (outerCandidateWord third w), ?_, ?_⟩
+  · intro e
+    exact hne (foldFree_injective (e.trans foldFree.map_one.symm))
+  · rw [fold_outerCandidateWord]
+    exact rho_outer_commutator_eq_one third _ hz
+
+private theorem commute_conjugator {g x : FreeGroup Bool}
+    (h : Commute (MulAut.conj g x) x) : Commute g x := by
+  by_cases hx : x = 1
+  · simp [hx]
+  let f := MulAut.conj g
+  have hconj_ne : f x ≠ 1 := fun e => hx (f.injective (e.trans f.map_one.symm))
+  have hinv_ne : f.symm x ≠ 1 := fun e => hx (f.symm.injective (e.trans f.symm.map_one.symm))
+  have hinv : Commute (f.symm x) x := by
+    simpa [f, MulAut.conj_symm_apply, MulAut.conj_apply, mul_assoc] using (h.symm.conj g⁻¹)
+  obtain ⟨c, hc⟩ := IsFreeGroup.isCyclic_centralizer hx
+  have hc0 : (c : FreeGroup Bool) ≠ 1 := by
+    intro e
+    obtain ⟨k, hk⟩ := hc ⟨x, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
+    exact hx (by simpa [e] using (congrArg Subtype.val hk).symm)
+  have hcx : Commute (c : FreeGroup Bool) x :=
+    Subgroup.mem_centralizer_singleton_iff.mp c.property
+  have hfc : Commute (f c) x :=
+    IsFreeGroup.commute_trans (by simpa [f, MulAut.conj_apply] using hcx.conj g) h hconj_ne
+  have hfic : Commute (f.symm c) x :=
+    IsFreeGroup.commute_trans (by simpa [f, MulAut.conj_symm_apply] using hcx.conj g⁻¹) hinv hinv_ne
+  obtain ⟨m, hm'⟩ := hc ⟨f c, Subgroup.mem_centralizer_singleton_iff.mpr hfc⟩
+  obtain ⟨n, hn'⟩ := hc ⟨f.symm c, Subgroup.mem_centralizer_singleton_iff.mpr hfic⟩
+  have hm : f c = (c : FreeGroup Bool)^m := by simpa using (congrArg Subtype.val hm').symm
+  have hn : f.symm c = (c : FreeGroup Bool)^n := by simpa using (congrArg Subtype.val hn').symm
+  have hmn : m * n = 1 := (IsMulTorsionFree.zpow_right_inj hc0).mp (by
+    rw [zpow_mul, ← hm, ← map_zpow, ← hn, MulEquiv.apply_symm_apply, zpow_one])
+  have hmm : m * m = 1 := by
+    rcases Int.eq_one_or_neg_one_of_mul_eq_one hmn with hm1 | hm1 <;> simp [hm1]
+  have h2 : f (f c) = c := by
+    calc
+      f (f c) = f ((c : FreeGroup Bool)^m) := congrArg f hm
+      _ = c := by rw [map_zpow, hm, ← zpow_mul, hmm, zpow_one]
+  have he : (g ^ 2) * (c : FreeGroup Bool) * (g ^ 2)⁻¹ = c := by
+    rw [pow_two]
+    simpa [f, MulAut.conj_apply, mul_inv_rev, mul_assoc] using h2
+  by_cases hg : g = 1
+  · simp [hg]
+  have hg2 : g^2 ≠ 1 := fun h => hg (pow_left_injective (by decide : 2 ≠ 0) (by simpa using h))
+  have hgc := IsFreeGroup.commute_trans ((Commute.refl g).pow_right 2)
+    (mul_inv_eq_iff_eq_mul.mp he) hg2
+  exact IsFreeGroup.commute_trans hgc hcx hc0
+
+private def thirdDifference (w : FreeGroup Bool) : FreeGroup Bool := outerTransport true w * A⁻¹
+
+private theorem thirdDifference_fixed
+    (test : ∀ w : FreeGroup Bool, outerPairing true (foldFree w) = 0 →
+      outerCandidateWord true w = 1) {w : FreeGroup Bool} (hw : rho (foldFree w) = 1) :
+    shear (thirdDifference w) = thirdDifference w := by
+  have ha : shear A = A := FreeGroup.lift_apply_of
+  have hz : outerPairing true (foldFree w) = 0 := by simp [outerPairing, outerIndex, hw, form]
+  have hf : shear (outerTransport true w) = outerTransport true w := mul_inv_eq_one.mp (test w hz)
+  simp [thirdDifference, hf, ha]
+
+private theorem thirdDifference_mul (u v : FreeGroup Bool) :
+    thirdDifference (u * v) = u * thirdDifference v * u⁻¹ * thirdDifference u := by
+  simp [thirdDifference, outerTransport]
+  group
+
+private theorem thirdDifference_conjA (w : FreeGroup Bool) :
+    thirdDifference (MulAut.conj A w) = MulAut.conj A (thirdDifference w) := by
+  have ha : shear A = A := FreeGroup.lift_apply_of
+  simp [thirdDifference, outerTransport, MulAut.conj_apply, ha]
+  group
+
+private theorem commute_thirdDifference
+    (test : ∀ w : FreeGroup Bool, outerPairing true (foldFree w) = 0 →
+      outerCandidateWord true w = 1) {u v : FreeGroup Bool}
+    (hu : rho (foldFree u) = 1) (hv : rho (foldFree v) = 1) :
+    Commute ((shear u)⁻¹ * u) (thirdDifference v) := by
+  have huv : rho (foldFree (u * v)) = 1 := by simp [hu, hv]
+  have hf := thirdDifference_fixed test huv
+  rw [thirdDifference_mul u v, map_mul, map_mul, map_mul, map_inv,
+    thirdDifference_fixed test hu, thirdDifference_fixed test hv] at hf
+  have eq : shear u * thirdDifference v * (shear u)⁻¹ = u * thirdDifference v * u⁻¹ :=
+    mul_right_cancel hf
+  apply mul_inv_eq_iff_eq_mul.mp
+  calc
+    _ = (shear u)⁻¹ * (u * thirdDifference v * u⁻¹) * shear u := by group
+    _ = thirdDifference v := by rw [← eq]; group
+
+/-- The outer-third pairing criterion is equivalent to integral faithfulness. -/
+theorem faithful_iff_third_pairing :
+    Faithful ↔ ∀ w : FreeGroup Bool, outerPairing true (foldFree w) = 0 →
+      outerCandidateWord true w = 1 := by
+  constructor
+  · intro inj w hz
+    by_contra hne
+    obtain ⟨x, hx, image⟩ := unfaithful_of_outer_pairing true w hz hne
+    exact hx (inj (image.trans rho.map_one.symm))
+  · intro test
+    apply faithful_iff_free.mpr
+    apply (MonoidHom.ker_eq_bot_iff _).mp
+    apply bot_unique
+    intro w hw
+    have hw' : rho (foldFree w) = 1 := hw
+    apply Subgroup.mem_bot.mpr
+    have hb : shear B = A⁻¹ * B := FreeGroup.lift_apply_of
+    have hv (u : FreeGroup Bool) (hu : rho (foldFree u) = 1) :
+        rho (foldFree (B⁻¹ * u * B)) = 1 := by simp [hu]
+    by_cases fixed : ∀ u : FreeGroup Bool, rho (foldFree u) = 1 → shear u = u
+    · have hfix := fixed _ (hv w hw')
+      have hcomm : Commute A w := by
+        apply mul_inv_eq_iff_eq_mul.mp
+        apply (MulAut.conj B⁻¹).injective
+        simpa [MulAut.conj_apply, hb, fixed w hw', mul_assoc] using hfix
+      exact kernel_word_commutes a_heisenberg hw' hcomm
+    · push Not at fixed
+      obtain ⟨u, hu, hnu⟩ := fixed
+      have hC : (shear u)⁻¹ * u ≠ 1 := mt inv_mul_eq_one.mp hnu
+      have hzero {v : FreeGroup Bool} (hv : rho (foldFree v) = 1) : thirdDifference v = 1 := by
+        have hAv : rho (foldFree (MulAut.conj A v)) = 1 := by simp [MulAut.conj_apply, hv]
+        have hfirst := commute_thirdDifference test hu hv
+        have hsecond := commute_thirdDifference test hu hAv
+        rw [thirdDifference_conjA] at hsecond
+        have h := IsFreeGroup.commute_trans hsecond.symm hfirst hC
+        have hD : rho (foldFree (thirdDifference v)) = 1 := by
+          simp [thirdDifference, outerTransport, shear_spec, MulAut.conj_apply, hv]
+        exact kernel_word_commutes a_heisenberg hD (commute_conjugator h)
+      have htw {v : FreeGroup Bool} (hvr : rho (foldFree v) = 1) : shear v = A⁻¹ * v * A := by
+        calc
+          shear v = A⁻¹ * (thirdDifference v)⁻¹ * v * A := by
+            simp [thirdDifference, outerTransport]
+            group
+          _ = _ := by simp [hzero hvr]
+      let v := B⁻¹ * w * B
+      have hvw : rho (foldFree v) = 1 := hv w hw'
+      have hfix : shear v = v := by
+        simp [v, hb, htw hw']
+        group
+      have hcomm : Commute A v := by
+        have h : A⁻¹ * v * A = v := (htw hvw).symm.trans hfix
+        exact Commute.inv_left_iff.mp
+          (show Commute A⁻¹ v from mul_inv_eq_iff_eq_mul.mp (by simpa using h))
+      have he := kernel_word_commutes a_heisenberg hvw hcomm
+      exact (MulAut.conj B⁻¹).injective (by simpa [v, MulAut.conj_apply, mul_assoc] using he)
 
 end Burau4.SingleEntry
