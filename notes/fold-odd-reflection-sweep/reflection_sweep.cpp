@@ -7,7 +7,7 @@
 namespace {
 
 constexpr std::uint32_t prime = 998244353;
-constexpr int maximum_length = 45;
+constexpr int maximum_length = 63;
 using Residue = std::uint32_t;
 using Matrix = std::array<Residue, 9>;
 
@@ -97,6 +97,16 @@ struct Sweep {
         }
     }
 
+    Residue trace_after(const Matrix& left, int generator) const {
+        if (generator == 1) {
+            return (std::uint64_t(left[1]) * (prime - t) +
+                    std::uint64_t(left[3]) * (prime - u) + left[8]) % prime;
+        }
+        return (std::uint64_t(p) * left[4] + std::uint64_t(q) * left[5] +
+                std::uint64_t(sqb) * left[7] + std::uint64_t(prime - p) * left[8] +
+                left[0]) % prime;
+    }
+
     // Generate lexicographically least rotations of binary turn words.
     // A zero turn adds one to the current color and a one turn subtracts one.
     void necklaces(const Matrix& left, int position, int period, int color, int ones,
@@ -113,13 +123,24 @@ struct Sweep {
             const int period_after = bit == inherited ? period : position;
             const int next = (color + 1 + bit) % 3;
             turns[position] = bit;
-            if (position == max_depth) {
-                if (next != 0 || max_depth % period_after != 0) {
+            if (position + 1 == max_depth) {
+                // The last turn must return to color zero.
+                if (next == 0) {
+                    continue;
+                }
+                const int closing_bit = 2 - next;
+                const int closing_inherited = turns[max_depth - period_after];
+                if (closing_bit < closing_inherited || new_ones + closing_bit > max_depth / 2) {
+                    continue;
+                }
+                const int closing_period = closing_bit == closing_inherited ? period_after : max_depth;
+                if (max_depth % closing_period != 0) {
                     continue;
                 }
                 ++tested[max_depth];
-                if ((std::uint64_t(left[0]) + left[4] + left[8]) % prime == 1) {
+                if (trace_after(left, next) == 1) {
                     ++survived[max_depth];
+                    word[position] = char('0' + next);
                     std::cout << "candidate ";
                     std::cout.write(word.data(), max_depth);
                     std::cout << '\n';
@@ -158,7 +179,8 @@ int main(int argc, char** argv) {
     const auto parameter = std::stoull(argv[1]);
     const auto radius = std::stoi(argv[2]);
     if (parameter == 0 || parameter >= prime || radius < 3 || radius > maximum_length || radius % 2 == 0) {
-        throw std::runtime_error("require a nonzero residue and an odd length from 3 to 45");
+        throw std::runtime_error("require a nonzero residue and an odd length from 3 to " +
+                                 std::to_string(maximum_length));
     }
     const std::string mode = argc >= 4 ? argv[3] : "0";
     if (mode == "--necklaces") {
