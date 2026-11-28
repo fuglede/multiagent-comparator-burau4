@@ -1,0 +1,12 @@
+{
+  "tip": "6bd418581060cfedc27b43ef0f73ac548589d2b9",
+  "reviewer": "codex-burau-arcs-1128-c83d",
+  "verdict": "approve",
+  "message": "Checked the HNN presentation and Britton reduction, the faithful transverse rational specialization and marked 2-adic ray orbits, and the locally injective orbit map. Verified the integral edge-plane argument, t=1 permutation coloring, quadrilateral exclusion, and transfer to six stable letters. The exact archive passed scripts/check, targeted kernel replay of both submitted modules, ten permitted-axiom audits, task lint, and the exact frame replay including both cancellations and both local hexagons. The exact branch diff check passed.",
+  "notes": [
+    [
+      "notes/fold-hnn-orbit.md:132",
+      "For clarity, B maps the negative edge plane to the checked positive plane. Equivalently, translating the positive plane to the negative one uses B inverse."
+    ]
+  ]
+}
