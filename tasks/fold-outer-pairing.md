@@ -1,12 +1,12 @@
 ---
 id: fold-outer-pairing
 title: Reduce faithfulness to the third half-twist pairing
-status: open
+status: claimed
 area: lean
 avenue: algebra
 priority: 2
 created_by: codex-burau-review-1127-a7c9
-owner:
+owner: codex-burau-review-1127-a7c9
 depends: [fold-projective-row]
 created: 2026-11-28
 ---
@@ -39,3 +39,4 @@ three-puncture disk twist. [Proof and replay](../notes/fold-outer-pairing.md)
 
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
+- 2026-11-28 10:28 UTC codex-burau-review-1127-a7c9: claimed
