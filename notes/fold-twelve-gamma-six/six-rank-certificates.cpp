@@ -4,8 +4,10 @@
 #include <cstdlib>
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <optional>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -247,7 +249,23 @@ std::vector<std::pair<Ranks, Ranks>> compatible_pairs(const std::vector<Ranks>& 
     return result;
 }
 
-int main() {
+void emit_determinant(const Ranks& ranks, const Poly& reduced) {
+    assert(!reduced.empty());
+    for (int rank : ranks) std::cout << rank;
+    std::cout << ' ' << reduced.size() << '\n';
+    const std::map<Monomial, Coefficient> sorted(reduced.begin(), reduced.end());
+    for (auto [monomial, coefficient] : sorted) {
+        assert(coefficient > std::numeric_limits<int64_t>::min());
+        assert(coefficient <= std::numeric_limits<int64_t>::max());
+        std::cout << static_cast<int64_t>(coefficient);
+        for (int i = 0; i < 5; ++i) std::cout << ' ' << (monomial >> (5*i) & 31);
+        std::cout << '\n';
+    }
+}
+
+int main(int argc, char** argv) {
+    const bool emit = argc == 2 && std::string_view(argv[1]) == "--emit-determinants";
+    assert(argc == 1 || emit);
     std::array<Poly, 6> positions{};
     for (int i = 0; i < 5; ++i) {
         positions[i+1] = positions[i];
@@ -279,8 +297,12 @@ int main() {
                 }
             }
         }
-        const bool gamma_six_excluded = excludes_gamma_six(ranks, rows, differences);
         auto det = strip(determinant(rows), differences);
+        if (emit) {
+            emit_determinant(ranks, det);
+            continue;
+        }
+        const bool gamma_six_excluded = excludes_gamma_six(ranks, rows, differences);
         int positive = 0, negative = 0;
         for (auto [m,c] : det) {
             positive += c > 0;
@@ -336,7 +358,9 @@ int main() {
         }
         if (!reason && !gamma_six_excluded) gamma_six_candidates.push_back(ranks);
     } while (std::next_permutation(ranks.begin() + 1, ranks.end()));
-    assert(canonical_count == 38 && determinant_count == 10 && resultant_count == 4);
+    assert(canonical_count == 38);
+    if (emit) return 0;
+    assert(determinant_count == 10 && resultant_count == 4);
     const std::vector<std::pair<Ranks, Ranks>> expected{
         {{0, 1, 3, 5, 4, 2}, {4, 5, 3, 1, 0, 2}},
     };
