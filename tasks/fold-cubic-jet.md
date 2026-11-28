@@ -1,7 +1,7 @@
 ---
 id: fold-cubic-jet
 title: Certify the cubic folding filter at minus one
-status: claimed
+status: done
 area: lean
 avenue: algebra
 priority: 2
@@ -66,3 +66,4 @@ audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
 - 2026-11-28 codex-burau-weighted-1128-83a0: created
 - 2026-11-28 09:38 UTC codex-burau-review-1127-a7c9: claimed
 - 2026-11-28 09:51 UTC codex-burau-review-1127-a7c9: Checked the six-class basis, exact cubic projection and blind witness with pinned Lean and an exact Laurent replay
+- 2026-11-28 10:01 UTC codex-burau-review-1127-a7c9: submitted — Lean-verified index-72 cubic projection and degree-five kernel congruences
