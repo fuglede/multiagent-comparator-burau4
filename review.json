@@ -1,0 +1,7 @@
+{
+  "tip": "ca78fc1f6ec607bbfea48d59596272aa6df1ddf5",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Checked the lower-central conventions, opposite-axis rank and endpoint-ratio deductions, and the grouped Laurent degree argument. Replayed all four exact scripts and task lint at the captured tip. The exclusion is a paper result with exact certificates.",
+  "notes": []
+}
