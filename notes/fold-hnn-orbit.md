@@ -44,6 +44,25 @@ word starts on the right with a $c$ syllable and ends on the left
 with an $a$ syllable, so its image is in an $a$ domain.
 An empty remaining word cannot identify the slopes either.
 
+### Checked vertex specialization
+
+Lean verifies the HNN presentation of the folding group using the
+universal property of the HNN extension. `FoldingHNN.nonvertex_of_nonempty`
+applies Britton's lemma to its reduced words. For a checked vertex
+faithfulness proof, specialize the transverse action at $t=1/2$
+and use the rational 2-adic norm. In homogeneous coordinates $(y,z)$
+the two transverse matrices are $[1,0;1/2,-1/2]$ and
+$[7,-27/4;8,-8]$. The two eigenforms for the first generator are
+$y,z-y/3$. Those for the second generator are $z-4y/3,z-8y/9$.
+The strict comparison of the norms in each pair gives the two sectors
+for that generator and its inverse. If the norms in the second pair
+are unequal, the ultrametric inequality gives $|z|_2\le |y|_2/4$.
+Then $|z-y/3|_2=|y|_2$, so neither first-generator sector is entered.
+Each generator, or its inverse, scales one of its two norms by 2
+and thereby sends the complement of the opposite sector into its own.
+`HNNVertex.integral_vertex_injOn` gives integral injectivity on
+$H$ by the checked transverse specialization.
+
 ## Two eigenbases and their limitation
 
 Use $X=x-y/(1+t)$ so $X=0$ is the Squier complement to

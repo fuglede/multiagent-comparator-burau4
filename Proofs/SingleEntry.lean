@@ -69,6 +69,26 @@ private theorem preserves_form (g : Braid) : adj (rho g).val * form * (rho g).va
     rw [rho_sigma]
     exact gen_preserves a) g
 
+/-- A first column lying in the two outer coordinate axes has Laurent norm one
+for the sum of the two coordinate norms. -/
+theorem first_column_norm_on_edge_plane (w : Braid)
+    (hm : (rho w).val 1 0 = 0) :
+    (rho w).val 0 0 * LaurentPolynomial.invert ((rho w).val 0 0) +
+      (rho w).val 2 0 * LaurentPolynomial.invert ((rho w).val 2 0) = 1 := by
+  let X := (rho w).val
+  have hm' : X 1 0 = 0 := hm
+  have e := congrArg (fun M : M => M 0 0) (preserves_form w)
+  change (adj X * form * X) 0 0 = form 0 0 at e
+  simp [Matrix.mul_apply, Fin.sum_univ_three, adj, form, hm'] at e
+  have hnz : -(1+t : R) ≠ 0 := by
+    intro h
+    have h' := congrArg (LaurentPolynomial.eval₂ (RingHom.id ℤ) (1 : ℤˣ)) h
+    simp [t, LaurentPolynomial.eval₂_T] at h'
+  apply mul_left_cancel₀ hnz
+  change -(1+t) * (X 0 0 * LaurentPolynomial.invert (X 0 0) +
+    X 2 0 * LaurentPolynomial.invert (X 2 0)) = -(1+t) * 1
+  linear_combination e
+
 private theorem form_inverse (x : Braid) :
     form * (rho x)⁻¹.val = adj (rho x).val * form := by
   calc
