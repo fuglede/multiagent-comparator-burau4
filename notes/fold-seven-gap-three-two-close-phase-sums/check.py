@@ -61,8 +61,8 @@ def prefix_input():
                 yield from short
 
 
-def verify_prefixes(program):
-    data = '\n'.join(' '.join(map(str,row)) for row in prefix_input())+'\n'
+def verify_prefixes(program, inputs, expected):
+    data = '\n'.join(' '.join(map(str,row)) for row in inputs)+'\n'
     checked = run([str(program.resolve())], input=data, encoding='ascii', capture_output=True, check=True)
     cuts = {}
     peaks = []
@@ -72,13 +72,12 @@ def verify_prefixes(program):
         assert (k,direction) not in cuts
         cuts[k,direction] = length
         peaks.append(peak)
-    assert set(cuts) == {(k,direction) for k in SUMS
-                         for direction in ((1,-1) if k<36 else (-1,))}
+    assert set(cuts) == expected
     print(f'Exhausted {len(cuts)} tail prefix searches. Largest state list {max(peaks)}.', flush=True)
     return cuts
 
 
-def forbidden_power(factor,k):
+def forbidden_power(factor, target_ratio):
     coefficients = [factor.get(j,0) for j in range(max(factor)+1)]
     for prime in MODULI:
         for root,_ in nmod_poly(coefficients,prime).roots():
@@ -86,8 +85,8 @@ def forbidden_power(factor,k):
             if a == 0:
                 continue
             d_value = (-1-a-pow(a,-1,prime)) % prime
-            numerator = d_value*d_value % prime
-            denominator = (1-numerator)*(d_value+pow(a,-k,prime)) % prime
+            numerator, denominator = target_ratio(a, d_value, prime)
+            denominator %= prime
             if not denominator:
                 continue
             target = numerator*pow(denominator,-1,prime) % prime
@@ -113,7 +112,10 @@ def verify_reciprocals():
                 assert k%7 == 0 and multiplicity == 1
                 counts['seventh'] += 1
             else:
-                assert forbidden_power(factor,k), (k,factor)
+                def target_ratio(a, d_value, prime):
+                    return d_value**2, (1-d_value**2)*(d_value+pow(a,-k,prime))
+
+                assert forbidden_power(factor, target_ratio), (k,factor)
                 counts['modular'] += 1
     print(f'Reciprocal factors {dict(counts)}.', flush=True)
 
@@ -130,16 +132,11 @@ def finite_pairs(cuts):
         yield from ((r,k-r) for r in range(lower_tail+1,upper_tail))
 
 
-def screen_pair(pair):
-    counts,survivors,_ = screen(pair)
-    assert not survivors, (pair,survivors)
-    return counts
-
-
-def verify_finite(cuts,jobs):
+def verify_finite(pairs,jobs):
     counts = Counter()
     with ProcessPoolExecutor(max_workers=jobs) as workers:
-        for row in workers.map(screen_pair,finite_pairs(cuts),chunksize=32):
+        for row,survivors,_ in workers.map(screen,pairs,chunksize=32):
+            assert not survivors, survivors
             counts.update(row)
     print(f'Finite intervals {dict(counts)}.', flush=True)
 
@@ -149,9 +146,11 @@ def main():
     parser.add_argument('prefix_binary', type=Path)
     parser.add_argument('--jobs', type=int, default=3)
     args = parser.parse_args()
-    cuts = verify_prefixes(args.prefix_binary)
+    expected = {(k,direction) for k in SUMS
+                for direction in ((1,-1) if k<36 else (-1,))}
+    cuts = verify_prefixes(args.prefix_binary, prefix_input(), expected)
     verify_reciprocals()
-    verify_finite(cuts,args.jobs)
+    verify_finite(finite_pairs(cuts),args.jobs)
 
 
 if __name__ == '__main__':
