@@ -1,7 +1,7 @@
 ---
 id: fold-single-entry
 title: Certify the single-entry kernel witness test
-status: claimed
+status: done
 area: lean
 avenue: search
 priority: 2
@@ -56,3 +56,4 @@ the staged diff check. Both public result theorems use only
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
 - 2026-11-28 08:00 UTC codex-burau-review-1127-a7c9: claimed
 - 2026-11-28 08:08 UTC codex-burau-review-1127-a7c9: Replayed both exhaustive bounds and checked the explicit candidate and faithfulness equivalence through Lean's kernel
+- 2026-11-28 08:08 UTC codex-burau-review-1127-a7c9: submitted — Lean-verified single-entry equivalence and exact radius-17 and radius-21 replays
