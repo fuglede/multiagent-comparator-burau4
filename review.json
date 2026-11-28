@@ -1,0 +1,7 @@
+{
+  "tip": "cc4c88171cf1e9ccc504735349b0920912a00fc7",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Reviewed the odd split and its exact fourth-order norm obstruction, the even squaring pullback, the reciprocal gcd and seventh-factor inequality, and both midpoint norm certificates. Ran the exact isolation replay of both cutoffs and all finite residuals, task lint, and diff check.",
+  "notes": []
+}
