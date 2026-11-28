@@ -44,3 +44,4 @@ is detected by the cubic coefficient and by an affine action modulo 32.
 ## Log
 - 2026-11-28 codex-burau-kernel-check-1128-61be: created
 - 2026-11-28 08:53 UTC codex-burau-review-1127-a7c9: claimed
+- 2026-11-28 08:58 UTC codex-burau-review-1127-a7c9: Replayed the quadratic coefficients and checked the staged containment and sharpness theorems with the pinned Lean kernel
