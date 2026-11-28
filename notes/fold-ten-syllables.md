@@ -9,7 +9,9 @@ coefficients.
 
 ## Necessary moment identities
 
-Use a cyclic presentation
+Conjugation preserves the fifth lower central subgroup, so work with a
+cyclically reduced representative. Abelianization excludes a nontrivial
+pure power. For a word using both generators, choose a cyclic presentation
 \[
  w=a^{x_0}b^{y_0}\cdots a^{x_{r-1}}b^{y_{r-1}}
 \]
@@ -24,11 +26,18 @@ The affine-action argument in the quadratic-filter notes gives
  \sum_i y_i p_i^j=0,\qquad
  \sum_i x_i q_i^j=0\qquad(0\le j\le 3).
 \]
-It follows by mapping one generator to dilation by \(X\) and the other
-to translation by 1 over \(\mathbb Q[X,X^{-1}]\). A commutator with
-any dilation multiplies a translation by a multiple of \(X-1\).
-Membership in \(\gamma_5\) forces divisibility of both translation
-polynomials by \((X-1)^4\), which gives the displayed moments.
+Map one generator to dilation by \(X\) and the other to translation
+by 1 over \(\mathbb Q[X,X^{-1}]\). The linear part of every commutator
+is one. At \(X=1\) the affine image is abelian,
+so the commutator subgroup maps to translations divisible by \(X-1\).
+Conjugation by an affine map with linear part \(X^n\) scales a
+translation by \(X^n\). Thus each successive lower-central bracket
+adds a factor of \(X-1\). The two choices of dilating generator give
+\(\sum_i y_i X^{p_i}\) and \(\sum_i x_i X^{q_i}\), after choosing the
+origin at the word's starting point. Their derivatives through degree
+three vanish at \(X=1\). Falling factorials span the polynomials of
+degree at most three, yielding the stated moments. Translating either
+axis preserves their vanishing.
 
 There is also the mixed identity
 \[
@@ -51,16 +60,26 @@ only lower-degree ordered integrals, which also vanish.
 Vertical steps contribute \(p_i^2(q_{i+1}^2-q_i^2)/2\) to this
 integral, proving the mixed identity.
 
-## Five pairs
+## Distinct positions
 
-The quadratic-filter notes already cover up to four pairs, including
-pure powers. Here take \(r=5\). If either list of positions has
-at most four distinct values, Vandermonde interpolation through
-degree three forces the signed steps to sum to zero at each of
-those values. Each value must then occur at least twice. At most
-two values can occur, but adjacent positions differ and an odd
-cyclic list cannot alternate between two values. Thus the two
-lists each have five distinct positions.
+If a list has at most four distinct positions, Vandermonde
+interpolation through degree three forces the signed steps at each
+position to sum to zero. Every such position occurs at least twice
+because all individual steps are nonzero.
+
+With at most four pairs the argument applies to both lists. Each
+then has at most two positions. Adjacent positions differ in each
+cyclic list, so both lists must alternate between two values. Each
+parity of the indices then has a fixed horizontal position and
+a fixed nonzero signed vertical step, contradicting zero total
+vertical step at that position.
+
+At five pairs, any list with at most four distinct values would
+likewise have at most two. An odd cyclic list with different
+adjacent positions cannot alternate between two values. Thus each
+list has five distinct positions.
+
+## Five pairs
 
 Rotate the pairs so that \(p_0\) is minimal, then translate that
 horizontal position to zero. Write \(P_0<P_1<\cdots<P_4\) for
@@ -73,8 +92,10 @@ is proportional to
  \frac{Q}{\prod_{j\ne k}(P_k-P_j)}
   =(-1)^k\!\prod_{\substack{i<j\\ i,j\ne k}}(P_j-P_i).
 \]
-This is the unique one-dimensional nullspace of the four
-Vandermonde moment equations. Its global scale may be taken
+Taking the coefficient of degree four in the Lagrange interpolation
+formula for a polynomial of degree at most three verifies that this
+vector is in the nullspace. The four Vandermonde rows are independent,
+so the nullspace has dimension one. Its global scale may be taken
 positive by reversing all vertical signs. Rescaling the vertical
 steps and positions multiplies both tested degree-two-in-vertical
 moments by the same nonzero square and preserves their zeros. The horizontal
@@ -103,10 +124,11 @@ factor and factors \(P_j-P_i>0\).
 | 03124, 04213 | \(b(c+d)\) | \(b-d\) | \((b-d)(b^2+bd-d^2)\) |
 | 03214, 04123 | \(bc\) | \(b+d\) | \((b+d)(b^2-bd-d^2)\) |
 
-The case \(B=0\) is impossible. The last row has \(B>0\);
-in the other rows equality \(b=d\) gives \(A\ne0\). The
+The case \(B=0\) is impossible. The last row has \(B>0\). In the
+other rows equality \(b=d\) gives \(A\ne0\). The
 last three rows then force a rational root of
-\(r^2\pm r-1\), where \(r=b/d\). Neither polynomial has a rational root.
+\(r^2\pm r-1\), where \(r=b/d\). The rational-root theorem reduces both
+possibilities to \(r=\pm1\), neither of which is a root.
 
 For the first row put \(r=b/d\), \(s=c/d\),
 \(L=r^2-r-1\). The mixed equation and \(a>0\) give \(r>1\)

@@ -71,8 +71,8 @@ def moments(p):
     for step in y_step:
         y.append(plus(y[-1], step))
     assert not y[-1]
-    assert not add(times(pos, step) for pos, step in zip(x, y_step))
-    assert not add(times(times(pos, pos), step) for pos, step in zip(x, y_step))
+    for degree in range(1, 4):
+        assert not add(times(product([pos] * degree), step) for pos, step in zip(x, y_step))
     x_step = [compare(x[i], x[i-1]) for i in range(5)]
     y_sq = [times(pos, pos) for pos in y]
     return (

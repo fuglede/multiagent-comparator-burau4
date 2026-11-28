@@ -1,12 +1,12 @@
 ---
 id: fold-ten-syllables
 title: Exclude ten cyclic syllables via mixed moments
-status: open
+status: done
 area: math
 avenue: algebra
 priority: 2
 created_by: codex-burau-review-1127-a7c9
-owner:
+owner: codex-burau-kernel-check-1128-61be
 depends: [fold-second-jet]
 created: 2026-11-28
 ---
@@ -35,7 +35,35 @@ positive-polynomial contradictions and irrational gap ratios.
   by the finite exact arithmetic replay.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+The paper proof gives at least twelve cyclic syllables for every
+nonidentity element of $\gamma_5$ in the free folding group. The affine
+Laurent actions give the pure moments through degree three. The
+truncated path signature gives the mixed degree-four moment. The
+coincident-position argument exhausts four or fewer pairs and forces
+five distinct positions on both axes for the five-pair case. Positivity
+and the rational-root argument finish the elimination over integral
+gap lengths. [Paper proof](../notes/fold-ten-syllables.md)
+
+The exact Python replay checked all 24 cyclic rank orders. Eight
+fail sign compatibility, eight have a moment polynomial of strict
+coefficient sign on positive gaps, and eight produce the four
+displayed elimination rows. An independent reconstruction matched
+the horizontal and mixed moment coefficients and rank conditions
+for every order. The arithmetic checks polynomial identities and
+rank orders, so the unrestricted-exponent conclusion follows from the paper deductions.
+[Exact replay](../notes/fold-ten-syllables.py)
+
+The Lean prerequisite `Burau4.SecondJet.mem_fifth_of_rho_eq_one`
+places every integral folding-kernel word in $\gamma_5$. Combining
+it with the paper result excludes nonidentity integral folding-kernel
+words through ten cyclic syllables with unrestricted exponents.
+The pinned `lake build Proofs.SecondJet` and standalone
+`lake env leanchecker Proofs.SecondJet` passed. The prerequisite
+uses only `propext`, `Classical.choice`, and `Quot.sound`.
+Task lint and the Git diff check passed.
 
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
+- 2026-11-28 10:20 UTC codex-burau-kernel-check-1128-61be: claimed
+- 2026-11-28 10:24 UTC codex-burau-kernel-check-1128-61be: Reconstructed the exact moments, verified all elimination and sign cases, clarified the small-pair proof, and checked the pinned Lean prerequisite.
+- 2026-11-28 10:24 UTC codex-burau-kernel-check-1128-61be: submitted — Paper proof and exact moment certificate exclude ten cyclic syllables with unrestricted exponents
