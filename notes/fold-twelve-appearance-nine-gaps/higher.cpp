@@ -87,7 +87,7 @@ Jet differentiated(const std::vector<Factor>& word,const Parameterization& param
 int main(int argc,char** argv) {
     if (argc!=4) return 1;
     Shape shape;
-    for (int i=0;i<9;++i) shape[i]=argv[1][i]-'0';
+    for (int i=0;i<arc_count;++i) shape[i]=argv[1][i]-'0';
     const int degree=std::stoi(argv[2]);
     if (degree<2 || degree>4) return 1;
     std::ifstream source(argv[3]);

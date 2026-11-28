@@ -60,9 +60,9 @@ def sum_scaled(items,width):
             result = [x + coefficient*y for x,y in zip(result,row)]
     return result
 
-def saturation_linear_rows(parameters, quadratics):
+def saturation_linear_rows(parameters, quadratics, interiors):
     reduced, pivots = rref(quadratics, len(MONOMIALS))
-    for divisor in (UNITS[CONST], *parameters[:3]):
+    for divisor in (UNITS[CONST], *parameters[:interiors]):
         if not any(divisor):
             raise ValueError("A zero divisor should have eliminated the profile")
         columns = [remainder(product(divisor, variable),reduced,pivots) for variable in UNITS]
@@ -84,12 +84,13 @@ def palindromic(shape, params):
         count=int(c)
         inside.append(params[offset:offset+count])
         offset+=count
-    phases=[[ZERO]*WIDTH,*params[3:]]
+    phases=[[ZERO]*WIDTH,*params[offset:]]
+    arcs=len(shape)
     for anchor,value in enumerate(shape):
         if int(value)%2==0:
             continue
-        for difference in range(1,5):
-            i,j=(anchor+difference)%9,(anchor-difference)%9
+        for difference in range(1,(arcs+1)//2):
+            i,j=(anchor+difference)%arcs,(anchor-difference)%arcs
             if len(inside[i])!=len(inside[j]):
                 break
             phase=[p-q+sum(d[k] for d in inside[i]) for k,(p,q) in enumerate(zip(phases[i],phases[j]))]
@@ -99,16 +100,17 @@ def palindromic(shape, params):
             return True
     return False
 
-def viable(shape, residues, parameters, quadratics):
+def viable(shape, residues, parameters, quadratics, order):
+    interiors=sum(map(int,shape))
     while True:
-        if any(not any(p) for p in parameters[:3]):
+        if any(not any(p) for p in parameters[:interiors]):
             return 'interior zero', parameters, quadratics
         for residue,p in zip(residues,parameters):
-            if not any(p[:-1]) and (p[-1].denominator!=1 or (p[-1]-residue)%7):
+            if not any(p[:-1]) and (p[-1].denominator!=1 or (p[-1]-residue)%order):
                 return 'wrong residue', parameters, quadratics
         if palindromic(shape,parameters):
             return 'palindromic', parameters, quadratics
-        linear,pivots=rref(saturation_linear_rows(parameters,quadratics), WIDTH)
+        linear,pivots=rref(saturation_linear_rows(parameters,quadratics,interiors), WIDTH)
         if CONST in pivots:
             return 'affine contradiction', parameters, quadratics
         if not pivots:
