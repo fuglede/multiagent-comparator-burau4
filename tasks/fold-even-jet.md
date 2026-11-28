@@ -44,7 +44,7 @@ whose two exponent sums are even. `Burau4.EvenFold.joint_kernel_eq`
 proves that the common kernel of the constant Burau specialization at
 $t=-1$ and the first-order specialization at $t=1$ is $[E,E]$.
 
-The $pm1$ specializations together recover the five signed
+The two specializations together recover the five signed
 multiplicities of the Schreier generators in the abelianization of
 $E$. The two exponent sums and the first row of the derivative give
 five additive coordinates with determinant 64. The theorem
