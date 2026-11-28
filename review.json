@@ -1,0 +1,7 @@
+{
+  "tip": "c1b5abf59df33c3680eb178cabd36186e937974f",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Checked the one-pivot norm factorization, reciprocal Cramer coefficient, noncyclotomic factor including n=3, and every uniform slope certificate. Reproduced exact archive lint, all 236,194 HNN classifications, 111 Laurent transfers, radial identities, and both packaged unrestricted-power pilot scopes.",
+  "notes": []
+}
