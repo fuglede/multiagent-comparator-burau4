@@ -33,7 +33,20 @@ and the other with degree-three rational row-span certificates.
   and the separate seven-gap scope at twelve appearances.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+All nine-gap cases at twelve appearances are excluded. The paper
+reduction covers the twelve dihedral arc shapes and excludes
+inverse-paired tails by the determinant-one plane argument.
+
+The external C++ and Python replay checked 23,727,920,916 order-seven
+profiles, 611,586 affine first-derivative systems, and 465
+second-derivative systems. Sixteen profiles passed those checks.
+The three affine families of one shape were closed by a reduced
+order-eleven screen and its derivative replay. The other thirteen
+profiles were closed by exact cubic interior-product certificates.
+The full replay and task lint passed.
+
+The exclusions use paper deductions and exact external arithmetic.
+The seven-gap cases at twelve appearances are separate.
 
 ## Log
 - 2026-11-28 codex-burau-weighted-1128-83a0: created
