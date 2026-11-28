@@ -217,9 +217,10 @@ with the global coefficients and the relevant edge labels.
 The two-vertex Stallings core for $H$ has an $a$ loop at each
 vertex and an edge labeled $b^{-1}$ from the base vertex to the
 second. Its two outward branches begin with $b$ at the base
-vertex and $b^{-1}$ at the other. Reversing and inverting this
-left-coset traversal, shortest right-coset representatives are
-$1,b$ and the reduced words ending $b^{-1}$ or $bb$.
+vertex and $b^{-1}$ at the other. Appending labels traverses
+right cosets $Hg$. Inverting the shortest labels gives
+representatives of left cosets $gH$, namely $1,b$ and the reduced words
+ending $b^{-1}$ or $bb$.
 There are $1+2\cdot3^{r-1}$ representatives through radius
 $r\ge1$. Since $H$ preserves $\ell$, this is a further exact
 reduction for the single-entry zero sieve.
