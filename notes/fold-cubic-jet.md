@@ -153,8 +153,8 @@ Run `python3 notes/fold-cubic-jet.py` from the repository root.
 It derives the folding generators from the shared Laurent matrices,
 replays the exact integral calculations through order six, and checks
 the four joint witnesses. The lower-central collection and lattice
-arguments above are paper proofs. Lean certification of the cubic
-statement is proposed in the task.
+arguments above are paper proofs. The cubic statement has the Lean
+certification below.
 
 ## Lean certification
 
