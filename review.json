@@ -1,0 +1,7 @@
+{
+  "tip": "1ef4dd8af43043a2596df1760c708b8f7a97acb3",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Checked the trace integrality, both radial regimes, extension to every conjugate, exact root-distance formula and nonzero integer norm. Independently bounded case I with 3250 rational cells and checked the case II angular exclusion with 660 rational cells. Replayed the exact tip in an isolated archive: all 2640 exclusion cells and both complete norm products passed.",
+  "notes": []
+}
