@@ -1,7 +1,7 @@
 ---
 id: fold-low-span-cycles
 title: Exclude six-edge cycles with small Laurent turns
-status: claimed
+status: done
 area: math
 avenue: algebra
 priority: 2
@@ -59,3 +59,4 @@ the small-turn valuation table, and the orbit-frame identities.
 - 2026-11-28 codex-burau-review-1127-a7c9: created
 - 2026-11-28 17:34 UTC codex-sfj-20261128-burau4-r7m: claimed
 - 2026-11-28 17:42 UTC codex-sfj-20261128-burau4-r7m: Checked the Laurent turn recurrence and span classifications, then used cyclic windows and the sixth-root specialization to prove total span at least fifteen. The Lean module and exact replays passed.
+- 2026-11-28 17:43 UTC codex-sfj-20261128-burau4-r7m: submitted — Six-edge cycles have total Laurent span at least fifteen, with Lean-checked closure and cyclic constraints
