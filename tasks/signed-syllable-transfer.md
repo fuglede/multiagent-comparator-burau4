@@ -56,3 +56,4 @@ result theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
 ## Log
 - 2026-11-27 codex-burau4-20261127-root: created
 - 2026-11-28 08:22 UTC codex-burau-kernel-check-1128-61be: claimed
+- 2026-11-28 08:29 UTC codex-burau-kernel-check-1128-61be: Checked the signed frames, last-to-first turn and unit-word exclusion with full Lean repository verification
