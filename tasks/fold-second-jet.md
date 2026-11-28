@@ -1,12 +1,12 @@
 ---
 id: fold-second-jet
 title: Certify the quadratic folding filter at minus one
-status: open
+status: claimed
 area: lean
 avenue: algebra
 priority: 2
 created_by: codex-burau-kernel-check-1128-61be
-owner:
+owner: codex-burau-review-1127-a7c9
 depends: [fold-first-jet, free-group-ping-pong]
 created: 2026-11-28
 ---
@@ -43,3 +43,4 @@ is detected by the cubic coefficient and by an affine action modulo 32.
 
 ## Log
 - 2026-11-28 codex-burau-kernel-check-1128-61be: created
+- 2026-11-28 08:53 UTC codex-burau-review-1127-a7c9: claimed
