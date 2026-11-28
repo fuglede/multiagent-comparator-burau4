@@ -79,14 +79,19 @@ def binary_evaluation(terms):
     return {slope:value for slope,value in values.items() if value}
 
 
-def impose(terms, origin, basis, normal, rhs):
-    choice = S['integer_hyperplane'](normal,rhs)
-    if choice is None:
-        return None
-    start,directions = choice
-    next_origin = S['add'](origin,S['combine'](start,basis,len(origin)))
-    next_basis = tuple(S['combine'](direction,basis,len(origin)) for direction in directions)
-    return S['restrict'](terms,start,directions),next_origin,next_basis
+def restrict_scalar(terms, origin, basis):
+    """Substitute affine parameters into a single Laurent coefficient."""
+    projected = {}
+    result = {}
+    for (slope, degree), (coefficient,) in terms.items():
+        change = projected.get(slope)
+        if change is None:
+            change = tuple(S['dot'](slope, v) for v in basis), S['dot'](slope, origin)
+            projected[slope] = change
+        next_slope, shift = change
+        key = (next_slope, degree + shift)
+        result[key] = result.get(key, 0) + coefficient
+    return {key: (value,) for key, value in result.items() if value}
 
 
 CYCLOTOMIC_POWERS = (
@@ -114,7 +119,7 @@ def cyclotomic_constraints(terms,size):
     return equations
 
 
-def possible_lattice(terms, residues, required, counts, modulus=2):
+def possible_lattice(terms, residues, required, counts, modulus=2, fifth=None, filter_children=False):
     size = len(residues)
     origin = (0,)*size
     basis = tuple(S['unit'](size,i) for i in range(size))
@@ -134,17 +139,37 @@ def possible_lattice(terms, residues, required, counts, modulus=2):
             if target:
                 return None
             continue
-        partial = impose(terms,origin,basis,reduced,target)
+        partial = S['integer_hyperplane'](reduced, target)
         if partial is None:
             return None
-        terms,origin,basis = partial
+        start, directions = partial
+        origin = S['add'](origin, S['combine'](start, basis, size))
+        basis = tuple(S['combine'](v, basis, size) for v in directions)
+
+    if fifth is not None and not fifth.allows(residues, origin, basis):
+        counts['fifth root lattice rejects'] += 1
+        return None
 
     seen = set()
+    if fifth is not None and not filter_children:
+        fifth = None
+
+    def admissible(origin, basis):
+        return all(modulus*origin[i]+residues[i] or any(v[i] for v in basis) for i in required)
+
+    def child(terms, origin, basis, normal, rhs):
+        start, directions = S['integer_hyperplane'](normal, rhs)
+        next_origin = S['add'](origin, S['combine'](start, basis, size))
+        next_basis = tuple(S['combine'](v, basis, size) for v in directions)
+        if not admissible(next_origin, next_basis):
+            return None
+        if fifth is not None and not fifth.allows(residues, next_origin, next_basis):
+            counts['fifth root support rejects'] += 1
+            return None
+        return visit(restrict_scalar(terms, start, directions), next_origin, next_basis)
 
     def visit(terms,origin,basis):
         counts['support nodes'] += 1
-        if any(modulus*origin[i]+residues[i] == 0 and not any(v[i] for v in basis) for i in required):
-            return None
         if not terms:
             return origin,basis
         if len(basis)>=2:
@@ -162,17 +187,19 @@ def possible_lattice(terms, residues, required, counts, modulus=2):
                     if max(slope*z-least for slope in values_at_two)<=20000 and sum(
                         value << (slope*z-least) for slope,value in values_at_two.items()):
                         continue
-                candidate = visit(*impose(terms,origin,basis,(1,),z))
+                candidate = child(terms, origin, basis, (1,), z)
                 if candidate is not None:
                     return candidate
             return None
         for normal,rhs in sorted(relations):
-            candidate = visit(*impose(terms,origin,basis,normal,rhs))
+            candidate = child(terms, origin, basis, normal, rhs)
             if candidate is not None:
                 return candidate
         return None
 
-    return visit(terms,origin,basis)
+    if not admissible(origin, basis):
+        return None
+    return visit(restrict_scalar(terms,origin,basis),origin,basis)
 
 
 def signs_and_pivots(max_reversals, continuation_powers):
