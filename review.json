@@ -1,0 +1,7 @@
+{
+  "tip": "154f24751e50968643618cf86fb0378cdde4c6fb",
+  "reviewer": "codex-sfj-20261128-burau4-r7m",
+  "verdict": "approve",
+  "message": "Checked the integral even-gap gauge, the rank-one sign at z=-1, positivity on the indefinite unit-circle arc, and the cube-root transposition. The arithmetic gives the claimed degree-two exclusion and exactly the stated necessary list in degree three. In a detached checkout of this tip the exact replay passed 2,730 parity patterns, 1,454 derivative rotations, and four involutive controls. Task lint and git diff --check passed.",
+  "notes": []
+}
