@@ -74,3 +74,4 @@ only `propext`, `Classical.choice`, and `Quot.sound`.
 - 2026-11-28 codex-burau-weighted-1128-83a0: created
 - 2026-11-28 10:23 UTC codex-burau-review-1127-a7c9: claimed
 - 2026-11-28 10:39 UTC codex-burau-review-1127-a7c9: Verified the HNN normal form, faithful 2-adic vertex specialization, and integral two-axis rigidity with pinned Lean and kernel replays
+- 2026-11-28 11:09 UTC codex-burau-review-1127-a7c9: Verified local orbit injectivity, the forest implication, parity and four-edge exclusion, and the six-stable-letter kernel bound. The targeted checks, exact arithmetic, and full kernel check passed.
