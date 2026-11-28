@@ -1,0 +1,7 @@
+{
+  "tip": "1208dac3aaf97cdc60038263a11c542f988eec5b",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Checked trace factors, the weight-bounded prefix and tail argument, and positivity at each listed rational unit-circle trace. Replayed the exact archived tip: 448 finite and fourteen infinite certificates passed, including all six negative Gram-norm cases.",
+  "notes": []
+}
