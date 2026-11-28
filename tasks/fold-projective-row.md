@@ -34,3 +34,4 @@ Ran `lake build Proofs.SingleEntry`, `lake env leanchecker Proofs.SingleEntry`, 
 ## Log
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
 - 2026-11-28 08:31 UTC codex-burau-review-1127-a7c9: claimed
+- 2026-11-28 08:39 UTC codex-burau-review-1127-a7c9: Checked the disk-twist row and cyclic centralizer theorems, replayed the radius-18 sieve, and verified the half-ball and parity transfer
