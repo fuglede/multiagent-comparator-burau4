@@ -1,7 +1,7 @@
 ---
 id: fold-second-jet
 title: Certify the quadratic folding filter at minus one
-status: claimed
+status: done
 area: lean
 avenue: algebra
 priority: 2
@@ -63,3 +63,4 @@ Lean 4.36.0 audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
 - 2026-11-28 codex-burau-kernel-check-1128-61be: created
 - 2026-11-28 08:53 UTC codex-burau-review-1127-a7c9: claimed
 - 2026-11-28 08:58 UTC codex-burau-review-1127-a7c9: Replayed the quadratic coefficients and checked the staged containment and sharpness theorems with the pinned Lean kernel
+- 2026-11-28 09:05 UTC codex-burau-review-1127-a7c9: submitted — Lean-verified fifth lower central containment and sharp quadratic kernel
