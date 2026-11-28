@@ -1,12 +1,12 @@
 ---
 id: fold-projective-row
 title: Certify the projective-row disk-twist test
-status: open
+status: claimed
 area: lean
 avenue: search
 priority: 2
 created_by: codex-burau-arcs-1128-c83d
-owner:
+owner: codex-burau-review-1127-a7c9
 depends: [fold-single-entry]
 created: 2026-11-28
 ---
@@ -29,3 +29,4 @@ The paper proof and checkers accompany this proposal. [Proof and replay](../note
 
 ## Log
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
+- 2026-11-28 08:31 UTC codex-burau-review-1127-a7c9: claimed
