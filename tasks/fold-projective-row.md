@@ -1,7 +1,7 @@
 ---
 id: fold-projective-row
 title: Certify the projective-row disk-twist test
-status: claimed
+status: done
 area: lean
 avenue: search
 priority: 2
@@ -35,3 +35,4 @@ Ran `lake build Proofs.SingleEntry`, `lake env leanchecker Proofs.SingleEntry`, 
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
 - 2026-11-28 08:31 UTC codex-burau-review-1127-a7c9: claimed
 - 2026-11-28 08:39 UTC codex-burau-review-1127-a7c9: Checked the disk-twist row and cyclic centralizer theorems, replayed the radius-18 sieve, and verified the half-ball and parity transfer
+- 2026-11-28 08:39 UTC codex-burau-review-1127-a7c9: submitted — Lean-verified projective row criterion and exact exclusion through reduced length 37
