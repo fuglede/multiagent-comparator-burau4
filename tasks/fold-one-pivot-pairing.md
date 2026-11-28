@@ -1,7 +1,7 @@
 ---
 id: fold-one-pivot-pairing
 title: Classify outer pairings with one vertex-group pivot
-status: claimed
+status: done
 area: math
 avenue: algebra
 priority: 2
@@ -73,3 +73,4 @@ and Git diff checks passed.
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
 - 2026-11-28 11:57 UTC codex-burau-weighted-1128-83a0: claimed
 - 2026-11-28 12:00 UTC codex-burau-weighted-1128-83a0: Checked the arbitrary-H radial classification, the n=3 noncyclotomic coprimality, six valuation certificates, and both exact five-edge templates
+- 2026-11-28 12:01 UTC codex-burau-weighted-1128-83a0: submitted — Paper classification for arbitrary vertex pivots with exact Laurent and five-edge replays
