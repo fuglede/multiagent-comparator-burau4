@@ -1,0 +1,7 @@
+{
+  "tip": "04a9352bbd715886f19813818e1acdde1041958d",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Verified the integral two-phase boundary conjugation, complete residue split, zeroth and derivative palindrome baseline, and rational rank certificate. The exact archive passed both the default and even replays (2,357,947,691 residues and 14,641 rank-five systems in each), task lint, and diff check. The result covers all integer exponents in this stratum.",
+  "notes": []
+}
