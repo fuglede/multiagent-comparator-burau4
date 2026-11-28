@@ -2,6 +2,7 @@
 #include <array>
 #include <cstdint>
 #include <iostream>
+#include <string_view>
 #include <vector>
 
 using Int = std::int64_t;
@@ -43,7 +44,9 @@ std::size_t reverse_phase_tuple(std::size_t index) {
     return reverse;
 }
 
-int main() {
+int main(int argc, char** argv) {
+    const bool even = argc == 2 && std::string_view(argv[1]) == "--even";
+    if (argc != 1 && !even) return 1;
     if (!is_prime(modulus) || !is_prime(order)) return 1;
     std::array<Int, order> powers{1};
     for (int i = 1; i < order; ++i) powers[i] = residue(powers[i - 1] * root);
@@ -72,9 +75,10 @@ int main() {
     std::uint64_t tested = 0;
     for (int m = 0; m < order; ++m) {
         // T A^m T A^(-m) S with first phase zero.
-        const Matrix first{{Row{0, 1, 0},
+        const Matrix double_turn{{Row{0, 1, 0},
             Row{residue(d*d + bc*z(-m)), 0, residue(b * residue(d*z(m) + g))},
             Row{residue(c * residue(d + g*z(-m))), 0, residue(g*g + bc*z(m))}}};
+        const Matrix first = even ? multiply(double_turn, turns[0]) : double_turn;
         std::uint64_t trace_matches = 0, squares = 0;
         for (std::size_t a = 0; a < blocks.size(); ++a) {
             const Matrix left = multiply(first, blocks[a]);
@@ -87,7 +91,10 @@ int main() {
                 ++trace_matches;
                 const Matrix matrix = multiply(left, right);
                 if (multiply(matrix, matrix) != identity) continue;
-                if (m != 0 || b != reverse_phase_tuple(a)) return 1;
+                const auto reversed = reverse_phase_tuple(a);
+                // Even case: inputs a2,a3,a4,a5 mirror to a4,a3,a2,0.
+                const auto mirror = even ? order * (reversed % (order * order * order)) : reversed;
+                if (m != 0 || b != mirror) return 1;
                 ++squares;
             }
         }

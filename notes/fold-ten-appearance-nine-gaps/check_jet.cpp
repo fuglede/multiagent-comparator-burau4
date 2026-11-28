@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cstdint>
 #include <iostream>
+#include <string_view>
 #include <vector>
 #include <cstdlib>
 #include <limits>
@@ -137,7 +138,11 @@ int rank_certifies_interior(const std::vector<Row>& rows) {
     return -1;
 }
 
-int main() {
+int main(int argc, char** argv) {
+    const bool even = argc == 2 && std::string_view(argv[1]) == "--even";
+    if (argc != 1 && !even) return 1;
+    const int turns = even ? 10 : 9;
+    const int first_difference = even ? 6 : 1;
     const Matrix S=swap();
     const Matrix I=identity();
     Matrix D{};
@@ -169,24 +174,26 @@ int main() {
         for (int j=0;j<order;++j)
             for (int k=0;k<order;++k)
                 for (int l=0;l<order;++l) {
-                    const std::array<int,9> phase{0,i,j,k,l,l,k,j,i};
-                    std::array<Matrix,10> prefix{},suffix{};
+                    const auto phase = even
+                        ? std::array<int, 10>{0, 0, i, j, k, l, k, j, i, 0}
+                        : std::array<int, 10>{0, i, j, k, l, l, k, j, i, 0};
+                    std::array<Matrix, 11> prefix{}, suffix{};
                     prefix[0]=I;
-                    for (int a=0;a<9;++a)
+                    for (int a=0;a<turns;++a)
                         prefix[a+1]=mul(prefix[a],a==0?S:B[phase[a]]);
-                    suffix[9]=I;
-                    for (int a=8;a>=0;--a)
+                    suffix[turns]=I;
+                    for (int a=turns-1;a>=0;--a)
                         suffix[a]=mul(a==0?S:B[phase[a]],suffix[a+1]);
-                    assert(cyclotomic_zero(add(mul(prefix[9],prefix[9]),
+                    assert(cyclotomic_zero(add(mul(prefix[turns],prefix[turns]),
                         Matrix{{{monomial(-1,0),Poly{},Poly{}},
                                 {Poly{},monomial(-1,0),Poly{}},
                                 {Poly{},Poly{},monomial(-1,0)}}})));
                     std::array<Matrix,5> derivatives;
-                    for (int a=1;a<=4;++a)
-                        derivatives[a-1]=mul(mul(prefix[a],derivative[phase[a]]),suffix[a+1]);
+                    for (int a=first_difference;a<first_difference+4;++a)
+                        derivatives[a-first_difference]=mul(mul(prefix[a],derivative[phase[a]]),suffix[a+1]);
                     derivatives[4]=mul(inside_derivative,suffix[1]);
                     for (Matrix& matrix : derivatives)
-                        matrix=add(mul(matrix,prefix[9]),mul(prefix[9],matrix));
+                        matrix=add(mul(matrix,prefix[turns]),mul(prefix[turns],matrix));
                     std::vector<Row> rows;
                     for (int r=0;r<3;++r)
                         for (int c=0;c<3;++c)
