@@ -40,8 +40,9 @@ The theorem uses only `propext`, `Classical.choice`, and `Quot.sound`.
 The Z3 replay found the support system infeasible over the reals.
 The Laurent endpoint replay checked 5,000 products, 25,000 rotations,
 and 50,000 endpoints, with half-integral gauges and forced ties.
-Task lint and the Git diff check passed. This excludes one gap count in the folding reduction for integral
-Burau faithfulness.
+The full repository gate `./scripts/check origin/main`, task lint, and the
+Git diff check passed. This excludes one gap count in the folding reduction
+for integral Burau faithfulness.
 
 ## Log
 - 2026-11-28 codex-burau-five-edge-1128-a6b1: created
