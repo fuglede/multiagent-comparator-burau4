@@ -14,7 +14,11 @@ PARSER.add_argument("sweep", type=Path, help="compiled native replay")
 PARSER.add_argument("logs", type=Path, nargs="*", help="completed output files from one sweep")
 PARSER.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
 PARSER.add_argument("--necklaces", action="store_true", help="validate the rotational quotient")
+PARSER.add_argument("--prefix-depth", type=int, help="require all binary prefix shards at this depth")
+PARSER.add_argument("--parameter", type=int, help="check the logged survivor residue at this value")
 ARGS = PARSER.parse_intermixed_args()
+if ARGS.prefix_depth is not None and (not ARGS.necklaces or ARGS.prefix_depth < 0):
+    PARSER.error("--prefix-depth requires necklace logs and a nonnegative depth")
 SWEEP = ARGS.sweep.resolve()
 PRIME = 998244353
 ARITH = run_path(str(ARGS.repository / "notes" / "modular-witnesses.py"))
@@ -163,14 +167,34 @@ def calibrate_necklaces():
     print("Calibrated cyclic necklace enumeration through length 13.")
 
 
-def verify_files(paths, necklaces=False):
-    per_length, survivors = Counter(), set()
+def check_shard(path, candidates, depth):
+    prefix = path.stem.removeprefix("necklace-")
+    assert path.name == f"necklace-{prefix}.txt"
+    assert len(prefix) == depth and set(prefix) <= set("01")
+    for word in candidates:
+        assert word[0] == "0"
+        turns = tuple((int(b) - int(a)) % 3 - 1 for a, b in zip(word, word[1:] + word[0]))
+        assert set(turns) <= {0, 1} and sum(turns) <= len(turns) // 2
+        assert turns == min(turns[i:] + turns[:i] for i in range(len(turns)))
+        assert "".join(map(str, turns[:depth])) == prefix
+    return prefix
+
+
+def verify_files(paths, necklaces=False, prefix_depth=None, parameter=None):
+    per_length, survivors, prefixes = Counter(), set(), set()
     for path in paths:
         candidates, tested = parse_output(path.read_text())
+        if prefix_depth is not None:
+            prefix = check_shard(path, candidates, prefix_depth)
+            assert prefix not in prefixes
+            assert len(tested) == 1
+            prefixes.add(prefix)
         assert not survivors.intersection(candidates)
         survivors.update(candidates)
         per_length.update({length: total for length, (total, _) in tested.items()})
     lengths = sorted(per_length)
+    if prefix_depth is not None:
+        assert len(lengths) == 1 and len(prefixes) == 2**prefix_depth
     assert lengths == list(range(lengths[0], lengths[-1] + 1, 2)), lengths
     for length, count in sorted(per_length.items()):
         if necklaces:
@@ -183,6 +207,8 @@ def verify_files(paths, necklaces=False):
     kernel_count = 0
     for word in sorted(survivors):
         exact = laurent_trace(word)
+        if parameter is not None:
+            assert sum(c * pow(parameter, degree, PRIME) for degree, c in exact.items()) % PRIME == 1
         candidate, is_identity = exact_original_identity(word)
         assert candidate
         assert (exact == one) == is_identity
@@ -198,4 +224,5 @@ if __name__ == "__main__":
     calibrate()
     calibrate_necklaces()
     if ARGS.logs:
-        verify_files(ARGS.logs, necklaces=ARGS.necklaces)
+        verify_files(ARGS.logs, necklaces=ARGS.necklaces,
+                     prefix_depth=ARGS.prefix_depth, parameter=ARGS.parameter)
