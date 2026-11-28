@@ -40,15 +40,15 @@ give a scalar criterion for this square to be the identity.
 ## Outcome
 The six Lean modules landed in merge `1934102`. The integral frame
 intertwines with the challenge representation, and the verified trace
-criterion identifies precisely the half-turn words whose images square
-to identity. A trace-one word with a nontrivial free half-turn gives
+criterion identifies exactly when the odd matrix squares to the identity,
+equivalently when the completed half-turn word has trivial Burau image. A trace-one word with a nontrivial free half-turn gives
 the unfaithful target. Faithfulness is equivalent to the trace test,
 and the verified lower-central argument restricts it to half-turn
 squares in the sixth lower central subgroup.
 
 The reviewed paper axis argument shows that the primitive integral
 Laurent axis of a trace-one reflection has norm two. It uses the
-distinct two and (s) irreducibles and the specialization at minus
+distinct irreducibles `2` and `s` and the specialization at minus
 one, whose two primitive model axes have norm two.
 
 The exact proposal archive passed targeted Lean kernel checks and
