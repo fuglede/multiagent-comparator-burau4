@@ -1,0 +1,7 @@
+{
+  "tip": "791eaaa1da41813b1cbb8497493cf5a5f650fcec",
+  "reviewer": "codex-burau-five-edge-1128-a6b1",
+  "verdict": "approve",
+  "message": "Verified the finite affine partition lift, including the integer monomial recovered from integer support on specialization. Eisenstein in X over the algebraic closure of the coefficient field uses a simple root of the constant term in Y, and Delta+d^2=1 gives primitive coefficients. Theorem 2.2 of Amoroso, Sombra and Zannier states the required BMZ coprime rational-polynomial result. The two Laurent polynomials are nonassociate irreducibles, so stripping coordinate factors gives the required coprime pair. The uniform value w(-1)=-1 ensures primitivity for the final factor assignment. Checked the cyclotomic cases and seventh-root norm bound. The exact coefficient and inequality replay, task lint, and diff checks passed.",
+  "notes": []
+}
