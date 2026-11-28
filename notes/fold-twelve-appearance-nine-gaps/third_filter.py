@@ -45,12 +45,12 @@ class Space:
             scale=p[pivot]
             self.basis[pivot]={m:c/scale for m,c in p.items()}
 
-def output_jets(file):
+def output_jets(file, order):
     equations=None
     for raw in file.read_text().splitlines():
         if raw.startswith("profile "):
             if equations is not None: yield equations
-            equations=[[{} for _ in range(63)] for _ in range(4)]
+            equations=[[{} for _ in range(9*order)] for _ in range(4)]
         else:
             a,b=raw.split(':')
             degree,*monomial=map(int,a.split())
@@ -75,11 +75,12 @@ def replace_poly(poly, substitution):
         result=add_scaled(result,terms,c)
     return result
 
-def saturated(shape,residues,parameters,conditions,max_degree):
+def saturated(shape,residues,parameters,conditions,max_degree,order):
+    interior_count=sum(map(int,shape))
     while True:
-        if not constraints_modulo(residues,parameters,7):
+        if not constraints_modulo(residues,parameters,order):
             return "wrong residue",parameters,conditions
-        if any(not any(p) for p in parameters[:3]):
+        if any(not any(p) for p in parameters[:interior_count]):
             return "interior zero",parameters,conditions
         if palindromic(shape,parameters):
             return "inverse paired",parameters,conditions
@@ -93,12 +94,19 @@ def saturated(shape,residues,parameters,conditions,max_degree):
                     factor=UNIT
                     for v in variables: factor=mul(factor,AXES[v])
                     space.insert(mul(p,factor))
-        interiors=[linear(p) for p in parameters[:3]]
-        product = UNIT
-        for interior in interiors:
-            product = mul(product, interior)
-        if not space.reduce(product):
-            return "vanishing product", parameters, conditions
+        interiors=[linear(p) for p in parameters[:interior_count]]
+        if len(interiors)==max_degree:
+            # The nine-gap replay checks the product of all three interiors.
+            products=[tuple(interiors)]
+        else:
+            products=(items for degree in range(max_degree+1)
+                      for items in combinations_with_replacement(interiors,degree))
+        for factors in products:
+            product=UNIT
+            for interior in factors:
+                product=mul(product,interior)
+            if not space.reduce(product):
+                return f"vanishing product {len(factors)}",parameters,conditions
         relations=[]
         for count in range(max_degree):
             for parts in combinations_with_replacement(interiors,count):

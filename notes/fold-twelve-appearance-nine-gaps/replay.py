@@ -1,6 +1,7 @@
-"""Check every twelve-appearance nine-gap arc shape and its residual jets."""
+"""Check twelve appearances with nine or seven odd gaps."""
 
 from argparse import ArgumentParser
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations_with_replacement
 from math import lcm
@@ -13,7 +14,7 @@ from saturate import records, viable
 from third_filter import output_jets, saturated
 
 SOURCE = Path(__file__).resolve().parent
-EXPECTED = {
+NINE_GAPS = {
     "300000000": (33901, 0, 0),
     "210000000": (34657, 0, 0),
     "201000000": (33649, 0, 0),
@@ -29,13 +30,55 @@ EXPECTED = {
 }
 
 
-def shape_labels():
+SEVEN_GAPS = {
+    "5000000": (24585, 278, 0),
+    "4100000": (29769, 112, 0),
+    "4010000": (22443, 148, 0),
+    "4001000": (24857, 180, 0),
+    "3200000": (23459, 245, 0),
+    "3110000": (31705, 57, 0),
+    "3101000": (24563, 0, 0),
+    "3100100": (33731, 36, 0),
+    "3100010": (25211, 14, 0),
+    "3100001": (26995, 197, 0),
+    "3020000": (20837, 295, 0),
+    "3011000": (26215, 105, 1),
+    "3010100": (28797, 121, 1),
+    "3010010": (30485, 409, 3),
+    "3002000": (22041, 231, 0),
+    "3001100": (33297, 255, 0),
+    "2210000": (22325, 56, 0),
+    "2201000": (20339, 76, 0),
+    "2200100": (23849, 80, 0),
+    "2120000": (28657, 84, 0),
+    "2111000": (26355, 187, 2),
+    "2110100": (24949, 12, 0),
+    "2110010": (33163, 2, 0),
+    "2110001": (24299, 4, 0),
+    "2102000": (22005, 66, 0),
+    "2101100": (23789, 4, 0),
+    "2101010": (29903, 299, 7),
+    "2101001": (30469, 367, 11),
+    "2100200": (23787, 112, 0),
+    "2100110": (27243, 6, 0),
+    "2100020": (23603, 72, 0),
+    "2020100": (20341, 74, 0),
+    "2011100": (25523, 65, 1),
+    "2011010": (24401, 12, 0),
+    "2010200": (21101, 94, 0),
+    "1111100": (30085, 239, 7),
+    "1111010": (45635, 0, 0),
+    "1110110": (32681, 293, 4),
+}
+
+
+def shape_labels(arcs, expected):
     representatives = set()
-    for locations in combinations_with_replacement(range(9), 3):
-        shape = tuple(locations.count(i) for i in range(9))
-        canonical = max(s[i:] + s[:i] for s in (shape, shape[::-1]) for i in range(9))
+    for locations in combinations_with_replacement(range(arcs), 12-arcs):
+        shape = tuple(locations.count(i) for i in range(arcs))
+        canonical = max(s[i:] + s[:i] for s in (shape, shape[::-1]) for i in range(arcs))
         representatives.add(''.join(map(str, canonical)))
-    assert representatives == set(EXPECTED)
+    assert representatives == set(expected)
     return sorted(representatives, reverse=True)
 
 
@@ -48,24 +91,26 @@ def capture(output, *command):
         run(command, stdout=stream, check=True)
 
 
-def check_shape(scratch, shape):
+def check_shape(scratch, shape, order, expected):
     residues, first, second = (scratch / f'{stage}-{shape}' for stage in ('residues', 'linear', 'quadratic'))
     capture(residues, scratch / 'screen', shape)
     capture(first, scratch / 'first', shape, residues)
     capture(second, scratch / 'second', shape, first) if first.stat().st_size else second.touch()
     residuals = []
+    second_count = 0
     for residue, parameters, equations in records(second):
-        reason, parameters, equations = viable(shape, residue, parameters, equations)
-        assert reason == 'retained'
-        residuals.append((residue, parameters, equations))
+        second_count += 1
+        reason, parameters, equations = viable(shape, residue, parameters, equations, order)
+        if reason == 'retained':
+            residuals.append((residue, parameters, equations))
     found = (
         len(residues.read_text().splitlines()),
         len(first.read_text().splitlines()),
         len(residuals),
     )
-    assert found == EXPECTED[shape], (shape, found)
+    assert found == expected[shape], (shape, found)
     print(shape, f'{found[0]} field, {found[1]} first-jet, {found[2]} second-jet survivors', flush=True)
-    return shape, residuals
+    return shape, (residuals, second_count)
 
 
 def recheck_affine(scratch, cases):
@@ -93,7 +138,7 @@ def recheck_affine(scratch, cases):
     print('101010000: all 121 remaining order-eleven profiles excluded by second derivatives')
 
 
-def recheck_cubic(scratch, cases):
+def recheck_cubic(scratch, shape, cases, order):
     def encoded_profiles():
         for residues, parameters, _ in cases:
             scale = lcm(*(q.denominator for row in parameters for q in row))
@@ -101,18 +146,24 @@ def recheck_cubic(scratch, cases):
 
     inputs, outputs = scratch / 'cubic-inputs', scratch / 'cubic-outputs'
     write_rows(inputs, encoded_profiles())
-    capture(outputs, scratch / 'higher', '100100100', '3', inputs)
-    for (residues, parameters, _), jets in zip(cases, output_jets(outputs), strict=True):
+    capture(outputs, scratch / 'higher', shape, '3', inputs)
+    counts=Counter()
+    for (residues, parameters, _), jets in zip(cases, output_jets(outputs, order), strict=True):
         equations = [poly for level in jets for poly in level if poly]
-        reason, _, _ = saturated('100100100', residues, parameters, equations, 3)
-        assert reason == 'vanishing product', (residues, reason)
-    print(f'100100100: all {len(cases)} third-jet checks force the product of the interiors to vanish')
+        reason, _, _ = saturated(shape, residues, parameters, equations, 3, order)
+        assert reason.startswith('vanishing product'), (shape, residues, reason)
+        counts[reason]+=1
+    print(f'{shape}: {len(cases)} third-jet exclusions {dict(counts)}')
+    return counts
 
 
-def compile_programs(scratch, compiler):
-    for name in ('screen', 'first', 'second', 'higher', 'first11', 'second11'):
+def compile_programs(scratch, compiler, order):
+    programs = ["screen", "first", "second", "higher"]
+    if order == 7:
+        programs += ["first11", "second11"]
+    for name in programs:
         source = name.removesuffix('11')
-        flags = ['-DBURAU_CYCLIC_ORDER=11'] if name.endswith('11') else []
+        flags = [f'-DBURAU_CYCLIC_ORDER={11 if name.endswith("11") else order}']
         libraries = [] if name == 'screen' else ['-lgmpxx', '-lgmp']
         run([compiler, '-std=c++20', '-O3', '-Wall', '-Wextra', '-Wpedantic', *flags,
              SOURCE / f'{source}.cpp', *libraries, '-o', scratch / name], check=True)
@@ -122,15 +173,30 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--cxx', default='c++')
     parser.add_argument('--jobs', type=int, default=3)
+    parser.add_argument('--seven', action='store_true', help='check the seven-gap case instead')
     args = parser.parse_args()
-    with TemporaryDirectory(prefix='burau-twelve-nine-gap-') as directory:
+    order, arcs, expected = (5, 7, SEVEN_GAPS) if args.seven else (7, 9, NINE_GAPS)
+    with TemporaryDirectory(prefix='burau-twelve-gap-') as directory:
         scratch = Path(directory)
-        compile_programs(scratch, args.cxx)
+        compile_programs(scratch, args.cxx, order)
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            tails = dict(pool.map(lambda shape: check_shape(scratch, shape), shape_labels()))
-        recheck_affine(scratch, tails['101010000'])
-        recheck_cubic(scratch, tails['100100100'])
-    assert tuple(map(sum, zip(*EXPECTED.values()))) == (611586, 465, 16)
+            tails = dict(pool.map(lambda shape: check_shape(scratch, shape, order, expected),
+                                  shape_labels(arcs, expected)))
+        if args.seven:
+            assert sum(second_count for _,second_count in tails.values()) == 83
+            cubic_counts = Counter()
+            for shape, (cases, _) in tails.items():
+                if cases:
+                    cubic_counts.update(recheck_cubic(scratch, shape, cases, order))
+            assert cubic_counts == {"vanishing product 0": 4, "vanishing product 1": 8,
+                                    "vanishing product 2": 16, "vanishing product 3": 9}
+        else:
+            recheck_affine(scratch, tails['101010000'][0])
+            assert recheck_cubic(scratch, '100100100', tails['100100100'][0], order) == {
+                "vanishing product 3": 13
+            }
+    totals = tuple(map(sum, zip(*expected.values())))
+    assert totals == ((1013492, 4887, 37) if args.seven else (611586, 465, 16))
 
 
 if __name__ == '__main__':

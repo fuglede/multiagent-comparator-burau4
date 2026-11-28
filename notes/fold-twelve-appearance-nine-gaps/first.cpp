@@ -58,9 +58,9 @@ void emit(const Parameters& p, const std::array<Expression,unknowns>& solution) 
 int main(int argc,char** argv) {
     if (argc!=3 && argc!=4) return 1;
     const std::string shape_label(argv[1]);
-    if (shape_label.size()!=9) return 1;
+    if (shape_label.size()!=arc_count) return 1;
     Shape shape;
-    for (int i=0;i<9;++i) shape[i]=shape_label[i]-'0';
+    for (int i=0;i<arc_count;++i) shape[i]=shape_label[i]-'0';
     std::ifstream file(argv[2]);
     if (!file) return 1;
     const auto arcs=describe(shape);
@@ -84,11 +84,11 @@ int main(int argc,char** argv) {
         std::istringstream parser(line);
         for (int& x:profile) if (!(parser>>x) || x < 0 || x >= order) return 1;
         ++input;
-        std::array<const ArcJet*,9> selected{};
-        std::array<Matrix,10> prefix{},suffix{};
+        std::array<const ArcJet*,arc_count> selected{};
+        std::array<Matrix,arc_count+1> prefix{},suffix{};
         prefix[0]=identity();
-        suffix[9]=identity();
-        for (int i=0;i<9;++i) {
+        suffix[arc_count]=identity();
+        for (int i=0;i<arc_count;++i) {
             int index=0;
             for (int parameter:arcs[i].variables) index=order*index+profile[parameter];
             selected[i]=&canned[i][index];
@@ -100,9 +100,9 @@ int main(int argc,char** argv) {
             ++counts[{"field_only",0}];
             continue;
         }
-        for (int i=8;i>=0;--i) suffix[i]=multiply(selected[i]->value,suffix[i+1]);
+        for (int i=arc_count-1;i>=0;--i) suffix[i]=multiply(selected[i]->value,suffix[i+1]);
         std::array<Matrix,cols> jets{};
-        for (int i=0;i<9;++i) {
+        for (int i=0;i<arc_count;++i) {
             const auto& local=selected[i]->derivative;
             auto append=[&](int parameter) {
                 Matrix left=multiply(prefix[i],local[parameter]);
@@ -135,7 +135,7 @@ int main(int argc,char** argv) {
         for (int k=0;k<unknowns;++k) {
             if (!is_constant(solution[k])) continue;
             Rational value=solution[k][unknowns];
-            if (k<3 && value==0) {
+            if (k<interior_count && value==0) {
                 ++counts[{"forces_zero",system.rank}];
                 obstruction=true;
                 break;

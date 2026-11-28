@@ -9,11 +9,16 @@ using Int = std::int64_t;
 using Row = std::array<Int, 3>;
 using Matrix = std::array<Row, 3>;
 using Parameters = std::array<int, 11>;
-constexpr Int modulus = 999999883;
-constexpr Int root = 144787528;
-constexpr int order = 7;
-constexpr int turns = 9;
-constexpr std::uint64_t tuples = 1977326743;
+#ifndef BURAU_CYCLIC_ORDER
+#define BURAU_CYCLIC_ORDER 7
+#endif
+constexpr int order = BURAU_CYCLIC_ORDER;
+static_assert(order == 5 || order == 7);
+constexpr Int modulus = order == 5 ? 999999761 : 999999883;
+constexpr Int root = order == 5 ? 40942994 : 144787528;
+constexpr int turns = order == 5 ? 7 : 9;
+constexpr int interior_count = 12 - turns;
+constexpr std::uint64_t tuples = order == 5 ? 48828125 : 1977326743;
 
 Int rem(Int n) {
     n %= modulus;
@@ -79,17 +84,17 @@ int main(int argc, char** argv) {
     int total_inner = 0, split = 0, prefix_variables = 0;
     for (int i = 0; i < turns; ++i) {
         const int interiors = shape[i]-'0';
-        if (interiors < 0 || interiors > 3 || total_inner + interiors > 3) return 1;
+        if (interiors < 0 || interiors > interior_count || total_inner + interiors > interior_count) return 1;
         const int first_inner = total_inner;
         auto& arc = arcs[i];
         for (int j = 0; j < interiors; ++j) arc.variables.push_back(total_inner++);
-        if (i > 0) arc.variables.push_back(i + 2);
+        if (i > 0) arc.variables.push_back(i + interior_count - 1);
         prefix_variables += arc.variables.size();
         if (prefix_variables <= 6) split = i + 1;
         for (std::size_t index = 0; index < cardinality(arc.variables.size()); ++index) {
             Parameters profile{};
             decode(profile, arc.variables, index);
-            const int start = i > 0 ? profile[i + 2] : 0;
+            const int start = i > 0 ? profile[i + interior_count - 1] : 0;
             Matrix result = multiply(axis(start), T);
             int total = start;
             for (int j = 0; j < interiors; ++j) {
@@ -100,7 +105,7 @@ int main(int argc, char** argv) {
             arc.matrix.push_back(multiply(multiply(result, axis(-total)), S));
         }
     }
-    if (total_inner != 3 || split == 0 || split == turns) return 1;
+    if (total_inner != interior_count || split == 0 || split == turns) return 1;
     auto block = [&](int from, int to) {
         Blocks product{{I}, {}};
         for (int i = from; i < to; ++i) {
@@ -119,7 +124,7 @@ int main(int argc, char** argv) {
     auto right = block(split, turns);
     if (left.matrix.size() * right.matrix.size() != tuples) return 1;
 
-    std::array<std::uint64_t,4> trace_count{}, square_count{};
+    std::array<std::uint64_t,interior_count+1> trace_count{}, square_count{};
     for (std::size_t l = 0; l < left.matrix.size(); ++l) {
         const Matrix& x = left.matrix[l];
         for (std::size_t r = 0; r < right.matrix.size(); ++r) {
@@ -131,7 +136,8 @@ int main(int argc, char** argv) {
             Parameters profile{};
             decode(profile, left.variables, l);
             decode(profile, right.variables, r);
-            int nonzero = (profile[0] != 0) + (profile[1] != 0) + (profile[2] != 0);
+            int nonzero = 0;
+            for (int i=0;i<interior_count;++i) nonzero += profile[i]!=0;
             ++trace_count[nonzero];
             const Matrix product = multiply(x, y);
             if (multiply(product, product) != I) continue;
@@ -141,6 +147,6 @@ int main(int argc, char** argv) {
         }
     }
     std::cerr << shape << " checked " << tuples << " profiles\n";
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i <= interior_count; ++i)
         std::cerr << i << ' ' << trace_count[i] << ' ' << square_count[i] << '\n';
 }

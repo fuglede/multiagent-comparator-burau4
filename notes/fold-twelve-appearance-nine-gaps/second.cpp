@@ -121,9 +121,9 @@ Polynomial product_expressions(const Coefficients& a,const Coefficients& b) {
 int main(int argc,char** argv) {
     if (argc!=3) return 1;
     const std::string shape_label(argv[1]);
-    if (shape_label.size()!=9) return 1;
+    if (shape_label.size()!=arc_count) return 1;
     Shape shape;
-    for (int i=0;i<9;++i) shape[i]=shape_label[i]-'0';
+    for (int i=0;i<arc_count;++i) shape[i]=shape_label[i]-'0';
     std::ifstream file(argv[2]);
     if (!file) return 1;
     const auto arcs=describe(shape);
@@ -183,12 +183,12 @@ int main(int argc,char** argv) {
             closed=true;
             closure="unit";
         }
-        for (int i=0;i<3;++i) {
+        for (int i=0;i<interior_count;++i) {
             if (entails_product(one,parameters[i])) {
                 closed=true;
                 closure="linear zero";
             }
-            for (int j=i;j<3;++j) {
+            for (int j=i;j<interior_count;++j) {
                 if (entails_product(parameters[i],parameters[j])) {
                     closed=true;
                     closure="quadratic zero";
@@ -198,16 +198,16 @@ int main(int argc,char** argv) {
         if (!closed) {
             auto entails=[&](const Coefficients& difference) {
                 if (entails_product(difference,one)) return true;
-                for (int i=0;i<3;++i)
+                for (int i=0;i<interior_count;++i)
                     if (entails_product(difference,parameters[i])) return true;
                 return false;
             };
-            for (int chosen=0;chosen<9;++chosen) {
+            for (int chosen=0;chosen<arc_count;++chosen) {
                 if (arcs[chosen].inner.size()%2==0) continue;
                 bool palindrome=true;
-                for (int j=1;j<=4 && palindrome;++j) {
-                    const Arc& left=arcs[(chosen+j)%9];
-                    const Arc& right=arcs[(chosen-j+9)%9];
+                for (int j=1;j<=((arc_count-1)/2) && palindrome;++j) {
+                    const Arc& left=arcs[(chosen+j)%arc_count];
+                    const Arc& right=arcs[(chosen-j+arc_count)%arc_count];
                     if (left.inner.size()!=right.inner.size()) {
                         palindrome=false;
                         break;

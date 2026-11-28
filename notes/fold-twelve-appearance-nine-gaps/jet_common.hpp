@@ -15,7 +15,9 @@
 #define BURAU_CYCLIC_ORDER 7
 #endif
 constexpr int order = BURAU_CYCLIC_ORDER;
-static_assert(order == 7 || order == 11);
+static_assert(order == 5 || order == 7 || order == 11);
+constexpr int arc_count = order == 5 ? 7 : 9;
+constexpr int interior_count = 12 - arc_count;
 constexpr int unknowns = 11;
 constexpr int cols = unknowns + 1;
 using Int = std::int64_t;
@@ -25,7 +27,8 @@ using ExactRow = std::array<mpz_class, cols>;
 using Rational = mpq_class;
 using Expression = std::array<Rational, cols>;
 using Parameters = std::array<int, unknowns>;
-using Shape = std::array<int, 9>;
+using Shape = std::array<int, arc_count>;
+using Variables = std::array<int, interior_count + 1>;
 
 Int checked_multiply(Int a, Int b) {
     Int result;
@@ -106,7 +109,7 @@ struct Factor {
     Matrix value;
     Kind kind;
     int exponent;
-    std::array<int,4> variables;
+    Variables variables;
     int sign;
 };
 
@@ -116,29 +119,33 @@ struct Arc {
     int phase;
 };
 
-std::array<Arc,9> describe(const Shape& shape) {
-    std::array<Arc,9> arcs;
+std::array<Arc,arc_count> describe(const Shape& shape) {
+    std::array<Arc,arc_count> arcs;
     int internal=0;
-    for (int i=0;i<9;++i) {
+    for (int i=0;i<arc_count;++i) {
         auto& arc=arcs[i];
-        arc.phase=i?i+2:-1;
+        arc.phase=i?i+interior_count-1:-1;
         for (int j=0;j<shape[i];++j) {
             arc.inner.push_back(internal);
             arc.variables.push_back(internal++);
         }
         if (arc.phase>=0) arc.variables.push_back(arc.phase);
     }
-    if (internal!=3) std::abort();
+    if (internal!=interior_count) std::abort();
     return arcs;
 }
 
 std::vector<Factor> arc_factors(const Arc& arc,const Parameters& profile) {
     std::vector<Factor> word;
-    const Factor reflection{turn(false),Kind::reflection,0,{-1,-1,-1,-1},0};
-    const Factor swap_factor{swap(),Kind::axis,0,{-1,-1,-1,-1},0};
+    Variables no_variables;
+    no_variables.fill(-1);
+    const Factor reflection{turn(false),Kind::reflection,0,no_variables,0};
+    const Factor swap_factor{swap(),Kind::axis,0,no_variables,0};
     auto single = [&](int parameter) {
         int exponent=profile[parameter];
-        word.push_back({diagonal(exponent,false),Kind::diagonal,exponent,{parameter,-1,-1,-1},1});
+        Variables variable_list = no_variables;
+        variable_list[0] = parameter;
+        word.push_back({diagonal(exponent,false),Kind::diagonal,exponent,variable_list,1});
     };
     if (arc.phase>=0) single(arc.phase);
     word.push_back(reflection);
@@ -147,7 +154,7 @@ std::vector<Factor> arc_factors(const Arc& arc,const Parameters& profile) {
         word.push_back(reflection);
     }
     int tail=0;
-    std::array<int,4> variable_list{-1,-1,-1,-1};
+    Variables variable_list = no_variables;
     for (std::size_t i=0;i<arc.variables.size();++i) {
         variable_list[i]=arc.variables[i];
         tail-=profile[arc.variables[i]];
@@ -196,9 +203,9 @@ ArcJet product_jet(const std::vector<Factor>& word) {
     return result;
 }
 
-std::array<std::vector<ArcJet>,9> cache(const std::array<Arc,9>& arcs) {
-    std::array<std::vector<ArcJet>,9> result;
-    for (int i=0;i<9;++i) {
+std::array<std::vector<ArcJet>,arc_count> cache(const std::array<Arc,arc_count>& arcs) {
+    std::array<std::vector<ArcJet>,arc_count> result;
+    for (int i=0;i<arc_count;++i) {
         int count=1;
         for (std::size_t j=0;j<arcs[i].variables.size();++j) count*=order;
         for (int choice=0;choice<count;++choice) {
@@ -219,13 +226,13 @@ bool zero(const Expression& expr) {
     return true;
 }
 
-bool palindromic_tail(const std::array<Arc,9>& arcs,const std::array<Expression,unknowns>& solution) {
-    for (int chosen=0;chosen<9;++chosen) {
+bool palindromic_tail(const std::array<Arc,arc_count>& arcs,const std::array<Expression,unknowns>& solution) {
+    for (int chosen=0;chosen<arc_count;++chosen) {
         if (arcs[chosen].inner.size()%2==0) continue;
         bool palindrome=true;
-        for (int j=1;j<=4 && palindrome;++j) {
-            const Arc& left=arcs[(chosen+j)%9];
-            const Arc& right=arcs[(chosen-j+9)%9];
+        for (int j=1;j<=((arc_count-1)/2) && palindrome;++j) {
+            const Arc& left=arcs[(chosen+j)%arc_count];
+            const Arc& right=arcs[(chosen-j+arc_count)%arc_count];
             if (left.inner.size()!=right.inner.size()) {
                 palindrome=false;
                 break;
