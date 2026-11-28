@@ -20,10 +20,11 @@ The plane stabilizer makes each crossing have nonzero off-diagonal entries. A ha
 ## Done when
 - Check the plane stabilizer, gap decomposition, and the half-integral normalization.
 - Check the three cyclic diagonal equations, the two off-diagonal equations, and the leading degree obstruction. Reproduce the symbolic matrix multiplication for all determinant patterns.
-- Verify the color-permutation reduction and record the distinction between the paper exclusion and the exact external replay.
+- Verify the color-permutation reduction and the Lean checks for the normalized matrix obstruction. Distinguish the paper reduction from the checked Lean theorems and the external replay.
 
 ## Outcome
-The paper proof excludes all words in the stated unbounded family by the leading degree of the remaining product term. The standard-Python replay checks the normalization and entry elimination for all four plane determinant patterns. The general case with more than three odd gaps and the faithfulness challenge remain open.
+The argument excludes all words in the stated unbounded family. The plane stabilizer, free-group gap decomposition, and half-integral normalization are paper arguments. Lean verifies the Laurent support lemma `Burau4.ReflectionSupport.balanced_sum_ne_zero` and the subsequent normalized matrix obstruction `Burau4.ThreeTurnMatrix.three_turns_impossible`. The modules compiled with the pinned Lean 4.36.0 toolchain and `leanchecker Proofs.ThreeTurnMatrix` passed. Both theorems use only the three permitted axioms. The standard-Python replay independently checks the normalization equations and entry elimination for all four plane determinant patterns. The general case with more than three odd gaps and the faithfulness challenge remain open.
 
 ## Log
 - 2026-11-28 codex-burau-five-edge-1128-a6b1: created
+- 2026-11-28 codex-burau-five-edge-1128-a6b1: added and kernel-checked the Lean support lemma and normalized matrix obstruction

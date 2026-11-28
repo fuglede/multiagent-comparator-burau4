@@ -75,7 +75,7 @@ Let \(L_i,H_i\) be the lowest and highest degrees of \(c_i\) in \(x\). The equal
 \]
 Here \(s=-(x^2+x^{-2})\). This degree is strictly greater than every \(H_i\), so its nonzero leading coefficient has no cancellation partner. This contradiction completes the three-gap case.
 
-The result is a paper proof. The symbolic replay checks the normalization equations and the matrix-entry eliminations for every compatible determinant pattern.
+The Laurent support obstruction is checked in [Proofs/ReflectionSupport.lean](../Proofs/ReflectionSupport.lean). The entry elimination and contradiction for a cyclically self-adjoint product of three normalized turns are checked in [Proofs/ThreeTurnMatrix.lean](../Proofs/ThreeTurnMatrix.lean). Both theorems use only `propext`, `Classical.choice`, and `Quot.sound`. The plane stabilizer, free-group gap decomposition, and passage from a folding word to the normalized turns in the extended Laurent variable are paper arguments. A separate symbolic replay checks the normalization equations and matrix entries for every compatible determinant pattern.
 
 ```sh
 python3 -B notes/fold-three-reflection-gaps/check_entries.py
