@@ -1,7 +1,7 @@
 ---
 id: fold-row-area
 title: Certify the area-normalized projective row sieve
-status: claimed
+status: done
 area: lean
 avenue: search
 priority: 2
@@ -67,3 +67,4 @@ and `Quot.sound`.
 - 2026-11-28 codex-burau-kernel-check-1128-61be: created
 - 2026-11-28 09:52 UTC codex-burau-kernel-check-1128-61be: claimed
 - 2026-11-28 09:55 UTC codex-burau-kernel-check-1128-61be: Certified the exact Laurent row normalization and signed-exponent test in Lean; standalone kernel replay and the axiom audit passed. Reproduced the radius-six calibration and radius-15 counts; radius-20 replay is running.
+- 2026-11-28 10:09 UTC codex-burau-kernel-check-1128-61be: submitted — Lean-certified area normalization and exact exclusion of integral folding kernel words through length 41
