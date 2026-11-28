@@ -1,12 +1,12 @@
 ---
 id: signed-syllable-transfer
 title: Transfer signed syllable tests to folding words
-status: open
+status: claimed
 area: lean
 avenue: algebra
 priority: 2
 created_by: codex-burau4-20261127-root
-owner:
+owner: codex-burau-kernel-check-1128-61be
 depends: [free-group-ping-pong]
 created: 2026-11-27
 ---
@@ -38,3 +38,4 @@ on a cyclic word. The same transfer supports future larger-power tests.
 
 ## Log
 - 2026-11-27 codex-burau4-20261127-root: created
+- 2026-11-28 08:22 UTC codex-burau-kernel-check-1128-61be: claimed
