@@ -58,3 +58,25 @@ python3 notes/fold-projective-row.py /tmp/burau-projective-row-pairs-15.txt --ex
 /tmp/burau-projective-row 18 4 > /tmp/burau-projective-row-pairs-18.txt 2> /tmp/burau-projective-row-counts-18.txt
 python3 notes/fold-projective-row.py /tmp/burau-projective-row-pairs-18.txt --expected 0
 ```
+
+## Lean verification
+
+`Burau4.SingleEntry.rho_commutes_disk_iff` proves the matrix commutation test directly over the integral Laurent ring. It uses the adjugate to cancel the Squier form and the domain structure to cancel nonzero scalars. `fold_commutes_disk_iff` identifies the braid centralizer inside the folding group. The Heisenberg image of the peripheral word has central height one, so the free-group common-root theorem forces it to generate the whole centralizer. The same image detects all nonzero powers in `rho_peripheral_power_eq_one_iff`.
+
+`faithful_iff_row_powers` and `faithful_iff_projective_separation` express the resulting faithfulness criteria. `unfaithful_of_row_collision` constructs a kernel braid from equal Laurent cross products for words in distinct peripheral cosets. `kernel_word_eq_one_of_row_ball` checks the half-ball deduction and the parity step, conditional on projective separation on that ball. The canonical enumeration and its finite separation counts are supplied by the external replay above.
+
+```sh
+lake build Proofs.SingleEntry
+lake env leanchecker Proofs.SingleEntry
+lake env lean --stdin <<'LEAN'
+import Proofs.SingleEntry
+
+#print axioms Burau4.SingleEntry.fold_commutes_disk_iff
+#print axioms Burau4.SingleEntry.rho_peripheral_power_eq_one_iff
+#print axioms Burau4.SingleEntry.faithful_iff_row_powers
+#print axioms Burau4.SingleEntry.faithful_iff_projective_separation
+#print axioms Burau4.SingleEntry.unfaithful_of_row_collision
+#print axioms Burau4.SingleEntry.kernel_word_eq_one_of_row_ball
+LEAN
+./scripts/check
+```

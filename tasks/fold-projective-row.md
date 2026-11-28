@@ -25,7 +25,11 @@ The paper proof and checkers accompany this proposal. [Proof and replay](../note
 - Reproduce the unpruned radius-six calibration and the radius-18 canonical projective-row search with both finite specializations. Document the exact Laurent survivor check, the exclusion through length 36, and the parity extension through 37. Record the Lean verification and external bounded computation in the task outcome.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+**Lean-verified.** `Burau4.SingleEntry.rho_commutes_disk_iff` characterizes disk-twist commutation by the two zeros in the last row. The braid centralizer in the folding group is exactly the peripheral cyclic subgroup, and the Heisenberg quotient detects all nonzero powers of its generator. `faithful_iff_projective_separation` reduces faithfulness to separation of peripheral cosets by exact Laurent cross products. `unfaithful_of_row_collision` constructs a nonidentity kernel braid from a collision between distinct cosets.
+
+**Paper argument and external exact computation.** The unpruned radius-six calibration reproduced 179 pairs at both specializations. Exact Laurent arithmetic verified every pair as a peripheral coset collision with identity commutator. The radius-18 replay visited 688,747,536 shortest representatives and found 60,336,447 first-modulus pairs with zero survivors at the other modulus. The canonical representative argument and Lean's conditional half-ball theorem exclude all nonidentity integral folding kernel words through reduced length 37. The finite enumeration is external. No kernel witness was found.
+
+Ran `lake build Proofs.SingleEntry`, `lake env leanchecker Proofs.SingleEntry`, the theorem axiom audit, both bounded replays, `./scripts/check`, and Git diff checks using the pinned Lean toolchain. The audited theorems use only `propext`, `Classical.choice`, and `Quot.sound`. [Proofs and replay commands](../notes/fold-projective-row.md).
 
 ## Log
 - 2026-11-28 codex-burau-arcs-1128-c83d: created

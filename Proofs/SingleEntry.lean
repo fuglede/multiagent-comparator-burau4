@@ -1,14 +1,17 @@
 import Proofs.FoldKernel
 import Proofs.Heisenberg
 import Proofs.Reduction
+import Mathlib.Algebra.MonoidAlgebra.NoZeroDivisors
+import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.FreeGroup.Center
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
-/-! A single Laurent entry can trigger a kernel commutator.
-The scaled Squier form argument adapts the companion Centralizer module. -/
+/-! A single Laurent entry can trigger a kernel commutator. The scaled
+Squier form also identifies the projective last-row stabilizer with the
+matrix centralizer of the three-puncture twist. -/
 namespace Burau4.SingleEntry
 
 open Gen
@@ -66,6 +69,13 @@ private theorem preserves_form (g : Braid) : adj (rho g).val * form * (rho g).va
     rw [rho_sigma]
     exact gen_preserves a) g
 
+private theorem form_inverse (x : Braid) :
+    form * (rho x)⁻¹.val = adj (rho x).val * form := by
+  calc
+    _ = (adj (rho x).val * form * (rho x).val) * (rho x)⁻¹.val :=
+      congrArg (fun Y : M => Y * (rho x)⁻¹.val) (preserves_form x).symm
+    _ = _ := by rw [Matrix.mul_assoc (adj (rho x).val * form), Units.mul_inv, mul_one]
+
 /-- The twist around the first three punctures. -/
 def diskTwist : Braid := (sigma s2 * sigma s1) ^ 3
 
@@ -76,6 +86,13 @@ private noncomputable def firstAxis : M := !![1, 0, 0; 0, 0, 0; 0, 0, 0]
 
 private noncomputable def band : M :=
   !![0, 0, 1; 0, 0, 1 + t; 0, 0, 1 + t + t^2]
+
+private theorem form_band :
+    form * band = !![0, 0, 0; 0, 0, 0; 0, 0, -(1 + t)*(1 + t^2)] := by
+  apply Matrix.ext
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp [band, form, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 private theorem first_form : genMatrix s1 = 1 + firstAxis * form := by
   apply Matrix.ext
@@ -98,13 +115,8 @@ private theorem killed_products (X : M) (hx : X 2 0 = 0) :
     intro i j
     fin_cases i <;> fin_cases j <;>
       simp [band, firstAxis, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three, hx]
-  have middle : form * band = !![0, 0, 0; 0, 0, 0; 0, 0, -(1 + t)*(1 + t^2)] := by
-    apply Matrix.ext
-    intro i j
-    fin_cases i <;> fin_cases j <;>
-      simp [band, form, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
   have right : firstAxis * adj X * (form * band) = 0 := by
-    rw [middle]
+    rw [form_band]
     apply Matrix.ext
     intro i j
     fin_cases i <;> fin_cases j <;>
@@ -120,15 +132,10 @@ theorem rho_candidate_eq_one (w : Braid) (hz : (rho w).val 2 0 = 0) :
     rho (candidate w) = 1 := by
   let X := (rho w).val
   let H := X * firstAxis * adj X * form
-  have inv_relation : form * (rho w)⁻¹.val = adj X * form := by
-    calc
-      _ = (adj X * form * X) * (rho w)⁻¹.val :=
-        congrArg (fun Y : M => Y * (rho w)⁻¹.val) (preserves_form w).symm
-      _ = _ := by rw [Matrix.mul_assoc (adj X * form), Units.mul_inv, mul_one]
   have transport : (rho (w * sigma s1 * w⁻¹)).val = 1 + H := by
     simp only [map_mul, map_inv, Units.val_mul, rho_sigma, first_form]
     rw [mul_add, mul_one, add_mul, Units.mul_inv, ← Matrix.mul_assoc X firstAxis form,
-      Matrix.mul_assoc (X * firstAxis), inv_relation, ← Matrix.mul_assoc]
+      Matrix.mul_assoc (X * firstAxis), form_inverse, ← Matrix.mul_assoc]
   have h₀ : band * H = 0 := (killed_products X hz).1
   have h₁ : H * band = 0 := (killed_products X hz).2
   rw [candidate, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
@@ -231,7 +238,8 @@ theorem unfaithful_of_entry (w : FreeGroup Bool)
   rw [candidate_eq_foldFree, ← foldFree.map_one]
   exact fun h => hn (foldFree_injective h)
 
-private def peripheral : FreeGroup Bool := B⁻¹ * A * B * A⁻¹
+/-- The folding word corresponding to the peripheral commutator. -/
+def peripheral : FreeGroup Bool := B⁻¹ * A * B * A⁻¹
 
 private theorem diskAction_square (w : FreeGroup Bool) :
     diskAction (diskAction w) = MulAut.conj peripheral w := by
@@ -274,10 +282,15 @@ private theorem heisenberg_power_one {p : Heisenberg} {n : ℤ}
   rw [h0, (mul_eq_zero.mp ha').resolve_left hn]
   exact centralHeight.map_one
 
+private theorem peripheral_height :
+    heisenbergQuotient peripheral = centralHeight (Multiplicative.ofAdd 1) := by
+  ext <;> simp [heisenbergQuotient, peripheral, Heisenberg.step, centralHeight]
+
 private theorem peripheral_heisenberg : heisenbergQuotient peripheral ≠ 1 := by
+  rw [peripheral_height]
   intro h
   have hc := congrArg Heisenberg.area h
-  simp [heisenbergQuotient, peripheral, Heisenberg.step] at hc
+  simp [centralHeight] at hc
 
 private theorem a_heisenberg : heisenbergQuotient A ≠ 1 := by
   intro h
@@ -336,5 +349,377 @@ theorem faithful_iff_single_entry :
       simpa [v, MulAut.conj_apply, hb, shear_fixed_of_kernel test w hw', mul_assoc] using hfix
     have hcomm : Commute A w := mul_inv_eq_iff_eq_mul.mp hconj
     exact Subgroup.mem_bot.mpr (kernel_word_commutes a_heisenberg hw' hcomm)
+
+/-! ## Projective last-row criterion -/
+
+private theorem det_form_ne_zero : form.det ≠ 0 := by
+  have h : form.det = -(1+t)*(1+t^2) := by
+    simp [form, Matrix.det_fin_three]
+    ring
+  rw [h]
+  intro eq
+  have e := congrArg (LaurentPolynomial.eval₂ (RingHom.id ℤ) (1 : ℤˣ)) eq
+  norm_num [t, LaurentPolynomial.eval₂_T] at e
+
+private theorem form_left_injective : Function.Injective (fun X : M => form * X) := by
+  intro X Y h
+  have e := congrArg (fun Z : M => form.adjugate * Z) h
+  simp only [← Matrix.mul_assoc, Matrix.adjugate_mul, smul_mul_assoc, one_mul] at e
+  apply Matrix.ext
+  intro i j
+  exact mul_left_cancel₀ det_form_ne_zero (congrArg (fun Z : M => Z i j) e)
+
+private theorem band_entry_ne_zero : (1 + t + t^2 : R) ≠ 0 := by
+  intro h
+  have e := congrArg (LaurentPolynomial.eval₂ (RingHom.id ℤ) (1 : ℤˣ)) h
+  norm_num [t, LaurentPolynomial.eval₂_T] at e
+
+private theorem band_commute_of_lower_row (x : Braid)
+    (hx : (rho x).val 2 0 = 0) (hy : (rho x).val 2 1 = 0) :
+    Commute band (rho x).val := by
+  let X := (rho x).val
+  let z := X 2 2
+  let b := (LaurentPolynomial.invert (R := ℤ)) z
+  have hband : band * X = z • band := by
+    apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      simp [band, Matrix.mul_apply, Matrix.smul_apply, Fin.sum_univ_three, X, z, hx, hy, mul_comm]
+  have hadj : adj X * (form * band) = b • (form * band) := by
+    rw [form_band]
+    apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      simp [adj, X, b, z, Matrix.mul_apply, Matrix.smul_apply, Fin.sum_univ_three, hx, hy]
+  have hinv : (rho x)⁻¹.val * band = b • band := by
+    apply form_left_injective
+    change form * ((rho x)⁻¹.val * band) = form * (b • band)
+    calc
+      _ = adj X * (form * band) := by
+        rw [← Matrix.mul_assoc, form_inverse, Matrix.mul_assoc]
+      _ = b • (form * band) := hadj
+      _ = form * (b • band) := by rw [mul_smul_comm]
+  have hscaled : band = b • (X * band) := by
+    have e := congrArg (fun Y : M => X * Y) hinv
+    change (rho x).val * ((rho x)⁻¹.val * band) = (rho x).val * (b • band) at e
+    simpa only [← Matrix.mul_assoc, Units.mul_inv, one_mul, mul_smul_comm] using e
+  have h22 : (X * band) 2 2 = z * (1+t+t^2) := by
+    simp [X, z, band, Matrix.mul_apply, Fin.sum_univ_three, hx, hy]
+  have hbz : b * z = 1 := by
+    have e := congrArg (fun Y : M => Y 2 2) hscaled
+    change (1+t+t^2) = b * (X * band) 2 2 at e
+    rw [h22, ← mul_assoc] at e
+    apply mul_right_cancel₀ band_entry_ne_zero
+    simpa using e.symm
+  change band * X = X * band
+  calc
+    band * X = z • band := hband
+    _ = z • (b • (X * band)) := congrArg (fun Y : M => z • Y) hscaled
+    _ = X * band := by rw [smul_smul, mul_comm z b, hbz, one_smul]
+
+/-- A Burau matrix commutes with the three-puncture twist exactly when
+its last row vanishes in the first two columns. -/
+theorem rho_commutes_disk_iff (x : Braid) :
+    Commute (rho diskTwist) (rho x) ↔ (rho x).val 2 0 = 0 ∧ (rho x).val 2 1 = 0 := by
+  constructor
+  · intro h
+    have e := congrArg Units.val h.eq
+    simp only [Units.val_mul, disk_form, add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+      one_mul, mul_one] at e
+    have q := add_left_cancel e
+    have ht : (1 - t : R) ≠ 0 := by
+      intro eq
+      have hne := congrArg (LaurentPolynomial.eval₂ (RingHom.id ℤ) (-1 : ℤˣ)) eq
+      norm_num [t, LaurentPolynomial.eval₂_T] at hne
+    constructor
+    · have h0 := congrArg (fun Y : M => Y 0 0) q
+      have hz : (1-t) * (rho x).val 2 0 = 0 := by
+        simpa [band, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three] using h0
+      exact (mul_eq_zero.mp hz).resolve_left ht
+    · have h1 := congrArg (fun Y : M => Y 0 1) q
+      have hz : (1-t) * (rho x).val 2 1 = 0 := by
+        simpa [band, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three] using h1
+      exact (mul_eq_zero.mp hz).resolve_left ht
+  · rintro ⟨hx, hy⟩
+    have h := (band_commute_of_lower_row x hx hy).eq
+    apply Units.ext
+    simp only [Units.val_mul, disk_form, add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+      one_mul, mul_one, h]
+
+/-- The free folding word for the commutator with the subdisk twist. -/
+def rowCandidateWord (w : FreeGroup Bool) : FreeGroup Bool :=
+  diskAction w * w⁻¹
+
+theorem folded_row_candidate (w : FreeGroup Bool) :
+    foldFree (rowCandidateWord w) = ⁅diskTwist, foldFree w⁆ := by
+  simp [rowCandidateWord, diskAction_spec, MulAut.conj_apply, commutatorElement_def]
+
+theorem unfaithful_of_row_zero (w : FreeGroup Bool)
+    (hx : (rho (foldFree w)).val 2 0 = 0) (hy : (rho (foldFree w)).val 2 1 = 0)
+    (hn : rowCandidateWord w ≠ 1) : ∃ b : Braid, b ≠ 1 ∧ rho b = 1 := by
+  refine ⟨foldFree (rowCandidateWord w), ?_, ?_⟩
+  · intro h
+    exact hn (foldFree_injective (h.trans foldFree.map_one.symm))
+  · rw [folded_row_candidate, map_commutatorElement]
+    exact ((rho_commutes_disk_iff _).2 ⟨hx, hy⟩).commutator_eq
+
+/-- Faithfulness is equivalent to the projective last-row stabilizer test
+for the folded representation. -/
+theorem faithful_iff_row_stabilizer :
+    Faithful ↔
+      ∀ w : FreeGroup Bool,
+        (rho (foldFree w)).val 2 0 = 0 → (rho (foldFree w)).val 2 1 = 0 → rowCandidateWord w = 1 := by
+  constructor
+  · intro h w hx hy
+    by_contra hn
+    obtain ⟨g, hg, hgρ⟩ := unfaithful_of_row_zero w hx hy hn
+    exact hg (h (hgρ.trans rho.map_one.symm))
+  · intro he
+    apply faithful_iff_free.mpr
+    apply (MonoidHom.ker_eq_bot_iff _).mp
+    apply bot_unique
+    intro w hw
+    have hw' : rho (foldFree w) = 1 := hw
+    have hd : diskAction w = w := mul_inv_eq_one.mp (he w (by simp [hw']) (by simp [hw']))
+    have hc : Commute peripheral w :=
+      mul_inv_eq_iff_eq_mul.mp (show MulAut.conj peripheral w = w by rw [← diskAction_square, hd, hd])
+    exact Subgroup.mem_bot.mpr (kernel_word_commutes peripheral_heisenberg hw' hc)
+
+/-- The peripheral commutator generates the cyclic subgroup that gives
+trivial projective-row candidates. -/
+theorem rowCandidateWord_eq_one_iff (w : FreeGroup Bool) :
+    rowCandidateWord w = 1 ↔ w ∈ Subgroup.zpowers peripheral := by
+  constructor
+  · intro h
+    have hd : diskAction w = w := mul_inv_eq_one.mp h
+    have hc : Commute peripheral w :=
+      mul_inv_eq_iff_eq_mul.mp (show MulAut.conj peripheral w = w by rw [← diskAction_square, hd, hd])
+    obtain ⟨r, m, n, hm, hn⟩ := IsFreeGroup.commute_iff_exists_zpow.mp hc
+    have hm0 : m ≠ 0 := by
+      intro hz
+      have hL : peripheral = 1 := by simp [hm, hz]
+      exact peripheral_heisenberg (hL ▸ map_one _)
+    have hQ : heisenbergQuotient r ^ m = centralHeight (Multiplicative.ofAdd 1) := by
+      rw [← map_zpow, ← hm, peripheral_height]
+    have hx := congrArg (fun p => (heightA p).toAdd) hQ
+    have hy := congrArg (fun p => (heightB p).toAdd) hQ
+    simp only [map_zpow] at hx hy
+    have hx' : m * (heisenbergQuotient r).x = 0 := by
+      simpa [heightA, centralHeight, zsmul_eq_mul, mul_comm] using hx
+    have hy' : m * (heisenbergQuotient r).y = 0 := by
+      simpa [heightB, centralHeight, zsmul_eq_mul, mul_comm] using hy
+    have hR : heisenbergQuotient r =
+        centralHeight (Multiplicative.ofAdd (heisenbergQuotient r).area) := by
+      ext
+      · exact (mul_eq_zero.mp hx').resolve_left hm0
+      · exact (mul_eq_zero.mp hy').resolve_left hm0
+      · rfl
+    rw [hR, ← map_zpow] at hQ
+    have harea := congrArg Heisenberg.area hQ
+    have hmul : m * (heisenbergQuotient r).area = 1 := by
+      simpa [centralHeight, zsmul_eq_mul, mul_comm] using harea
+    have hsign : m = 1 ∨ m = -1 :=
+      Int.isUnit_iff.mp (isUnit_iff_dvd_one.mpr ⟨_, hmul.symm⟩)
+    rcases hsign with hsign | hsign
+    · exact ⟨n, by simp [hm, hn, hsign]⟩
+    · refine ⟨-n, ?_⟩
+      change peripheral ^ (-n) = w
+      rw [hm, hsign, ← zpow_mul]
+      simpa using hn.symm
+  · have hfix : diskAction peripheral = peripheral := by
+      simp [diskAction, pairAction, middle, shear, peripheral]; group
+    rintro ⟨k, rfl⟩
+    simp [rowCandidateWord, hfix]
+
+/-- The braid centralizer of the disk twist within the folding group. -/
+theorem fold_commutes_disk_iff (w : FreeGroup Bool) :
+    Commute diskTwist (foldFree w) ↔ w ∈ Subgroup.zpowers peripheral := by
+  rw [← rowCandidateWord_eq_one_iff]
+  change (diskTwist * foldFree w = foldFree w * diskTwist) ↔ _
+  rw [← commutatorElement_eq_one_iff_mul_comm, ← folded_row_candidate]
+  exact ⟨fun h => foldFree_injective (h.trans foldFree.map_one.symm),
+    fun h => by simp [h]⟩
+
+/-- Nonzero powers of the peripheral word have nonidentity Burau matrix. -/
+theorem rho_peripheral_power_eq_one_iff (k : ℤ) :
+    rho (foldFree (peripheral ^ k)) = 1 ↔ k = 0 := by
+  constructor
+  · intro h
+    have hq := heisenberg_eq_one_of_rho_eq_one h
+    rw [map_zpow, peripheral_height, ← map_zpow] at hq
+    simpa [centralHeight] using congrArg Heisenberg.area hq
+  · intro h
+    simp [h]
+
+/-- Faithfulness is equivalent to having no folded projective last-row
+stabilizers beyond the cyclic peripheral subgroup. -/
+theorem faithful_iff_row_powers :
+    Faithful ↔
+      ∀ w : FreeGroup Bool, ((rho (foldFree w)).val 2 0 = 0 ∧ (rho (foldFree w)).val 2 1 = 0) ↔
+        w ∈ Subgroup.zpowers peripheral := by
+  rw [faithful_iff_row_stabilizer]
+  simp only [rowCandidateWord_eq_one_iff]
+  constructor
+  · intro h w
+    refine ⟨fun hw => h w hw.1 hw.2, fun hw => ?_⟩
+    exact (rho_commutes_disk_iff _).1 (((fold_commutes_disk_iff w).2 hw).map rho)
+  · exact fun h w hx hy => (h w).1 ⟨hx, hy⟩
+
+/-- Projective equality of the last rows, expressed by exact Laurent cross products. -/
+def SameProjectiveRow (u v : FreeGroup Bool) : Prop :=
+  ∀ i j : Fin 3,
+    (rho (foldFree u)).val 2 i * (rho (foldFree v)).val 2 j =
+    (rho (foldFree u)).val 2 j * (rho (foldFree v)).val 2 i
+
+/-- Equal projective last rows give a quotient with zero last-row
+entries in the first two columns. The hypothesis uses exact Laurent
+cross products. -/
+theorem lower_row_of_cross_products (u v : FreeGroup Bool)
+    (h : SameProjectiveRow u v) :
+    (rho (foldFree (u * v⁻¹))).val 2 0 = 0 ∧ (rho (foldFree (u * v⁻¹))).val 2 1 = 0 := by
+  let U := (rho (foldFree u)).val
+  let V := (rho (foldFree v)).val
+  let Vinv := (rho (foldFree v))⁻¹.val
+  have hv : V * Vinv = 1 := Units.mul_inv _
+  have exists_nonzero : ∃ j, V 2 j ≠ 0 := by
+    by_contra! hzero
+    have e := congrArg (fun X : M => X 2 2) hv
+    simp [Matrix.mul_apply, hzero] at e
+  obtain ⟨k, hk⟩ := exists_nonzero
+  have hcomm (i : Fin 3) : V 2 k * U 2 i = U 2 k * V 2 i := by
+    simpa [U, V, mul_comm] using h i k
+  have vanish (j : Fin 3) (hj : j ≠ 2) : (U * Vinv) 2 j = 0 := by
+    have e : V 2 k * (U * Vinv) 2 j = U 2 k * (V * Vinv) 2 j := by
+      simp only [Matrix.mul_apply, Fin.sum_univ_three, mul_add, ← mul_assoc, hcomm]
+    rw [hv, Matrix.one_apply, ite_eq_right (Ne.symm hj), mul_zero] at e
+    exact mul_left_cancel₀ hk (by simpa using e)
+  simp only [map_mul, map_inv, Units.val_mul]
+  exact ⟨vanish 0 (by decide), vanish 1 (by decide)⟩
+
+/-- The certificate for a projective-row collision found by splitting words. -/
+theorem unfaithful_of_row_collision (u v : FreeGroup Bool)
+    (h : SameProjectiveRow u v)
+    (hn : u * v⁻¹ ∉ Subgroup.zpowers peripheral) :
+    ∃ b : Braid, b ≠ 1 ∧ rho b = 1 := by
+  obtain ⟨hu, hv⟩ := lower_row_of_cross_products u v h
+  exact unfaithful_of_row_zero _ hu hv (fun e => hn ((rowCandidateWord_eq_one_iff _).1 e))
+
+/-- A double-zero quotient row implies vanishing projective cross products. -/
+theorem cross_products_of_lower_row (u v : FreeGroup Bool)
+    (hx : (rho (foldFree (u * v⁻¹))).val 2 0 = 0)
+    (hy : (rho (foldFree (u * v⁻¹))).val 2 1 = 0) : SameProjectiveRow u v := by
+  intro i j
+  have hdiv : rho (foldFree (u * v⁻¹)) * rho (foldFree v) = rho (foldFree u) := by
+    simp
+  have hrow (k : Fin 3) :
+      (rho (foldFree u)).val 2 k =
+        (rho (foldFree (u * v⁻¹))).val 2 2 * (rho (foldFree v)).val 2 k := by
+    have hm := congrArg (fun x : Mˣ => x.val 2 k) hdiv
+    simpa only [Units.val_mul, Matrix.mul_apply, Fin.sum_univ_three, hx, hy, zero_mul, zero_add]
+      using hm.symm
+  rw [hrow i, hrow j]
+  ring
+
+/-- Faithfulness is equivalent to separating peripheral cosets by their
+projective Burau last rows. -/
+theorem faithful_iff_projective_separation :
+    Faithful ↔ ∀ u v : FreeGroup Bool,
+      SameProjectiveRow u v ↔ u * v⁻¹ ∈ Subgroup.zpowers peripheral := by
+  rw [faithful_iff_row_powers]
+  constructor
+  · intro h u v
+    exact ⟨fun hp => (h _).1 (lower_row_of_cross_products u v hp),
+      fun hz => cross_products_of_lower_row u v ((h _).2 hz).1 ((h _).2 hz).2⟩
+  · intro h w
+    simpa using show
+      ((rho (foldFree (w * 1⁻¹))).val 2 0 = 0 ∧ (rho (foldFree (w * 1⁻¹))).val 2 1 = 0) ↔
+        w * 1⁻¹ ∈ Subgroup.zpowers peripheral from
+      ⟨fun hz => (h w 1).1 (cross_products_of_lower_row w 1 hz.1 hz.2),
+        fun hp => lower_row_of_cross_products w 1 ((h w 1).2 hp)⟩
+
+private theorem split_ball (w : FreeGroup Bool) (n : ℕ) (hw : w.norm ≤ 2 * n) :
+    ∃ u v : FreeGroup Bool, u.norm ≤ n ∧ v.norm ≤ n ∧ u * v⁻¹ = w := by
+  let u := FreeGroup.mk (w.toWord.take n)
+  let v := FreeGroup.mk (w.toWord.drop n)
+  refine ⟨u, v⁻¹, ?_, ?_, ?_⟩
+  · exact FreeGroup.norm_mk_le.trans (by simp)
+  · rw [FreeGroup.norm_inv_eq]
+    apply FreeGroup.norm_mk_le.trans
+    rw [List.length_drop]
+    change w.toWord.length ≤ 2 * n at hw
+    omega
+  · simp only [u, v, inv_inv, FreeGroup.mul_mk, List.take_append_drop, FreeGroup.mk_toWord]
+
+/-- Comparing projective last rows on the half-ball suffices to exclude
+non-peripheral stabilizers through twice the checked radius. -/
+theorem row_stabilizers_of_ball (n : ℕ)
+    (test : ∀ u v : FreeGroup Bool, u.norm ≤ n → v.norm ≤ n →
+      SameProjectiveRow u v →
+        u * v⁻¹ ∈ Subgroup.zpowers peripheral)
+    (w : FreeGroup Bool) (hsize : w.norm ≤ 2 * n)
+    (hx : (rho (foldFree w)).val 2 0 = 0) (hy : (rho (foldFree w)).val 2 1 = 0) :
+    w ∈ Subgroup.zpowers peripheral := by
+  obtain ⟨u, v, hu, hv, hprod⟩ := split_ball w n hsize
+  rw [← hprod] at hx hy ⊢
+  exact test u v hu hv (cross_products_of_lower_row u v hx hy)
+
+private def heightParity : Heisenberg →* Multiplicative (ZMod 2) where
+  toFun p := Multiplicative.ofAdd ((p.x : ZMod 2) + (p.y : ZMod 2))
+  map_one' := by decide
+  map_mul' p q := by
+    apply Multiplicative.toAdd.injective
+    change ((p.x + q.x : ℤ) : ZMod 2) + ((p.y + q.y : ℤ) : ZMod 2) =
+      ((p.x : ZMod 2) + (p.y : ZMod 2)) + ((q.x : ZMod 2) + (q.y : ZMod 2))
+    simp only [Int.cast_add]
+    abel
+
+private theorem length_mod_two (xs : List (Bool × Bool)) :
+    (heightParity (heisenbergQuotient (FreeGroup.mk xs))).toAdd = (xs.length : ZMod 2) := by
+  let parity : FreeGroup Bool →* Multiplicative (ZMod 2) :=
+    FreeGroup.lift fun _ => Multiplicative.ofAdd 1
+  have hfactor : heightParity.comp heisenbergQuotient = parity := by
+    apply FreeGroup.ext_hom
+    intro i
+    cases i <;> decide
+  change ((heightParity.comp heisenbergQuotient) (FreeGroup.mk xs)).toAdd = _
+  rw [hfactor]
+  have hsign (x : Bool × Bool) :
+      cond x.2 (Multiplicative.ofAdd (1 : ZMod 2)) (Multiplicative.ofAdd 1)⁻¹ =
+        Multiplicative.ofAdd 1 := by
+    cases x.2 <;> decide +revert
+  change ((FreeGroup.lift (fun _ : Bool => Multiplicative.ofAdd (1 : ZMod 2))
+    (FreeGroup.mk xs)).toAdd) = _
+  rw [FreeGroup.lift_mk]
+  simp only [hsign]
+  induction xs with
+  | nil => decide
+  | cons x xs ih =>
+    change (1 : ZMod 2) + ((xs.map (fun _ => Multiplicative.ofAdd (1 : ZMod 2))).prod).toAdd =
+      ((xs.length + 1 : ℕ) : ZMod 2)
+    rw [ih, Nat.cast_add, Nat.cast_one, add_comm]
+
+/-- Kernel words have even reduced length in the folding basis. -/
+theorem even_fold_length_of_rho_eq_one {w : FreeGroup Bool}
+    (h : rho (foldFree w) = 1) : Even w.norm := by
+  have hnorm := length_mod_two w.toWord
+  rw [FreeGroup.mk_toWord, heisenberg_eq_one_of_rho_eq_one h, map_one] at hnorm
+  have hzero : (w.norm : ZMod 2) = 0 := hnorm.symm
+  exact even_iff_two_dvd.mpr ((ZMod.natCast_eq_zero_iff w.norm 2).mp hzero)
+
+/-- Half-ball projective separation modulo the peripheral subgroup
+excludes all nonidentity folding kernel words through length `2 * n + 1`. -/
+theorem kernel_word_eq_one_of_row_ball (n : ℕ)
+    (test : ∀ u v : FreeGroup Bool, u.norm ≤ n → v.norm ≤ n →
+      SameProjectiveRow u v →
+        u * v⁻¹ ∈ Subgroup.zpowers peripheral)
+    (w : FreeGroup Bool) (hsize : w.norm ≤ 2 * n + 1)
+    (h : rho (foldFree w) = 1) : w = 1 := by
+  have hcut : w.norm ≤ 2 * n := by
+    obtain ⟨k, hk⟩ := even_fold_length_of_rho_eq_one h
+    omega
+  obtain ⟨m, hm⟩ := row_stabilizers_of_ball n test w hcut (by simp [h]) (by simp [h])
+  change peripheral ^ m = w at hm
+  have hmzero := (rho_peripheral_power_eq_one_iff m).1 (hm ▸ h)
+  simp [← hm, hmzero]
 
 end Burau4.SingleEntry
