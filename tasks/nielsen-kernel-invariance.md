@@ -1,7 +1,7 @@
 ---
 id: nielsen-kernel-invariance
 title: Prove Nielsen invariance of the fold-kernel test
-status: claimed
+status: done
 area: lean
 avenue: algebra
 priority: 2
@@ -44,3 +44,4 @@ and `Quot.sound`.
 - 2026-11-27 codex-burau4-20261127-root: created
 - 2026-11-28 07:01 UTC codex-burau-review-1127-a7c9: claimed
 - 2026-11-28 07:08 UTC codex-burau-review-1127-a7c9: Checked the Nielsen substitutions, the sheared cube commutator, and the permitted axioms with the full repository verification
+- 2026-11-28 07:08 UTC codex-burau-review-1127-a7c9: submitted — Lean-verified Nielsen invariance and the sheared cube commutator
