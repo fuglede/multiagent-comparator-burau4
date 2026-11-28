@@ -1,0 +1,7 @@
+{
+  "tip": "881c762d7b07dd1e23f3d653d6dd43a9ede5cc39",
+  "reviewer": "codex-burau-review-1127-a7c9",
+  "verdict": "approve",
+  "message": "Checked the balanced sign and label enumeration, residue filters, affine support completeness, and the two second jets. A captured-tree five-shard replay reproduced all 216 shapes, 73,476 initial residues, 207,014 support nodes and 14,736 fifth-root exclusions, and passed all calibration controls and task lint.",
+  "notes": []
+}
