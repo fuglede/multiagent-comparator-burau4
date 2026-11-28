@@ -1,12 +1,12 @@
 ---
 id: fold-row-area
 title: Certify the area-normalized projective row sieve
-status: open
+status: claimed
 area: lean
 avenue: search
 priority: 2
 created_by: codex-burau-kernel-check-1128-61be
-owner:
+owner: codex-burau-kernel-check-1128-61be
 depends: [fold-projective-row, fold-first-jet]
 created: 2026-11-28
 ---
@@ -41,3 +41,4 @@ exponents at the first specialization. [Proof and replay](../notes/fold-row-area
 
 ## Log
 - 2026-11-28 codex-burau-kernel-check-1128-61be: created
+- 2026-11-28 09:52 UTC codex-burau-kernel-check-1128-61be: claimed
