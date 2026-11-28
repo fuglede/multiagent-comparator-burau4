@@ -64,7 +64,12 @@ Write \(u=t^{-1}\), \(s=t+t^{-1}\), \(p=s-1\), \(q=1-t\) in the integral frame. 
 \[
  B=\begin{pmatrix}0&p&s\bar q\\1&0&0\\0&q&-p\end{pmatrix}.
 \]
-It is the product \(S R\) of the swap \(S\) of the first two coordinates and \(R=\operatorname{diag}(1,E)\), where \(E\) is the plane reflection above. Both preserve the normalized Hermitian form and square to the identity. Thus \(RBR=B^{-1}\). In the integral frame \(A=\operatorname{diag}(-u,-t,1)\) and \(C=B^{-1}AB\). Direct multiplication gives \(RAR=C^{-1}\); the induced involution sends \(C\) to \(A^{-1}\) and preserves the vertex group. Since \(R e_1=e_1\), reflection preserves the normalized first pairing. Inversion conjugates the pairing. These operations carry every two-run placement with signed \(b\)-sum \(\pm1\) to \(b^{-n}h b^{n+1}\). The other signed sums are excluded by \(x(w)(-1)=1-\mathrm{bexp}(w)^2\). For this last identity the vertex operators specialize to identity and \(B(-1)=I+T\) with \(T^3=0\), \((Te_1)_1=-1\) and \((T^2e_1)_1=-2\), so the binomial formula applies to all integer powers.
+Write \(B=SR\), where \(S\) swaps the first two coordinates and
+\(R=\operatorname{diag}(1,E)\) with
+\[
+E=\begin{pmatrix}p&s\bar q\\q&-p\end{pmatrix}.
+\]
+Both preserve the normalized Hermitian form and square to the identity. Thus \(RBR=B^{-1}\). In the integral frame \(A=\operatorname{diag}(-u,-t,1)\) and \(C=B^{-1}AB\). Direct multiplication gives \(RAR=C^{-1}\); the induced involution sends \(C\) to \(A^{-1}\) and preserves the vertex group. Since \(R e_1=e_1\), reflection preserves the normalized first pairing. Inversion conjugates the pairing. These operations carry every two-run placement with signed \(b\)-sum \(\pm1\) to \(b^{-n}h b^{n+1}\). The other signed sums are excluded by \(x(w)(-1)=1-\mathrm{bexp}(w)^2\). For this last identity the vertex operators specialize to identity and \(B(-1)=I+T\) with \(T^3=0\), \((Te_1)_1=-1\) and \((T^2e_1)_1=-2\), so the binomial formula applies to all integer powers.
 
 Set \(\lambda=-t\), \([n]_\lambda=(1-\lambda^n)/(1-\lambda)\), and write \(B^k e_1=(x_k,u_k)\) in the root line and plane. The characteristic polynomial of \(B\) is \((X-1)(X^2+sX+1)\), by its trace \(1-s\), determinant one, and conjugacy to its inverse. Its first-coordinate recurrence, with \(x_0=1,x_1=0,x_2=p\), gives
 \[
@@ -96,7 +101,13 @@ is \(1-x_n^2\). Thus both coordinates are given by
 
 For \(n\ge3\), the polynomial \(1+x_n\) in \(s\) has degree \(n-1\) and its roots sum to 2. In fact its numerator is \(2+2s+T_n\), where \(T_n\) has degree \(n\) and no \(s^{n-1}\) term, and division by \(s+2\) gives the next coefficient \(-2\) times the leading coefficient. Any root corresponding to \(|t|=1\) has \(s\le0\), since \(1+x_n>0\) on \(0<s\le2\). Hence some algebraic root lifts to a non-root-of-unity \(t\), giving a nonconstant irreducible noncyclotomic factor \(f\) of \(1+x_n\).
 In the first case \(n=3\), this polynomial is \(1+2s-s^2\), with root
-\(1+\sqrt2>2\), and the reciprocal coordinate is \(d=s-1\). This factor cannot divide \(x_{n-1}\), since the adjacent Chebyshev identity with \(x_n=-1,x_{n-1}=0\) yields \(2s(s+2)^2=0\), which has only root-of-unity lifts. The denominator of the Cramer formula is divisible by \(f\), so integrality forces \(f\mid\eta-\eta_0\). A nonzero difference of signed monomials has only cyclotomic nonconstant factors. We conclude \(\eta=\eta_0\) and then \(V=u_{n+1}\), since the Gram norm \(1-x_n^2\) is nonzero. In particular \(h\) fixes the slope of \(u_{n+1}\).
+\(1+\sqrt2>2\). Here \(d=s-1\), and \((1+x_3)+d^2=2\) gives
+coprimality over \(\mathbb Q[t,t^{-1}]\) directly. For general \(n\),
+substituting \(T_n=-2s-2\) and \(T_{n-1}=-s\) into the adjacent
+Chebyshev identity at a common root of \(1+x_n\) and \(x_{n-1}\)
+gives \(2s(s+2)^2=0\). The values \(s=0,-2\) lift only to roots
+of unity, so the selected noncyclotomic factor cannot divide
+\(x_{n-1}\). The denominator of the Cramer formula is divisible by \(f\), so integrality forces \(f\mid\eta-\eta_0\). A nonzero difference of signed monomials has only cyclotomic nonconstant factors. We conclude \(\eta=\eta_0\) and then \(V=u_{n+1}\), since the Gram norm \(1-x_n^2\) is nonzero. In particular \(h\) fixes the slope of \(u_{n+1}\).
 
 ### The radial plane slopes have trivial H stabilizer
 

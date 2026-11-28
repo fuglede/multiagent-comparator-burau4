@@ -77,10 +77,35 @@ def check_reflection_and_eigenlines():
     assert MUL(reflection,reflection)==identity
     assert MUL(MUL(reflection,to_u(B)),reflection)==to_u(BI)
     assert MUL(MUL(reflection,A),reflection)==C_inverse
+    # The coordinates of the two C lines are (d,n) with slope n/d.
+    first_d = {0:1,1:-1,2:1}
+    second_d = ADD(first_d,{3:-1})
+    for vector,eigenvalue in (
+        ((ZERO,first_d,{0:-1,1:1}),power_of_minus_u(-1)),
+        ((ZERO,second_d,neg(first_d)),ONE),
+    ):
+        assert tuple(DOT(row,vector) for row in C_inverse)==tuple(
+            times(eigenvalue,entry) for entry in vector)
     # On the plane AE has eigenlines with slopes -1 and 1/s.
     for vector,eigenvalue in (((ONE,{0:-1}),power_of_minus_u(1)),((s,ONE),{-2:-1})):
         d,n=apply_plane_reflection(vector)
         assert (times(power_of_minus_u(-1),d),n)==tuple(times(eigenvalue,x) for x in vector)
+
+
+def check_minus_one_specialization():
+    def evaluate(matrix):
+        return tuple(tuple(sum(c*(-1)**(k%2) for k,c in entry.items())
+                           for entry in row) for row in matrix)
+
+    stable = evaluate(to_u(B))
+    identity = tuple(tuple(int(i==j) for j in range(3)) for i in range(3))
+    nilpotent = tuple(tuple(a-b for a,b in zip(row,unit)) for row,unit in zip(stable,identity))
+    square = tuple(tuple(sum(a*b for a,b in zip(row,column)) for column in zip(*nilpotent))
+                   for row in nilpotent)
+    assert all(not sum(a*b for a,b in zip(row,column))
+               for row in square for column in zip(*nilpotent))
+    assert nilpotent[0][0]==-1 and square[0][0]==-2
+    assert evaluate(A)==evaluate(C_inverse)==identity
 
 
 def check_radial_identities():
@@ -99,6 +124,7 @@ def check_radial_identities():
         if m==3:
             assert ADD(ONE,x)==ADD(ADD(ONE,{k:2*c for k,c in s.items()}),times(s,s),-1)
             assert y==p
+            assert ADD(ADD(ONE,x),times(y,y))=={0:2}
         if m>=3:
             k=power_of_minus_u(m-2)
             assert times(times({1:1},z_coord),ADD(ONE,k,-1))==times(y,ADD(ONE,times({1:1},k)))
@@ -129,5 +155,6 @@ def check_valuation_certificates():
 
 if __name__ == '__main__':
     check_reflection_and_eigenlines()
+    check_minus_one_specialization()
     check_radial_identities()
     check_valuation_certificates()
