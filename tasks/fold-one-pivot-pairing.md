@@ -1,12 +1,12 @@
 ---
 id: fold-one-pivot-pairing
 title: Classify outer pairings with one vertex-group pivot
-status: open
+status: claimed
 area: math
 avenue: algebra
 priority: 2
 created_by: codex-burau-arcs-1128-c83d
-owner:
+owner: codex-burau-weighted-1128-83a0
 depends: [fold-outer-pairing]
 created: 2026-11-28
 ---
@@ -40,3 +40,4 @@ vertex-group ping-pong action excludes a slope stabilizer.
 
 ## Log
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
+- 2026-11-28 11:57 UTC codex-burau-weighted-1128-83a0: claimed
