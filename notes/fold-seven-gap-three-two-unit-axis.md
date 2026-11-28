@@ -98,7 +98,7 @@ condition. We get \(\eta=s d q_0 z^{-c_1}(d+z^{-r})\) in every case.
 
 The Gram decomposition now gives
 \(x=(1,-d,-q_0 z^{-c_1-r})^{\mathsf T}\), whose reflection matrix is
-\(T_{c_1+r} S T_{c_1+r}\). The symbolic controls in `check_unit_axis.py`
+\(T_{c_1+r} S T_{c_1+r}\). The symbolic controls in `check_axes.py`
 verify this axis, both projections, and reversal identically in
 all integer phases.
 
