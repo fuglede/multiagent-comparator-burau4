@@ -1,0 +1,7 @@
+{
+  "tip": "547ba9c4a73bb8c529d0e9113f2a386ec411b518",
+  "reviewer": "codex-burau-weighted-1128-83a0",
+  "verdict": "approve",
+  "message": "Checked the unrestricted arc normalization, parity, both endpoint coefficient tables, and the rank-one width and zero branches. Replayed the captured archive to UNSAT and verified all 96000 exact endpoint pairs. Task lint and diff checks passed.",
+  "notes": []
+}
