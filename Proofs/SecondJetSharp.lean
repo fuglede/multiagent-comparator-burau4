@@ -53,25 +53,25 @@ section CubicCertificate
 
 set_option maxHeartbeats 2500000
 
-private abbrev Cubic := DualNumber Coeff
-private abbrev P := Matrix (Fin 3) (Fin 3) Cubic
+abbrev Cubic := DualNumber Coeff
+abbrev P := Matrix (Fin 3) (Fin 3) Cubic
 local instance : DecidableEq (DualNumber ℤ) := inferInstanceAs (DecidableEq (ℤ × ℤ))
 local instance : DecidableEq Coeff := inferInstanceAs (DecidableEq (DualNumber ℤ × DualNumber ℤ))
 local instance : DecidableEq Cubic := inferInstanceAs (DecidableEq (Coeff × Coeff))
 
 -- The three nilpotent variables give factors 2 and 6 on the full quadratic and cubic terms.
-private def cubic (p q r s : ℤ) : Cubic := (((p,q),(q,2*r)),((q,2*r),(2*r,6*s)))
+def cubic (p q r s : ℤ) : Cubic := (((p,q),(q,2*r)),((q,2*r),(2*r,6*s)))
 
-private def cubicParameter : Cubicˣ :=
+def cubicParameter : Cubicˣ :=
   ⟨cubic (-1) 1 0 0, cubic (-1) (-1) (-1) (-1), by decide, by decide⟩
 
-private noncomputable def evalCubic : R →+* Cubic :=
+noncomputable def evalCubic : R →+* Cubic :=
   @LaurentPolynomial.eval₂ ℤ _ Cubic _ (Int.castRingHom Cubic) cubicParameter
 
-private noncomputable def cubicJet : F →* Pˣ :=
+noncomputable def cubicJet : F →* Pˣ :=
   (Units.map (evalCubic.mapMatrix (m := Fin 3)).toMonoidHom).comp (rho.comp foldFree)
 
-private def cubicA : Pˣ :=
+def cubicA : Pˣ :=
   ⟨!![cubic 1 1 1 1, cubic (-1) (-1) (-1) (-1), 0;
      0, 1, 0;
      0, cubic (-1) 1 0 0, cubic 1 (-1) 0 0],
@@ -79,7 +79,7 @@ private def cubicA : Pˣ :=
      0, 1, 0;
      0, 1, cubic 1 1 1 1], by decide, by decide⟩
 
-private def cubicB : Pˣ :=
+def cubicB : Pˣ :=
   ⟨!![0, cubic (-1) (-2) (-3) (-4), cubic 1 2 3 4;
      0, cubic 1 1 1 1, cubic 0 (-2) (-1) (-1);
      cubic (-1) 1 0 0, cubic (-1) 0 0 0, cubic 2 (-1) 0 0],
@@ -87,7 +87,7 @@ private def cubicB : Pˣ :=
      cubic 0 2 (-1) 0, cubic 1 1 1 1, 0;
      1, cubic 1 1 1 1, 0], by decide, by decide⟩
 
-private theorem cubicJet_gen (i : Bool) :
+theorem cubicJet_gen (i : Bool) :
     cubicJet (FreeGroup.of i) = if i then cubicB else cubicA := by
   apply Units.ext
   change ((rho (foldFree (FreeGroup.of i))).val.map evalCubic) = _

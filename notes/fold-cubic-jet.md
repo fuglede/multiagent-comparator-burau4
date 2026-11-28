@@ -153,5 +153,49 @@ Run `python3 notes/fold-cubic-jet.py` from the repository root.
 It derives the folding generators from the shared Laurent matrices,
 replays the exact integral calculations through order six, and checks
 the four joint witnesses. The lower-central collection and lattice
-arguments above are paper proofs. Lean certification of the cubic
-statement is proposed in the task.
+arguments above are paper proofs. The cubic statement has the Lean
+certification below.
+
+## Lean certification
+
+`Burau4.SecondJet.collect_five` collects the fifth layer in the six
+displayed commutator powers modulo the sixth layer. The two repetitions
+are deduced from the weight-four mixed equality. The proof of independence
+uses six upper triangular integer matrix actions. Their top-right entries
+read the coefficients of `aaaab`, `aaabb`, `aabab`, `aabbb`, `ababb`,
+and `abbbb` in degree five. The resulting matrix has determinant a unit.
+The upper-diagonal filtration kills every word in the sixth layer.
+
+The cubic specialization uses three nested square-zero variables. The
+three correction vectors span an additive lattice stable under conjugation
+by either generator and its inverse. Its generators include all sixteen
+weight-six images. Normal generation and the three explicit realizations
+give the exact image in `Burau4.CubicJet.sixth_image`.
+
+`Burau4.CubicJet.cubic_projection_index` gives the index in the actual
+quadratic projection in the sixth lower-central quotient. The degree-five
+class of every integral kernel word has the displayed congruences by
+`integral_class_congruences`. The witness has cubic identity and a
+nonzero degree-five class. Its integral matrix is also separated from
+identity by specializing at 2 modulo 5, independently of the exact
+quartic coefficient in the paper replay.
+
+```sh
+lake build Proofs.CubicProjection
+lake env leanchecker Proofs.CubicProjection
+lake env lean --stdin <<'LEAN'
+import Proofs.CubicProjection
+
+#print axioms Burau4.SecondJet.collect_five
+#print axioms Burau4.SecondJet.wordFiveProduct_mem_sixth_iff
+#print axioms Burau4.CubicJet.sixth_image
+#print axioms Burau4.CubicJet.cubic_projection
+#print axioms Burau4.CubicJet.cubic_projection_index
+#print axioms Burau4.CubicJet.integral_class_congruences
+#print axioms Burau4.CubicJet.witness_image
+#print axioms Burau4.CubicJet.witness_not_sixth
+#print axioms Burau4.CubicJet.witness_integral_nontrivial
+LEAN
+python3 notes/fold-cubic-jet.py
+./scripts/check
+```

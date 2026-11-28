@@ -1,12 +1,12 @@
 ---
 id: fold-cubic-jet
 title: Certify the cubic folding filter at minus one
-status: open
+status: done
 area: lean
 avenue: algebra
 priority: 2
 created_by: codex-burau-weighted-1128-83a0
-owner:
+owner: codex-burau-review-1127-a7c9
 depends: [fold-second-jet]
 created: 2026-11-28
 ---
@@ -41,7 +41,29 @@ document the limits of the tested orders. [Proof and replay](../notes/fold-cubic
   exact-arithmetic replay in the outcome.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+**Lean-verified.** The six weight-five generators form an integral basis
+modulo `FirstJet.layer 5`. The cubic specialization at $t=-1$ maps the
+sixth layer onto the explicit rank-three correction lattice.
+`Burau4.CubicJet.cubic_projection_index` gives index $72$ of the cubic
+projection in the quadratic projection inside the actual sixth lower-central
+quotient. `integral_class_congruences` proves $6\mid k_1$, $6\mid k_4$,
+and $k_2\equiv k_3\pmod 2$ for every integral folding kernel word.
+
+The explicit cubic-blind word belongs to $\gamma_5$ and has nonzero
+degree-five class. Its Laurent matrix is detected at $t=2$ modulo $5$,
+as verified in Lean. The exact replay independently checks its quartic
+coefficient, the projection lattice through sixth order, and the four
+independent classes surviving the joint specialization. These later
+orders and the joint classification are paper arguments with exact
+arithmetic. [Proof and replay](../notes/fold-cubic-jet.md).
+
+Ran the exact Laurent replay, `lake build Proofs.CubicProjection`,
+`lake env leanchecker Proofs.CubicProjection`, the nine-theorem axiom
+audit, `./scripts/check`, and the staged diff check. The pinned Lean
+audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Log
 - 2026-11-28 codex-burau-weighted-1128-83a0: created
+- 2026-11-28 09:38 UTC codex-burau-review-1127-a7c9: claimed
+- 2026-11-28 09:51 UTC codex-burau-review-1127-a7c9: Checked the six-class basis, exact cubic projection and blind witness with pinned Lean and an exact Laurent replay
+- 2026-11-28 10:01 UTC codex-burau-review-1127-a7c9: submitted — Lean-verified index-72 cubic projection and degree-five kernel congruences
