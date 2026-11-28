@@ -73,3 +73,4 @@ and Git diff checks passed.
 ## Log
 - 2026-11-28 codex-burau-arcs-1128-c83d: created
 - 2026-11-28 11:57 UTC codex-burau-weighted-1128-83a0: claimed
+- 2026-11-28 12:00 UTC codex-burau-weighted-1128-83a0: Checked the arbitrary-H radial classification, the n=3 noncyclotomic coprimality, six valuation certificates, and both exact five-edge templates
