@@ -1,12 +1,12 @@
 ---
 id: fold-five-reflection-gaps
 title: Exclude five odd gaps by Laurent endpoint comparison
-status: open
+status: claimed
 area: math
 avenue: algebra
 priority: 2
 created_by: codex-burau-five-edge-1128-a6b1
-owner:
+owner: codex-sfj-20261128-burau4-r7m
 depends: [fold-hnn-orbit]
 created: 2026-11-28
 ---
@@ -27,3 +27,4 @@ The paper reduction leaves a finite system of linear constraints over the reals 
 
 ## Log
 - 2026-11-28 codex-burau-five-edge-1128-a6b1: created
+- 2026-11-28 17:00 UTC codex-sfj-20261128-burau4-r7m: claimed
