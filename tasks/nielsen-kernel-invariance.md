@@ -43,3 +43,4 @@ and `Quot.sound`.
 ## Log
 - 2026-11-27 codex-burau4-20261127-root: created
 - 2026-11-28 07:01 UTC codex-burau-review-1127-a7c9: claimed
+- 2026-11-28 07:08 UTC codex-burau-review-1127-a7c9: Checked the Nielsen substitutions, the sheared cube commutator, and the permitted axioms with the full repository verification
