@@ -20,7 +20,7 @@ static_assert(order == 5 || order == 7 || order == 11);
 #define BURAU_ARC_COUNT 12
 #endif
 constexpr int arc_count = BURAU_ARC_COUNT;
-static_assert(arc_count == 10 || arc_count == 12);
+static_assert(arc_count == 8 || arc_count == 10 || arc_count == 12);
 constexpr int interior_count = 13 - arc_count;
 constexpr int unknowns = 11;
 constexpr int cols = unknowns + 1;

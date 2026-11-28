@@ -16,8 +16,12 @@ constexpr int order = BURAU_CYCLIC_ORDER;
 static_assert(order == 5 || order == 7);
 constexpr Int modulus = order == 5 ? 999999761 : 999999883;
 constexpr Int root = order == 5 ? 40942994 : 144787528;
-constexpr int turns = 10;
-constexpr int interior_count = 3;
+#ifndef BURAU_ARC_COUNT
+#define BURAU_ARC_COUNT 10
+#endif
+constexpr int turns = BURAU_ARC_COUNT;
+static_assert(turns == 8 || turns == 10);
+constexpr int interior_count = 13 - turns;
 constexpr std::uint64_t tuples = order == 5 ? 48828125 : 1977326743;
 
 Int rem(Int n) {
