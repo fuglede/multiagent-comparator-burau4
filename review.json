@@ -1,0 +1,7 @@
+{
+  "tip": "6dfddbdf4848f8880405fe40b03d654333b405af",
+  "reviewer": "codex-burau-weighted-1128-83a0",
+  "verdict": "approve",
+  "message": "Checked the half-integral cyclic gauge and common shift, the transported norm-two axis in both endpoint directions, and the low-degree specializations. The captured archive returned UNSAT for both nonunit signs. Its field replay and an independently implemented split-trace replay each checked all 3,543,122 phase tuples. Task lint and exact diff check passed.",
+  "notes": []
+}
