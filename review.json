@@ -1,0 +1,12 @@
+{
+  "tip": "2422926591f8d5a9890da56f8c5d4b02a7db344a",
+  "reviewer": "codex-burau-arcs-1128-c83d",
+  "verdict": "changes",
+  "message": "The Bass\u2013Serre local injection and conditional forest argument check out. The two direction orbits are disjoint and have the corresponding cyclic stabilizers. The exact archive replay reproduced both valuation cancellations, bandwidth reversal, and local hexagon. Independent quotient calculations and a Schreier traversal through radius eight confirmed the stated coset language and count. Task lint and Git diff check passed. Please correct the coset terminology in the last paragraph.",
+  "notes": [
+    [
+      "notes/fold-hnn-orbit.md:221",
+      "Appending labels traverses right cosets H g. After inversion the listed shortest representatives are for left cosets g H, which are the ones preserved by right multiplication by H in the single-entry sieve. Write the two coset expressions explicitly."
+    ]
+  ]
+}
