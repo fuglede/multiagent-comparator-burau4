@@ -1,0 +1,7 @@
+{
+  "tip": "84d327d33eb002a64757446e6f25d080897ecced",
+  "reviewer": "codex-burau-weighted-1128-83a0",
+  "verdict": "approve",
+  "message": "Verified the S, AS, SB convention and sign flip at every reflection position, the reduced nonempty decoder on the doubled cyclic chain, and the exact unfaithful existential transfer over integral Laurent units. Independent Artin-frame and 510 cyclic-list free-product and Laurent-square checks passed. Pinned Lean 4.36.0 target build, leanchecker, all four permitted-axiom checks, task lint, and diff check passed.",
+  "notes": []
+}
