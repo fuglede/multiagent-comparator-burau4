@@ -50,8 +50,8 @@ commutators have quadratic coefficients in the span of the last two,
 and all sixteen basic weight-six commutators have identity quadratic
 matrix. In the full quadratic calculation, the column for \([e,a]\)
 is the column for \([d,b]\) plus \(-3\) and \(3\) times the two
-weight-five columns, respectively. The proposed Lean proof will check normal generation and the
-quadratic images of the layers. The independence then shows that a
+weight-five columns, respectively. Lean verifies normal generation and the quadratic images of the layers
+in `Proofs/SecondJetCollection.lean` and `Proofs/SecondJet.lean`. The independence then shows that a
 quadratic identity in \(\gamma_4\) has zero weight-four coordinates
 and lies in \(\gamma_5\). Every integral identity Laurent matrix
 satisfies the quadratic test.
@@ -68,9 +68,8 @@ bracketing with \(b\) gives zero. Thus the affine action kills the
 sixth layer, while \(w\) translates by 16.
 
 The coefficient of \((t+1)^3\) for \(w\) in zero-based entry `(0,1)`
-is −6, so \(w\) has nonidentity integral matrix. The Lean task can
-check this using three square-zero variables, whose mixed coefficient
-is −36. These two examples give the strict inclusions
+is −6, so \(w\) has nonidentity integral matrix. `Proofs/SecondJetSharp.lean` checks this with three square-zero
+variables, whose mixed coefficient is −36. These two examples give the strict inclusions
 \(\gamma_6\subsetneq\ker J_2\subsetneq\gamma_5\), where \(J_2\) is the
 quadratic specialization.
 
@@ -108,6 +107,33 @@ exponent sum.
 Run `python3 notes/fold-second-jet.py`. It recomputes the displayed
 coefficients from the challenge Laurent matrices, checks independence,
 verifies the sixteen basic weight-six identities through degree two,
-and checks the cubic coefficient and affine displacement. This proposal
-records calculations and the planned proof. The task will add the Lean
-modules and their pinned verification.
+and checks the cubic coefficient and affine displacement. The short-syllable
+consequence above is a paper argument.
+
+## Lean verification
+
+`Burau4.SecondJet.quadratic_kernel_bounds` proves both strict inclusions.
+`Burau4.SecondJet.mem_fifth_of_rho_eq_one` gives the integral necessary
+condition. The explicit quadratic-blind word is certified by
+`Burau4.SecondJet.quadratic_blind_word`.
+
+```sh
+lake build Proofs.SecondJetSharp
+lake env leanchecker Proofs.SecondJetSharp
+lake env lean --stdin <<'LEAN'
+import Proofs.SecondJetSharp
+
+#print axioms Burau4.SecondJet.image_fourth
+#print axioms Burau4.SecondJet.image_fifth
+#print axioms Burau4.SecondJet.kills_sixth
+#print axioms Burau4.SecondJet.quadratic_ker_le_fifth
+#print axioms Burau4.SecondJet.mem_fifth_of_rho_eq_one
+#print axioms Burau4.SecondJet.quadratic_blind_word
+#print axioms Burau4.SecondJet.quadratic_kernel_bounds
+LEAN
+./scripts/check
+```
+
+The modules adapt the companion project's `SecondJetCollection.lean`
+and `SecondJet.lean` to the challenge generator signs. The checks use
+pinned Lean 4.36.0 and only `propext`, `Classical.choice`, and `Quot.sound`.
