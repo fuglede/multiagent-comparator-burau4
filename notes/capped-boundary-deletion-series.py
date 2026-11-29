@@ -85,7 +85,7 @@ def free_series(colors, exponents, ring_, reduce_poly, degree):
     return {word: c for word, c in value.items() if len(word) == degree}
 
 
-def sixth_order(colors, normalized_exponents, scale, known):
+def sixth_order(colors, normalized_exponents, scale, known, basis_for=groebner):
     """Add the sixth-order constraints with the actual signed scale."""
     degree = 6
     ring_, *_ = ring(known.gens, QQ, order=known.order)
@@ -96,12 +96,12 @@ def sixth_order(colors, normalized_exponents, scale, known):
 
     exponents = [reduce_poly(ring_.from_expr(scale*e)) for e in normalized_exponents]
     deletion = free_series(colors, exponents, ring_, reduce_poly, degree)
-    ideal = groebner([*known, *(p.as_expr() for p in deletion.values())], *known.gens,
-                    order=known.order, domain=QQ)
+    ideal = basis_for([*known, *(p.as_expr() for p in deletion.values())], *known.gens,
+                      order=known.order, domain=QQ)
     if list(ideal) == [1]:
         return 'sixth deletion'
     reducers = tuple(ring_.from_expr(p) for p in ideal)
     matrix = matrix_series(colors, exponents, ring_, reduce_poly, degree)
-    combined = groebner([*ideal, *(p.as_expr() for p in matrix if p)], *known.gens,
-                        order=known.order, domain=QQ)
+    combined = basis_for([*ideal, *(p.as_expr() for p in matrix if p)], *known.gens,
+                         order=known.order, domain=QQ)
     return 'sixth Laurent' if list(combined) == [1] else ('retained', tuple(combined))

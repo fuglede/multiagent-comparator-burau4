@@ -202,3 +202,48 @@ python3 -B notes/capped-cap-weight-jets.py /tmp/capped-boundary-lattices-23.txt
 
 The final command can also run in disjoint shards by passing
 `--shard INDEX COUNT`, with indices beginning at zero.
+
+## Short checks on retained exponent equations
+
+One can impose the quartic and fifth-order equations together
+before adjoining the inverse of the exponent product. Reducing
+that product modulo the unlocalized ideal first gives the same
+open locus. Affine exponent forms differing only by a nonzero
+constant factor require one inverse factor. The optional
+`--singular` mode implements these changes over the rationals.
+The calibration checks its basis against SymPy on small exact
+examples, including an example that reduces the product before
+adjoining its inverse.
+
+After sixth order, a univariate equation with no rational root
+excludes a normalized integral exponent tuple. A semidefinite
+quadratic also gives linear equations. Write it as
+\((x,1)^{\mathsf T}D(x,1)\) with a symmetric rational matrix
+\(D\). If \(D\) or \(-D\) is positive semidefinite, a real
+zero satisfies \(D(x,1)^{\mathsf T}=0\). The replay adds the
+nonzero rows of this equation and checks the strengthened
+rational ideal. The argument applies to real zeros, so it
+also applies to the rational projective exponent coordinates.
+
+At twenty-four syllables, the stopped computation excluded
+14,133 of the 14,424 circulation lattices. For the lattice
+indexed 116 of the zero-based circulation output, the exact
+sixth-order basis includes \(e_3^2-e_3/3+2/3\), of discriminant
+\(-23/9\). Both rational basis engines reproduced the exclusion.
+The computation leaves 291 lattices unclassified.
+
+At twenty-five syllables, the recorded sixth-order basis for
+lattice 267 contains
+\[
+ e_3^2-e_3e_6/3+2e_3+2e_6^2/3-e_6/3+1
+    =(e_3+1-e_6/6)^2+23e_6^2/36 .
+\]
+Its vanishing forces \(e_6=0\) and \(e_3=-1\). Another
+recorded basis equation is \(9/4\) plus a polynomial
+divisible by \(e_6^2\). Hence these equations also exclude
+the lattice. This short exclusion uses the recorded basis
+and makes no claim about the other twenty-five-syllable cases.
+
+~~~sh
+python3 -B notes/capped-cap-weight-jets.py --singular
+~~~

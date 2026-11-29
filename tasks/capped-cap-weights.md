@@ -42,5 +42,14 @@ the direct sixth-order deletion and Laurent tests. The four
 sixth-order exclusions were also reproduced from the independent
 deletion solver's exponent bases.
 
+The combined rational basis calculation and final root tests
+give shorter checks of individual lattices. The stopped
+twenty-four-syllable computation excludes 14,133 of 14,424
+lattices. A univariate negative discriminant excludes its
+first sixth-order survivor. A sum of two squares rules out
+one recorded twenty-five-syllable basis. The exact checks
+reproduced the univariate exclusion in both engines and
+checked the latter contradiction from the recorded equations.
+
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created
