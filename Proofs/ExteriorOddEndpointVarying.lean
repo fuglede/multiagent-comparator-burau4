@@ -128,7 +128,7 @@ theorem varying_raw_ne_one (b : ℕ) (intervals : List (ℕ × ℕ))
 def varyingTurns (intervals : List (ℕ × ℕ)) : List (ℕ × Bool) :=
   intervals.flatMap fun p => runTurns p.1 p.2
 
-private theorem varyingTurns_matrix (intervals : List (ℕ × ℕ)) :
+theorem varyingTurns_matrix (intervals : List (ℕ × ℕ)) :
     ((varyingTurns intervals).map signedBlockMatrix).prod =
       (intervals.map (fun x => run x.1 x.2)).prod := by
   induction intervals with
