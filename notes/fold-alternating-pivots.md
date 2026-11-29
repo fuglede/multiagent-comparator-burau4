@@ -373,6 +373,79 @@ patterns for the triple. The unit contributes at
 most one to the first correction. This excludes
 the final arrangement.
 
+## Runs of eligible exponents at arbitrary length
+
+Partition the interior positions with \(u_j\ge2\) into maximal
+consecutive runs \(C\). For each run let \(M_C\) be its maximal
+independent weight and put
+\[
+Z_C=z^{M_C}\sum_{J\subseteq C\text{ independent}}\prod_{j\in J}\eta_j.
+\]
+Let \(\nu_C\) be the order of \(Z_C\) at \(z=0\), assuming it is
+finite. For any position \(i\), let \(L_i\) be the sum of these
+orders for the distinct runs containing \(i-1\) or \(i+1\).
+
+The all-active term times the product of the run sums gives the
+first nonzero Laurent coefficient if both of the following hold.
+
+- For every interior position \(j\) with \(u_j<2\), require
+  \(L_j<2-u_j+\max(-u_j,0)\).
+- For every position \(i\) with both neighbors in the interior,
+  require \(L_i<4+\lvert u_i\rvert\).
+
+To prove this, expand the exact correction factors over their
+selected centers \(D\), and group inactive choices by their
+selected ineligible positions \(I\). Fix \(I,D\). Each selected
+ineligible position forbids its neighbors. A selected center
+requires both neighbors to be inactive, which also forces the
+center to be active. After removing incompatible choices, the
+remaining eligible choices factor by their runs. A run with no
+neighbor of \(I\) or \(D\) retains its full sum \(Z_C\). Every
+constrained run has order at least zero after multiplication by
+\(z^{M_C}\), since its independent choices all have weight at
+most \(M_C\).
+
+The exact orders of a selected ineligible factor and a selected
+correction are \(2-u_j+\max(-u_j,0)\) and \(4+\lvert u_i\rvert\),
+respectively. Their sum exceeds the total loss from all
+constrained runs whenever \(I\cup D\) is nonempty, by the two
+inequalities. The term for empty \(I,D\) contributes the product
+of the \(Z_C\) at order \(\sum_C\nu_C\). Thus the highest Laurent
+degree is
+\[
+2N+\sum_j\max(-u_j,0)+\sum_C(M_C-\nu_C),
+\]
+and its leading coefficient has absolute value the product of
+the absolute leading coefficients of the \(Z_C\).
+
+In particular, with no positive interior units, the hypotheses
+hold if each run has order at most one. The component argument
+above gives this for all runs of size at most four. It also
+holds for an arbitrary-length run of a single exponent. For
+a constant exponent larger than two, the size of every
+maximizing subset is the same, so their signs agree.
+For a run of twos let
+\(I_n(x)=\sum_{J\subseteq\{1,\ldots,n\}\text{ independent}}x^{|J|}\).
+Modulo \(z^2\) its normalized sum equals \(I_n(-1+2z)\).
+The recurrence \(I_n=I_{n-1}+xI_{n-2}\), starting with
+\(1,1+x\), gives \(I_n(-1)=0\) exactly when \(n=3k+1\).
+The differentiated recurrence gives
+\(I_{3k+1}'(-1)=(-1)^k(k+1)\), so every such zero has order
+one. This excludes the family even when the number and
+lengths of the constant runs are unbounded. Inversion gives
+the corresponding negative-side criterion.
+
+The replay computes the first two normalized coefficients in
+each run by recurrence, predicts the Laurent degree and the
+coefficient magnitude, and checks them against original Artin
+multiplication. The cases include adjacent runs separated by
+only one negative exponent and unit exponents adjacent only
+to runs of order zero.
+
+```sh
+python3 -B notes/fold-alternating-component-terms.py
+```
+
 ## Quadratic coefficient and simultaneous cancellation
 
 Use \(t=-e^x\) and conjugate the matrices to the basis whose

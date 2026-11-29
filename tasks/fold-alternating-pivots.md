@@ -52,5 +52,11 @@ Three eligible positions and at most one matching unit
 position also force a nonzero pairing at arbitrary length.
 The replay includes 180 instances of this case.
 
+A local valuation bound separates the contributions of arbitrarily
+many runs of eligible exponents. With no positive interior units
+it applies when each run has size at most four or a single constant
+exponent. The exact replay checks the degree and coefficient
+magnitude on 338 original Artin matrix products.
+
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created
