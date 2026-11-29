@@ -113,6 +113,12 @@ private theorem closure_eq_even : H = even := by
     have h : parity w = 1 := hw
     simpa [h, representative_one] using schreier w 1
 
+/-- The five Schreier generators of the even folding subgroup. -/
+theorem folding_basis_closure :
+    Subgroup.closure (Set.range (![a * a, b * a * b⁻¹ * a⁻¹, b * b,
+      a * b * a * b⁻¹, a * b * b * a⁻¹] : Fin 5 → F)) = even :=
+  closure_eq_even
+
 private abbrev Exponents := Multiplicative (ℤ × ℤ)
 private abbrev ZMatrix := Matrix (Fin 3) (Fin 3) ℤ
 private abbrev D := DualNumber ℤ
