@@ -44,5 +44,12 @@ a divisor larger than the outside-pivot count minus two.
 The expanded replay checks the determining quintic values,
 the reversed-height symmetry, and 75 common-divisor cases.
 
+Comparing both Laurent extremes leaves five forms for six
+outside pivots with arbitrary signed exponents. The second
+replay verifies exact rational ideal membership for all five
+forms and checks the jet polynomials at 1,050 original Artin
+products. This excludes all six-pivot outside-height cases.
+[Elimination and replay](../notes/fold-six-outside-pivots.md)
+
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

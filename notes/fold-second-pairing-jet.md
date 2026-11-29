@@ -201,7 +201,6 @@ its heights, and negating its exponents preserves
 entry \((0,1)\). Thus a zero total at height minus one
 also excludes a zero pairing. Plane reflection again
 gives the \(e=-1\) case.
-[Active-plane matrices](fold-alternating-pivots.md)
 
 ## An exclusion from a common exponent divisor
 
@@ -258,6 +257,8 @@ The quotient of degree \(k-2<d\) cannot vanish at
 \(P(\lambda)\), and neither can \(P(\lambda)(1-P(\lambda))\).
 The reflection used above transports the conclusion
 to heights \(-2,-1,0\) at \(e=-1\).
+
+[Exact elimination for all six outside pivots](fold-six-outside-pivots.md)
 
 The formulas and the exclusions are paper deductions.
 The replay checks 360 arbitrary signed-height pairings
