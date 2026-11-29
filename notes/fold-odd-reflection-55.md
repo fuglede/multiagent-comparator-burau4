@@ -1,10 +1,14 @@
 # Odd reflection words at cyclic length 55
 
-The length-55 run partitions the canonical necklaces into
-65,536 depth-sixteen shards. The independent Burnside count is
-109,178,172,784,765. It uses the two centered height moments
+The length-55 run completed all 65,536 depth-sixteen
+shards and matched the independent count of
+109,178,172,784,765 canonical necklaces. It uses the two centered height moments
 and trace one at \(t=-2\) in \(\mathbb F_{2147483647}\).
-The enumeration and exact survivor replay are in progress.
+Fifty words survived. All had nonconstant integral Laurent
+traces with 28 to 53 terms and nonidentity squares under
+independent original Artin multiplication.
+[Nonempty shards and survivors](fold-odd-reflection-sweep/length55.tsv)
+A dash in the candidate column marks an empty survivor list.
 
 The suffix index covers the last twenty turns. Independent
 prefix workers share one read-only index. Their outputs carry

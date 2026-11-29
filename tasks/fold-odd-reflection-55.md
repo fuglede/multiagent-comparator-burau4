@@ -27,7 +27,9 @@ Use the centered moments and a shared in-memory suffix index.
 The shared index, the two-field check, and the small resume test
 passed calibration. The run restarted with the widened counting
 buffer after an independent correction of the first 235 shards.
-The full enumeration and exact replay are in progress.
+It completed all 65,536 shards and matched Burnside's total of
+109,178,172,784,765. All 50 survivors failed the exact Laurent
+and original Artin replay. This is a bounded exact computation.
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created
