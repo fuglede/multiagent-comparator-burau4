@@ -80,13 +80,17 @@ the exact cabled transport test applies to the trial axes.
 | 10 | 1,444 | 1,194 | 172 | 78 | 12 |
 | 11 | 2,058 | 1,720 | 280 | 66 | 22 |
 | 12 | 2,596 | 2,150 | 384 | 74 | 20 |
+| 13 | 3,098 | 2,610 | 430 | 58 | 18 |
+| 14 | 4,116 | 3,496 | 516 | 108 | 28 |
+| 15 | 5,046 | 4,320 | 636 | 94 | 30 |
+| 16 | 5,620 | 4,784 | 778 | 62 | 20 |
 
-Every exact transport through twelve crossings yields a trivial
+Every exact transport through sixteen crossings yields a trivial
 commutator. The two-adic orbit test resolves every trial in this
 range. The topology is a paper argument and the matrices and
 orbit comparisons are exact computations.
 
 ~~~sh
 # Requires SymPy for the norm factorization.
-python3 -B notes/arc-ribbon-models.py 1 12
+python3 -B notes/arc-ribbon-models.py 1 16
 ~~~
