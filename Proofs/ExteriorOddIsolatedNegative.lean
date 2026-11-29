@@ -159,6 +159,17 @@ theorem ConeCertificate.ne_one {z : ℚˣ} {b : ℕ} {intervals : List (ℕ × �
   apply hq.ne_one_of_coordinate hz
   simpa only [Matrix.cons_val_zero, abs_one, mul_one] using hlt
 
+theorem ConeCertificate.fold_ne_one_of_rotation {z : ℚˣ} {b : ℕ}
+    {intervals : List (ℕ × ℕ)} (h : ConeCertificate z b b intervals)
+    (hz : |(z : ℚ)| = radius) (hne : intervals ≠ [])
+    (x : SignedSyllable) (xs : List SignedSyllable)
+    (ha : ((x::xs)++[x]).IsChain (fun a b => a.generator ≠ b.generator))
+    (hturns : List.IsRotated (signedSyllableTurns x xs x) (varyingTurns intervals)) :
+    rho (foldFree (signedSyllableWord (x::xs))) ≠ 1 := by
+  apply fold_ne_one_of_turn_rotation x xs ha _ hturns
+  rw [varyingTurns_matrix]
+  exact h.ne_one hz hne
+
 private theorem prepend_growth {q p : QMatrix} {e d : ℕ}
     (hq : ∀ w, symmetricCone w → symmetricCone (q *ᵥ w) ∧
       radius^e * |w 0| < |(q *ᵥ w) 0|)
@@ -226,10 +237,8 @@ theorem isolatedNegative_fold_ne_one_of_rotation (z : ℚˣ) (hz : |(z : ℚ)|=(
     (b : ℕ) (intervals : List (ℕ × ℕ)) (hne : intervals ≠ [])
     (h : IsolatedNegativeProfile b intervals b)
     (hturns : List.IsRotated (signedSyllableTurns x xs x) (varyingTurns intervals)) :
-    rho (foldFree (signedSyllableWord (x::xs))) ≠ 1 := by
-  apply fold_ne_one_of_turn_rotation x xs ha _ hturns
-  rw [varyingTurns_matrix]
-  exact isolatedNegative_raw_ne_one z hz b intervals hne h
+    rho (foldFree (signedSyllableWord (x::xs))) ≠ 1 :=
+  (isolated_profile_at_point z hz h).fold_ne_one_of_rotation hz hne x xs ha hturns
 
 end
 

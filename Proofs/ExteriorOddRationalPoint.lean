@@ -226,6 +226,36 @@ theorem pointTransfer_centered_bounds {z : ℚ} (hz : |z| = (1/10 : ℚ)) (r : �
   rw [show a = etaAt z k*w 0+(-vLoss z k)*w 2 by dsimp [a]; ring]
   exact ⟨ha₀,ha₁,hb₀,hb₁,rfl⟩
 
+/-- Signed estimates for a nonnegative first coordinate in the symmetric cone. -/
+theorem signed_centered_transfer_bounds {z : ℚ} (hz : |z| = (1/10 : ℚ)) (r : ℚ) (k : ℕ)
+    (w : Vector) (hu : 0 ≤ w 0) (hv : |w 2| ≤ 2*w 0) :
+    let out := pointTransfer z r k *ᵥ w
+    (171/200 : ℚ)*w 0 ≤ out 0-r*w 1 ∧ out 0-r*w 1 ≤ (229/200 : ℚ)*w 0 ∧
+    (873/1000 : ℚ)*w 0 ≤ out 1 ∧ |out 1| ≤ (1127/1000 : ℚ)*w 0 ∧
+    out 2 = r*w 1 := by
+  have hcross (p : ℕ) : |z^p*z^(3*k)*w 2| ≤ radius^p*|w 2| := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_right (point_power_bound hz p k) (abs_nonneg _)
+  have hc : |vLoss z k*w 2| ≤ (1/100 : ℚ)*|w 2| := by
+    simpa only [vLoss, show radius^2 = (1/100 : ℚ) by norm_num] using hcross 2
+  have hg : |vGain z k*w 2| ≤ (1/1000 : ℚ)*|w 2| := by
+    simpa only [vGain, show radius^3 = (1/1000 : ℚ) by norm_num] using hcross 3
+  obtain ⟨hη₀,hη₁⟩ := eta_bounds hz k
+  obtain ⟨hξ₀,hξ₁⟩ := xi_bounds hz k
+  obtain ⟨hc₀,hc₁⟩ := abs_le.mp hc
+  have hg₀ := (abs_le.mp hg).1
+  have hY := abs_add_le (xiAt z k*w 0) (vGain z k*w 2)
+  rw [abs_of_nonneg (mul_nonneg (by linarith only [hξ₀]) hu)] at hY
+  dsimp only
+  rw [transfer_mulVec]
+  change _ ≤ etaAt z k*w 0+r*w 1-vLoss z k*w 2-r*w 1 ∧
+    etaAt z k*w 0+r*w 1-vLoss z k*w 2-r*w 1 ≤ _ ∧
+    _ ≤ xiAt z k*w 0+vGain z k*w 2 ∧ |xiAt z k*w 0+vGain z k*w 2| ≤ _ ∧ r*w 1 = r*w 1
+  exact ⟨by linarith only [mul_le_mul_of_nonneg_right hη₀ hu,hc₁,hv],
+    by linarith only [mul_le_mul_of_nonneg_right hη₁ hu,hc₀,hv],
+    by linarith only [mul_le_mul_of_nonneg_right hξ₀ hu,hg₀,hv],
+    by linarith only [hY,mul_le_mul_of_nonneg_right hξ₁ hu,hg,hv], rfl⟩
+
 /-- Bounds for the symmetric cone in which the third absolute coordinate
 is at most twice the first. -/
 theorem centered_transfer_bounds {z : ℚ} (hz : |z|=(1/10 : ℚ)) (r : ℚ) (k : ℕ)
@@ -483,6 +513,20 @@ theorem rationalPoint_fold_ne_one_of_rotation (z : ℚˣ) (hz : |(z : ℚ)|=(1/1
   apply fold_ne_one_of_turn_rotation x xs ha _ hturns
   rw [varyingTurns_matrix]
   exact rationalPoint_raw_ne_one z hz hstep b intervals hne h
+
+/-- At the negative point, a block with costs `1, -2, -2` and opposite
+large couplings can send an input from the symmetric cone to a vector
+with zero first coordinate. -/
+theorem oppositeEqualBlock_zero_first :
+    ∃ w : Vector, 0 < |w 0| ∧ |w 1| ≤ 2*|w 0| ∧ |w 2| ≤ 2*|w 0| ∧
+      let a := pointTransfer (-radius) (pointCoupling (-radius) 0 0 0) 0 *ᵥ w
+      let b := pointTransfer (-radius) (pointCoupling (-radius) 0 3 0) 0 *ᵥ a
+      let c := pointTransfer (-radius) (pointCoupling (-radius) 3 9 1) 1 *ᵥ b
+      c 0 = 0 := by
+  refine ⟨![1,2587152369/11220877900,0],?_⟩
+  simp only [transfer_mulVec]
+  norm_num [pointCoupling,magnitudeSign,incomingCost,
+    etaAt,xiAt,normalized,atPoint,vLoss,vGain,eta,xi,row]
 
 end
 
