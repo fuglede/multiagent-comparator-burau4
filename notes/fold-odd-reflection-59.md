@@ -23,7 +23,11 @@ shards at width 24 covered 11,342,151,511,543 words
 with no modular survivors. The complete run uses the
 same manifest and extends that pilot.
 
-The full run and final Laurent checking are pending.
+The full run is in progress.
+At a later checkpoint, 630 prefix shards covered
+368,104,041,473,375 words. The eight recorded field
+survivors all had nonconstant integral traces and
+nonidentity original Artin squares.
 
 ```sh
 src=notes/fold-odd-reflection-sweep
