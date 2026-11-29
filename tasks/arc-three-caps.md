@@ -45,7 +45,7 @@ The cabled stabilizer excludes a face incident to both
 endpoints at every crossing count. The smaller companion
 pair must have three monomial-shifted profiles with gaps
 three, two, and two. The exact replay excludes those
-profiles through 260 companion crossings.
+profiles through 440 companion crossings.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created

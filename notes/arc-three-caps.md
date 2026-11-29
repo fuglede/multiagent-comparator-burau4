@@ -183,10 +183,10 @@ bound excludes original examples whose endpoint gap
 distance is within that bound, regardless of their total
 intersection count.
 
-Through 260 crossings the replay checks 251,417,720
+Through 440 crossings the replay checks 2,057,874,364
 connected oriented tripod diagrams for the companion
-condition. There are 40,596 with the required capped
-absolute values. Of these, 864 have the prescribed
+condition. There are 180,252 with the required capped
+absolute values. Of these, 2,512 have the prescribed
 peripheral arm word. Every diagram with the required
 capped values fails the full Laurent profiles.
 The capped and full-profile counts agree with the independent
@@ -475,7 +475,7 @@ arithmetic.
 ~~~sh
 c++ -O3 -std=c++17 notes/arc-three-caps.cpp -o /tmp/arc-three-caps
 /tmp/arc-three-caps 2 490
-/tmp/arc-three-caps --companion 2 260
+/tmp/arc-three-caps --companion 2 440
 python3 -B notes/arc-cap-change.py 1 1 1 0
 python3 -B notes/arc-cap-change.py 4 4 8 0
 python3 -B notes/arc-cap-change.py 8 8 16 1
