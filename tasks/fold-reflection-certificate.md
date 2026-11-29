@@ -31,7 +31,19 @@ group. Its reduction is checked before transfer to the challenge.
   target statement and verify the permitted axioms.
 
 ## Outcome
-<!-- Record what was learned, its evidence, and any follow-up tasks. -->
+Lean verifies the three reflection conventions, the decoding
+and nontriviality of a cyclically reduced square, and the
+existential transfer to the type of `Challenge.unfaithful`.
+The independent kernel checker passed. The four theorem
+axiom audits reported only `propext`, `Classical.choice`,
+and `Quot.sound`.
+
+The finite exact replay compares the normalized and original
+Artin matrices for all 2,046 cyclically reduced lists of
+lengths two through ten. It checks that their decodings are
+nonempty and freely reduced. A witness at any length can
+use the checked transfer once its integral square identity
+has been established.
 
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
