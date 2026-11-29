@@ -32,12 +32,14 @@ handles any pair that survives.
 | 6, unpruned | 1,457 | 179 | 179 |
 | 15 | 25,509,168 | 26 | 0 |
 | 21 | 18,596,183,472 | 8,702,112 | 0 |
+| 22 | 55,788,550,416 | 204,054,263 | 0 |
 
 The radius-six run reproduced the same 179 pairs as the
 existing disk partitioner. Exact normalization and the original
 Artin check classified them as trivial peripheral collisions.
-The radius-21 counts matched an independent integer recurrence
-for each of the 925 exponent groups.
+An independent integer recurrence matched every exponent group
+at radii 21 and 22. The latter has 1,013 groups.
+[Radius-22 group census](fold-row-exponent-radius22.txt)
 
 At radius 22 the large exponent groups fit within the shared
 six-gigabyte record budget by sorting their records in place.
@@ -47,13 +49,13 @@ sort distributes records by their most significant byte
 within each range, then sorts smaller ranges directly. This
 keeps equal fingerprints together. Forcing the new sort
 through its byte partitions reproduced the 179 exact
-radius-six calibration pairs. The radius-22 sweep uses the
-earlier in-place comparison sort and remains in progress.
+radius-six calibration pairs. The completed radius-22 run used
+the earlier in-place comparison sort.
 
 The exact bounded computation excludes all nonperipheral
-projective row stabilizers through folding length 42. The
+projective row stabilizers through folding length 44. The
 checked parity and peripheral-power criteria then exclude
-nonidentity kernel words through folding length 43.
+nonidentity kernel words through folding length 45.
 
 ```sh
 c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread notes/fold-row-area.cpp -o /tmp/burau-row
@@ -61,4 +63,7 @@ c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread notes/fold-row-area.cpp -o 
 python3 -B notes/fold-row-area.py /tmp/burau-row-pairs-6.txt --radius 6
 /tmp/burau-row 21 exponents 6 > /tmp/burau-row-pairs-21.txt 2> /tmp/burau-row-counts-21.txt
 python3 -B notes/fold-projective-row.py /tmp/burau-row-pairs-21.txt --expected 0
+/tmp/burau-row 22 exponents 6 > /tmp/burau-row-pairs-22.txt 2> /tmp/burau-row-counts-22.txt
+python3 -B notes/fold-row-area.py /tmp/burau-row-pairs-22.txt --radius 22 --census /tmp/burau-row-counts-22.txt
+python3 -B notes/fold-projective-row.py /tmp/burau-row-pairs-22.txt --expected 0
 ```

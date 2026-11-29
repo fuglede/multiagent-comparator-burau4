@@ -33,5 +33,13 @@ reduction then excludes integral kernel words through folding
 length 43. The finite separation result is external exact
 computation.
 
+Radius 22 completed all 55,788,550,416 canonical rows in
+1,013 signed exponent groups. The independent breadth-first
+recurrence agrees with every group and with the complete
+total. There are 204,054,263 fingerprint pairs and
+no pairs surviving the second field. With the checked
+parity and peripheral-power reductions, this excludes
+integral kernel words through folding length 45.
+
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created
