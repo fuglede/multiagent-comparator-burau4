@@ -40,6 +40,11 @@ through two. No word survived. Full coverage is pending.
 Six-byte records retain the same exact full-cubic test.
 Both width-22 and width-26 calibrations passed after this
 change.
+The first 32 prefix shards at cutoff heights minus five through
+five covered 74,407,088,158,959 canonical words and emitted no
+survivors. The narrower pilot falls within this prefix and height
+range. Full coverage remains pending.
+
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: added sixth-root derivative tests

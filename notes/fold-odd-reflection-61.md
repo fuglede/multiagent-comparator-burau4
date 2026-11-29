@@ -148,6 +148,13 @@ restricted to cutoff heights \([-2,2]\), covered
 10,838,009,345,605 canonical words. They emitted no
 survivors at \(t=-2\) modulo 2147483647. This is
 partial coverage of both the prefix and height ranges.
+The six-byte pilot then covered \(74{,}407{,}088{,}158{,}959\)
+canonical words for the first 32 depth-seventeen shards and
+cutoff heights from minus five through five. None survived.
+The complete length-61 necklace count is 6,300,117,511,512,825.
+The two pilots overlap. The larger pilot counts are recorded
+by prefix. [Length-61 pilot census](fold-odd-reflection-sweep/length61-central-pilot.tsv)
+
 
 ```sh
 src=notes/fold-odd-reflection-sweep
@@ -155,4 +162,5 @@ c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=24
 python3 -B "$src/verify_sweep.py" /tmp/reflection-sweep --wide-index 24 --necklaces --moments --height-residue --indexed --parameter 2147483645 --prime 2147483647
 c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=26 "$src/reflection_sweep.cpp" -o /tmp/reflection-sweep-26
 python3 -B "$src/run_necklace_batches.py" /tmp/reflection-sweep-26 61 /tmp/reflection-length61 --prefix-depth 17 --left-height -2 2 --jobs 8 --limit 8 --parameter 2147483645 --prime 2147483647 --moments --indexed --shared-index
+python3 -B "$src/run_necklace_batches.py" /tmp/reflection-sweep-26 61 /tmp/reflection-length61-central --prefix-depth 17 --left-height -5 5 --jobs 6 --limit 32 --parameter 2147483645 --prime 2147483647 --moments --indexed --shared-index
 ```
