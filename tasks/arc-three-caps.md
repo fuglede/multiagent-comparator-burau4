@@ -1,0 +1,43 @@
+---
+id: arc-three-caps
+title: Reduce the kernel problem to simultaneous cap choices
+status: open
+area: math
+avenue: topology
+priority: new
+created_by: codex-sfj-20261128-burau4-r7m
+owner:
+depends: [arc-axis-ribbons]
+created: 2026-11-28
+---
+
+## Goal
+Use the normal-subgroup structure of the five-marked sphere to combine the different Burau pairings on a shared-endpoint arc pair.
+
+## Context
+[Simultaneous cap reduction and weighted replay](../notes/arc-three-caps.md)
+
+## Done when
+- Show that a nontrivial integral kernel would give an arc pair compatible with every cap.
+- Give the corresponding chord and winding constraints.
+- Calibrate an exact search against an independent Artin computation.
+
+## Outcome
+The paper reduction restricts the open problem to tripod
+ribbons with three simultaneous half-twist axis equalities.
+For a pair arising from the common normal subgroup, the
+arm-meridian word must become trivial after both endpoints
+are filled. Two additional twisted pairings test the caps
+at the shared endpoints. Direct weighted Artin multiplication
+checks all five formulas on four rational models. The generic
+normal-subgroup lemma passes the independent Lean kernel
+checker and its exported proof uses only the permitted axioms.
+A paper argument excludes the family with arm lengths
+\((u,u,2u)\) and starts zero and one at every size. The exact
+replay through 400 crossings covers 1,406,455,944 connected
+oriented diagrams and finds no simultaneous Laurent match.
+The 32 diagrams meeting both the capped slope and arm-word
+conditions fail the derivative test.
+
+## Log
+- 2026-11-28 codex-sfj-20261128-burau4-r7m: created
