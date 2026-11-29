@@ -55,6 +55,20 @@ def check_coefficients():
                 assert coefficient(left, d+1) == coefficient(right, d)
 
 
+def cancel_pivot(matrix, through, d):
+    # Build an input with Y=1 and W=d*t whose output X vanishes through the requested degree.
+    pivot = matrix[0][0]
+    sign = pivot[0]
+    assert sign in (-1, 1)
+    W = monomial(1, d)
+    tail = add(matrix[0][1], multiply(W, matrix[0][2]))
+    X = {}
+    for n in range(through+1):
+        higher = sum(c*X.get(n-k, 0) for k, c in pivot.items() if k)
+        X[n] = -sign*(tail.get(n, 0)+higher)
+    return mat(({n: c for n, c in X.items() if c},), (1,), (W,))
+
+
 def check_word(blocks):
     scaled, jets, N = [], [], 0
     for i, (kind, m) in enumerate(blocks):
@@ -85,13 +99,7 @@ def check_word(blocks):
 
     collision = coefficient(jet, 0)[0][0] == 0
     for d in (0, 1):
-        # Cancel the pivot through degree 3N+1 with inputs Y=1 and W=d*t.
-        W = monomial(1, d)
-        tail = add(matrix[0][1], multiply(W, matrix[0][2]))
-        X = {}
-        for n in range(3*N+2):
-            X[n] = -tail.get(n, 0)-sum(c*X.get(n-k, 0) for k, c in pivot.items() if k)
-        v = mat(({n: c for n, c in X.items() if c},), (1,), (W,))
+        v = cancel_pivot(matrix, 3*N+1, d)
         output = product(inverse_change, matrix, v)
         if collision:
             recovered = product(P, output)
@@ -107,6 +115,43 @@ def check_word(blocks):
     return collision
 
 
+def check_ends():
+    start = product(A_J, B)
+    finish = product(B, B, A_J)
+    for d in (0, 1):
+        output = product(start, cancel_pivot(start, 5, d))
+        assert coefficient(output, 4) == ((0,), (0,), (1,))
+        assert coefficient(output, 5)[1] == (0,)
+
+    cases = (
+        (product(B, A_J), 4),
+        (product(A_J, B, B), 8),
+        (finish, 7),
+        (product(finish, B, B), 14),
+        (product(finish, B, start), 14),
+    )
+    for matrix, loss in cases:
+        for d in (0, 1):
+            v = cancel_pivot(matrix, loss, d)
+            output = product(inverse_change, matrix, v)
+            assert pair_loss(output) == loss
+            assert all(n >= loss-1 for n in output[2][0])
+
+
+def check_interior_obstruction():
+    seed = mat((1,), (0,), (0,))
+    v = base['shift'](product(F, change, P, seed), -1)
+    assert coefficient(v, 0) == ((0,), (-1,), (0,))
+    assert coefficient(v, 1)[2] == (0,)
+
+    matrix = product(A_J, B, A_J)
+    output = product(matrix, v)
+    columns = tuple((pivot_row[0], output_row[0]) for pivot_row, output_row in zip(matrix, output))
+    residual = tuple((column_residual(columns, row, 1),) for row in (1, 2))
+    assert coefficient(residual, 5) == ((0,), (-1,))
+    assert coefficient(residual, 6)[0] == (-1,)
+
+
 if __name__ == '__main__':
     check_coefficients()
     M = ('square', 0)
@@ -116,4 +161,6 @@ if __name__ == '__main__':
     assert check_word((('weighted pair', 0),))
     assert not check_word((('weighted pair', 0), M))
     assert not check_word((('weighted pair', 1), ('unit pair', 1)))
-    print('Checked the three residual jets and mixed recovery with all final operator types.')
+    check_ends()
+    check_interior_obstruction()
+    print('Checked the residual jets, mixed recovery, and the unpaired unit tests.')

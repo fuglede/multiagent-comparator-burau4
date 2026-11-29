@@ -82,23 +82,37 @@ theorem ResidualJet.area_le_foldl (steps : List (ResidualJet → ResidualJet))
     exact (h f (by simp) v).trans
       (ih (fun g hg => h g (List.mem_cons_of_mem f hg)) (f v))
 
+/-- The residual jet of a single negative unit turn after extracting one power of t. -/
+@[expose] def ResidualJet.unitStep (v : ResidualJet) : ResidualJet :=
+  ⟨0, v.y₀ + v.w₀, v.y₀, v.y₁ - v.w₀⟩
+
+theorem ResidualJet.area_unitStep_of_opposite (v : ResidualJet)
+    (h : v.y₀ + v.w₀ = 0) : v.unitStep.area = v.y₀ ^ 2 := by
+  simp [ResidualJet.area, ResidualJet.unitStep, h]
+
+/-- Nonnegative area prevents the cancellation at a zero first constant. -/
+theorem ResidualJet.recovery_ne_zero_of_area (v : ResidualJet) (hy : v.y₀ = 0)
+    (hw : v.w₀ ≠ 0) (ha : 0 ≤ v.area) : v.y₁ - v.w₀ ≠ 0 := by
+  intro zero
+  have hw₁ : v.y₁ = v.w₀ := sub_eq_zero.mp zero
+  have hr : v.area = -(v.w₀ ^ 2) := by simp [ResidualJet.area, hy, hw₁]; ring
+  rw [hr] at ha
+  exact (not_le_of_gt (sq_pos_of_ne_zero hw)) (neg_nonneg.mp ha)
+
 /-- A collision in the constant pair leaves a nonzero linear recovery coefficient. -/
 theorem ResidualJet.recovery_ne_zero (v : ResidualJet) (c k d : ℤ)
     (hd : d = 0 ∨ d = c) (hy : v.y₀ = 0)
     (hw : v.w₀ ≠ 0) (ha : (⟨c, k, 0, d⟩ : ResidualJet).area ≤ v.area) :
     v.y₁ - v.w₀ ≠ 0 := by
-  intro zero
-  have hw₁ : v.y₁ = v.w₀ := sub_eq_zero.mp zero
+  apply v.recovery_ne_zero_of_area hy hw
   have hcd : 0 ≤ c * d := by
     rcases hd with h | h
     · simp [h]
     · rw [h]
       exact mul_self_nonneg c
-  have hb : 0 ≤ -(v.w₀ ^ 2) := calc
+  calc
     _ ≤ 2 * (c * d) := mul_nonneg (by decide) hcd
     _ = (⟨c, k, 0, d⟩ : ResidualJet).area := by simp [ResidualJet.area]
     _ ≤ v.area := ha
-    _ = _ := by simp [ResidualJet.area, hy, hw₁]; ring
-  exact (not_le_of_gt (sq_pos_of_ne_zero hw)) (neg_nonneg.mp hb)
 
 end Burau4.ExteriorSquareRuns

@@ -34,5 +34,13 @@ Lean verifies all three area inequalities and the recovery conclusion.
 The exact replay checks the moving residual jets for both values of
 the incoming pivot constant and for each final operator type.
 
+The paper proof also allows an unpaired unit at the start after
+\(3m+1\) squares in action order, or at the finish before a square
+run in either of the stated residue classes. A terminal run of length
+\(3m+2\) works for both constant-pair cases. Lean verifies the
+starting area, and the Laurent replay checks the endpoint formulas.
+The replay gives a reachable interior \(JMJ\) example whose area
+decreases, so the same inequality alone does not cover all runs.
+
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created

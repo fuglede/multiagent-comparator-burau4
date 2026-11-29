@@ -250,13 +250,94 @@ valuation is at most two in this case, and its scale
 is at least six. This proves strict drop from the seed
 also for these blocks.
 
+## An unpaired unit next to either end
+
+A core may also start in action order with \(JM^p\) for
+\(p\equiv1\pmod3\), or finish with \(M^nJ\) under the
+conditions below. Either extension, or both, can be
+used with an empty middle product. The full core must
+be nonempty.
+
+For the starting segment \(JM^p\), the residual after
+extracting \(t^{3p+1}\) agrees with \(L E^p\) through degree
+one. The constant residual from the positive padding is \((c,0)\)
+when the first pivot coordinate vanishes at zero.
+The \(E^p\) part maps this constant to
+\(\pm(c,-c)\). Multiplication by \(L\) then leaves a
+nonzero constant on the second coordinate and zero
+first linear coefficient. The resulting area is \(c^2\).
+It can therefore be used as input to the same area
+argument for all the middle blocks. In the budget, add
+\(p\) to \(N\) and use the second column of \(D_0(V)\)
+for the first and second constants. Indeed the starting
+segment adds \(2p+1\) to the scaled cost and \(3p+1\)
+to the extracted residual exponent, so their
+difference increases by \(p\).
+
+For a finishing segment \(M^nJ\), let \((y,w)\) be the
+constant pair of the residual immediately before this
+segment, with the common powers of \(t\) removed.
+The zero or nonzero condition on \(y\) is determined
+by the applicable column of \(D_0(V)\).
+After extracting the additional power \(t^{3n+1}\),
+the segment's matrix agrees with \(E^n L\) through
+degree one.
+
+If \(y\ne0\), application of \(L\) leaves the leading
+pair \((0,y)\). If \(n\equiv1,2\pmod3\), the first
+entry of \(A^n(0,y)^{\mathsf T}\) is nonzero. This
+allows the finishing segment with \(n\) added to the
+padding count of the preceding core. In this case the
+preceding core has a nonzero first residual constant.
+
+If \(y=0\), then \(w\ne0\) and the first linear
+coefficient \(y_1\) differs from \(w\) by the
+nonnegative area inequality. The \(L\) step has zero
+constants and gives linear pair \((w,y_1-w)\).
+For \(n\equiv0\pmod3\) the new first linear coefficient
+is \(\pm w\), and for \(n\equiv2\pmod3\) it is
+\(\pm(y_1-w)\). Both are nonzero. Thus add \(n+1\)
+to the regular budget of the preceding core when
+\(n\equiv0,2\pmod3\) and its first residual constant
+vanishes. No left \(Q\) is needed for this recovery.
+The extra one in the padding count covers the
+common linear factor. In both cases the first pair
+survives at or before the full common residual
+order and \(W=q_WX+R_W\) ensures the same pole bound.
+
+In particular, a finishing \(M^{3m+2}J\) can be used
+after any middle product. When both ends are present,
+the padding counts add. The drop is strict if the
+available count exceeds the stated bound, or from the
+seed when \(U=Q^r\). The seed argument for a starting
+segment uses its first \(B\) in action order to preserve
+the order of \(X\). When the action starts with the
+right-hand unit of a finishing segment, the initial
+\(A_J\) also retains the order of \(X\), which is at most
+one. Its other two output coordinates have at least
+that order, since their matrix entries have positive
+orders. The subsequent unit pivots preserve it.
+
+An interior \(JMJ\) can decrease the area. Its residual
+after extracting \(t^5\) starts with the constant matrix
+\(\left(\begin{smallmatrix}0&0\\1&0\end{smallmatrix}\right)\)
+and first linear row \((1,0)\). Starting with the seed
+after positive padding \(HQ\) gives first residual
+constant \(-1\), second constant zero, and area zero.
+The output has first constant zero, second constant
+\(-1\), and first linear coefficient \(-1\), giving
+area \(-1\). This is a reachable obstruction to applying
+the same monotonicity directly to every interior unit pair.
+
 ## Replay and scope
 
 The Laurent conversion is a paper proof. Lean verifies
 the three area changes, their composition in action order,
-and the nonzero recovery conclusion. The short exact
-checker verifies the scaled residual matrices and sharp
-first-pair recovery with each of the three final operator types.
+the starting area for an unpaired unit, and the nonzero
+recovery conclusion. The short exact checker verifies the
+scaled residual matrices, sharp first-pair recovery with
+each of the three final operator types, and both cases of the
+extra terminal segment.
 
 ~~~sh
 python3 -B notes/exterior-mixed-square-runs.py
