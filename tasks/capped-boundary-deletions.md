@@ -36,11 +36,11 @@ six lattices at thirteen through fifteen syllables are excluded
 by rank and cubic arguments valid for all signed powers. The
 replay matches 2,401 first-three-deletion cases and 97 fourth-
 deletion matrix cases directly. The rank exclusions are paper
-proofs. The separate exact jet replay excludes all 15 lattices
-at sixteen syllables, 16 at seventeen, and 68 at eighteen.
-Two lattices at eighteen syllables require fifth-order equations
-with a separate variable for the nonzero exponent scale.
-Longer words remain open.
+proofs. The exact jet replay excludes all 15 lattices at sixteen
+syllables, 16 at seventeen, 68 at eighteen, 119 at nineteen, and
+372 at twenty. The last three lengths have two, two, and seven
+lattices requiring fifth-order equations with a separate variable
+for the nonzero exponent scale. Longer words remain open.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created

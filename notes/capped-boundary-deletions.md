@@ -156,7 +156,7 @@ Again the two rank-one updates in the first factor have
 independent axes and covectors, and the second factor is a
 reduced two-color word outside the cyclic stabilizer.
 
-## Conditions through degree five at sixteen through eighteen syllables
+## Conditions through degree five at sixteen through twenty syllables
 
 Use the complete associative power series on letters \(X,Y,Z\).
 Write the template product as \(\prod_i\exp(n_i X_{c_i})\).
@@ -204,17 +204,21 @@ The quintic test keeps \(r\) as a variable and saturates by
 | 16 | 396 | 8 | 3 | 4 | 0 |
 | 17 | 677 | 12 | 1 | 3 | 0 |
 | 18 | 1,336 | 39 | 7 | 20 | 2 |
+| 19 | 2,376 | 92 | 2 | 23 | 2 |
+| 20 | 4,624 | 231 | 13 | 121 | 7 |
 
-The rows exhaust the 15, 16, and 68 exponent lattices remaining
-after the first three deletions. Both quintic exclusions have
-color pattern `010101202010101202`. The replay uses exact
+The rows exhaust the 15, 16, 68, 119, and 372 exponent lattices
+remaining after the first three deletions. The two quintic
+exclusions at eighteen have color pattern `010101202010101202`.
+The two at nineteen have pattern `0101010202010101202`.
+The replay uses exact
 rational polynomial arithmetic and checks the coefficient formulas
 against direct Laurent products and free deletion words. The
 quintic fixtures also check a signed normalization of magnitude two.
 
 ~~~sh
 # Requires SymPy for the rational polynomial computations.
-python3 -B notes/capped-boundary-deletion-jets.py 16 18
+python3 -B notes/capped-boundary-deletion-jets.py 16 20
 ~~~
 
 ## Checks
