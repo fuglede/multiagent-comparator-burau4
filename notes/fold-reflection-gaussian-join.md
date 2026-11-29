@@ -83,6 +83,15 @@ other four height slices the disjoint coverage is
 260,179,596,135,921 words.
 [Height-zero extension](fold-odd-reflection-sweep/length61-height-zero-width28-extension.tsv)
 
+The first 128 prefixes at cutoff heights three and minus three
+add 24,803,128,055,012 and 26,691,926,122,649 words. The first
+slice gives zero field hits. The second gives one field hit,
+whose integral trace has coefficient \(-1\) at \(t^{-29}\).
+The direct original matrix multiplication also rejects it.
+The seven disjoint slices now cover 311,674,650,313,582 words.
+[Height-three counts](fold-odd-reflection-sweep/length61-height-three-gaussian28.tsv)
+[Height-minus-three counts](fold-odd-reflection-sweep/length61-height-negative-three-gaussian28.tsv)
+
 ```sh
 src=notes/fold-odd-reflection-sweep
 c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=22 "$src/reflection_sweep.cpp" -o /tmp/reflection-baseline22
@@ -106,6 +115,12 @@ python3 -B "$src/run_necklace_batches.py" /tmp/reflection-gaussian28 61 /tmp/ref
 python3 -B "$src/run_necklace_batches.py" /tmp/reflection-baseline28 61 /tmp/reflection-61-base0 \
   --indexed --moments --shared-index --jobs 6 --prefix-depth 17 --limit 640 \
   --left-height 0 0 --parameter 2147483645 --prime 2147483647
+python3 -B "$src/run_necklace_batches.py" /tmp/reflection-gaussian28 61 /tmp/reflection-61-gaussian3 \
+  --indexed --moments --shared-index --jobs 6 --prefix-depth 17 --limit 128 \
+  --left-height 3 3 --parameter 2147483645 --prime 2147483647
+python3 -B "$src/run_necklace_batches.py" /tmp/reflection-gaussian28 61 /tmp/reflection-61-gaussian-negative-three \
+  --indexed --moments --shared-index --jobs 6 --prefix-depth 17 --limit 128 \
+  --left-height -3 -3 --parameter 2147483645 --prime 2147483647
 ```
 
 The join condition is a paper deduction checked against exact

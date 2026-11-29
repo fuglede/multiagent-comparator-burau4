@@ -36,8 +36,11 @@ At length 61, the first 128 prefixes at cutoff heights one, minus one,
 two, and minus two give zero field survivors in 31,942,967,893,632,
 32,676,040,802,883, 29,024,591,747,370, and 30,403,916,566,360 words,
 respectively. The height-zero slice covers 136,132,079,125,676 words
-with no survivor on the first 640 prefixes. These disjoint runs cover
-260,179,596,135,921 words.
+with no survivor on the first 640 prefixes. Height three adds
+24,803,128,055,012 words with zero field hits. Height minus three
+adds 26,691,926,122,649 words with one field hit, which fails the
+exact Laurent identity. These disjoint runs cover 311,674,650,313,582
+words with zero exact survivors.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created
