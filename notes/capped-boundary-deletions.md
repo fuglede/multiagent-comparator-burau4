@@ -199,27 +199,49 @@ coefficient by \(r^4\). This leaves \(r F_5+G_4\), with
 The quintic test keeps \(r\) as a variable and saturates by
 \(r\) in addition to the normalized required exponents.
 
-| Syllables | Patterns | Cubic exclusions | Quartic linear exclusions | Quartic unit ideals | Quintic unit ideals |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 16 | 396 | 8 | 3 | 4 | 0 |
-| 17 | 677 | 12 | 1 | 3 | 0 |
-| 18 | 1,336 | 39 | 7 | 20 | 2 |
-| 19 | 2,376 | 92 | 2 | 23 | 2 |
-| 20 | 4,624 | 231 | 13 | 121 | 7 |
-| 21 | 8,486 | 504 | 15 | 187 | 6 |
+If fifth order leaves a lattice, the replay multiplies
+exact series to sixth order. For the fourth deletion it
+sends \(x,y\) to \(1+X,1+Y\) and sends \(z\) to
+\((1+Y)^{-1}(1+X)^{-1}\) in the truncated noncommutative
+series ring. Each integer power is expanded with generalized
+binomial coefficients. For the Laurent matrices it uses
+\[
+ T_i^n=I+(t^{-3n}-1)C_i/(1+t+t^2)
+\]
+in the axes frame. The exponent balance makes the products
+of \(T_i^n\) equal to the products of the determinant-one
+normalizations used above. Substituting the actual signed
+exponents keeps the first exponent scale throughout the
+series multiplication. Reducing coefficients modulo the
+known ideal during each multiplication preserves the
+necessary equations. The replay first adds the sixth
+deletion equations and then the sixth Laurent equations.
 
-The rows exhaust the 15, 16, 68, 119, 372, and 712 exponent
-lattices remaining after the first three deletions. The two quintic
+| Syllables | Patterns | Cubic exclusions | Quartic linear exclusions | Quartic unit ideals | Quintic unit ideals | Sixth deletion | Sixth Laurent |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 396 | 8 | 3 | 4 | 0 | 0 | 0 |
+| 17 | 677 | 12 | 1 | 3 | 0 | 0 | 0 |
+| 18 | 1,336 | 39 | 7 | 20 | 2 | 0 | 0 |
+| 19 | 2,376 | 92 | 2 | 23 | 2 | 0 | 0 |
+| 20 | 4,624 | 231 | 13 | 121 | 7 | 0 | 0 |
+| 21 | 8,486 | 504 | 15 | 187 | 6 | 0 | 0 |
+| 22 | 16,409 | 1,258 | 49 | 788 | 40 | 2 | 7 |
+
+The rows exhaust the 15, 16, 68, 119, 372, 712, and 2,144
+exponent lattices remaining after the first three deletions. The two quintic
 exclusions at eighteen have color pattern `010101202010101202`.
 The two at nineteen have pattern `0101010202010101202`.
 The replay uses exact
 rational polynomial arithmetic and checks the coefficient formulas
 against direct Laurent products and free deletion words. The
 quintic fixtures also check a signed normalization of magnitude two.
+The sixth-order fixtures compare the Laurent Taylor coefficient
+with an exact product and evaluate both a trivial deletion
+and a nontrivial negative power in the Magnus expansion.
 
 ~~~sh
 # Requires SymPy for the rational polynomial computations.
-python3 -B notes/capped-boundary-deletion-jets.py 16 21
+python3 -B notes/capped-boundary-deletion-jets.py 16 22
 ~~~
 
 ## Checks

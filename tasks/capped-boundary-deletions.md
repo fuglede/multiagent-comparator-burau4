@@ -38,10 +38,12 @@ replay matches 2,401 first-three-deletion cases and 97 fourth-
 deletion matrix cases directly. The rank exclusions are paper
 proofs. The exact jet replay excludes all 15 lattices at sixteen
 syllables, 16 at seventeen, 68 at eighteen, 119 at nineteen,
-372 at twenty, and 712 at twenty-one. The last four lengths
-have two, two, seven, and six lattices requiring fifth-order
-equations with a separate variable for the nonzero exponent
-scale. Longer words remain open.
+372 at twenty, 712 at twenty-one, and 2,144 at twenty-two.
+At twenty-two there are 16,409 templates. Nine lattices
+survive fifth order. The sixth-order fourth deletion
+excludes two and the sixth Laurent coefficient excludes
+the other seven. These calculations retain the actual
+signed exponent scale. Longer words remain open.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created
