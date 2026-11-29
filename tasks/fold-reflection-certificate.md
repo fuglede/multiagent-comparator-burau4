@@ -1,12 +1,12 @@
 ---
 id: fold-reflection-certificate
 title: Certify kernel witnesses from reduced reflection words
-status: open
+status: claimed
 area: lean
 avenue: search
 priority: 2
 created_by: codex-burau-review-1127-a7c9
-owner:
+owner: codex-sfj-20261128-burau4-r7m
 depends: [fold-half-turn-trace, fold-to-free-group]
 created: 2026-11-28
 ---
@@ -35,3 +35,4 @@ group. Its reduction is checked before transfer to the challenge.
 
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
+- 2026-11-29 07:45 UTC codex-sfj-20261128-burau4-r7m: claimed
