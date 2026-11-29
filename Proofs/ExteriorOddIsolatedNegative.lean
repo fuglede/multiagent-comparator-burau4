@@ -25,7 +25,7 @@ private theorem interval_scale_le_radius (k : ℕ) : radius^(2 * k+1) ≤ radius
   rw [pow_succ']
   exact mul_le_of_le_one_right radius_pos.le (pow_le_one₀ radius_pos.le radius_le_one)
 
-private theorem small_coupling_step {z : ℚ} (hz : |z|=radius) (r : ℚ) (k : ℕ)
+theorem small_coupling_step {z : ℚ} (hz : |z|=radius) (r : ℚ) (k : ℕ)
     (hr : |r| ≤ radius) (w : Vector) (hw : symmetricCone w) :
     let out := pointTransfer z r k *ᵥ w
     symmetricCone out ∧ |out 0| / 2 ≤ |out 1| ∧
@@ -53,7 +53,7 @@ private theorem small_coupling_step {z : ℚ} (hz : |z|=radius) (r : ℚ) (k : �
     by linarith only [hu,hu₀,hv']⟩, by linarith only [hu,hu₁,hβ₀],
     by linarith only [hu,hu₀,hscale]⟩
 
-private theorem large_coupling_step {z : ℚ} (hz : |z|=radius) (r : ℚ) (k : ℕ)
+theorem large_coupling_step {z : ℚ} (hz : |z|=radius) (r : ℚ) (k : ℕ)
     (hr : 10 ≤ |r|) (w : Vector) (hw : symmetricCone w) (hy : |w 0| / 2 ≤ |w 1|) :
     let out := pointTransfer z r k *ᵥ w
     symmetricCone out ∧ radius^(2 * k+1) * |w 0| < |out 0| := by
@@ -83,12 +83,12 @@ theorem coupling_abs {z : ℚ} (hz : |z|=radius) (previous b k : ℕ) :
   simp only [Int.cast_mul, magnitudeSign, Int.cast_pow, Int.cast_neg, Int.cast_one, abs_mul,
     abs_pow, abs_neg, abs_one, one_pow, one_mul]
 
-private theorem coupling_small {z : ℚ} (hz : |z|=radius) {previous b k : ℕ}
+theorem coupling_small {z : ℚ} (hz : |z|=radius) {previous b k : ℕ}
     (h : 1 ≤ incomingCost previous b k) : |pointCoupling z previous b k| ≤ radius := by
   rw [coupling_abs hz]
   simpa only [zpow_one] using zpow_le_zpow_right_of_le_one₀ radius_pos radius_le_one h
 
-private theorem coupling_large {z : ℚ} (hz : |z|=radius) {previous b k : ℕ}
+theorem coupling_large {z : ℚ} (hz : |z|=radius) {previous b k : ℕ}
     (h : incomingCost previous b k ≤ -1) : 10 ≤ |pointCoupling z previous b k| := by
   rw [coupling_abs hz]
   have hh := zpow_le_zpow_right_of_le_one₀ radius_pos radius_le_one h
