@@ -463,6 +463,7 @@ constexpr int linear_bits = 11;
 constexpr int cubic_bits = 23;
 constexpr int pair_bits = 5;
 constexpr int tag_bits = 1;
+constexpr int linear_bias = 1 << (linear_bits - 1);
 constexpr std::int64_t cubic_bound = std::int64_t{1} << (cubic_bits - 1);
 static_assert(linear_bits + cubic_bits + pair_bits + tag_bits + index_depth <= 64);
 
@@ -473,7 +474,7 @@ std::uint64_t packed_field(std::int64_t value, unsigned bits) {
 // The suffix has at most twelve labels of any one color, and its
 // centered height has magnitude at most 56 even at maximum length.
 std::uint64_t pack(int linear, std::int64_t cubic, int pair_sum, int odd_color) {
-    auto key = (packed_field(linear, linear_bits) << cubic_bits)
+    auto key = (std::uint64_t(linear + linear_bias) << cubic_bits)
         | packed_field(cubic, cubic_bits);
     key = (key << pair_bits) | packed_field(pair_sum, pair_bits);
     return (key << tag_bits) | (odd_color == 1);
@@ -492,6 +493,7 @@ struct Tail {
 
 struct Bucket {
     std::vector<std::uint64_t> entries;
+    std::vector<unsigned> starts;
     int min_linear = std::numeric_limits<int>::max();
     int max_linear = std::numeric_limits<int>::min();
 
@@ -499,6 +501,23 @@ struct Bucket {
         entries.push_back((pack(linear, cubic, pair_sum, odd_color) << index_depth) | code);
         min_linear = std::min(linear, min_linear);
         max_linear = std::max(linear, max_linear);
+    }
+
+    void finish() {
+        if (entries.empty()) {
+            return;
+        }
+        std::sort(entries.begin(), entries.end());
+        starts.resize(max_linear - min_linear + 2, entries.size());
+        int linear = min_linear;
+        constexpr int lower_bits = cubic_bits + pair_bits + tag_bits + index_depth;
+        for (unsigned index = 0; index < entries.size(); ++index) {
+            const int current = static_cast<int>(entries[index] >> lower_bits) - linear_bias;
+            while (linear <= current) {
+                starts[linear - min_linear] = index;
+                ++linear;
+            }
+        }
     }
 };
 
@@ -552,8 +571,7 @@ struct MomentIndex {
                 }
             }
             for (std::size_t i = 0; i < sizes.size(); ++i) {
-                auto& entries = buckets[start + i].entries;
-                std::sort(entries.begin(), entries.end());
+                buckets[start + i].finish();
             }
         }
     }
@@ -708,6 +726,11 @@ struct IndexedSweep {
             if (linear < bucket.min_linear || linear > bucket.max_linear) {
                 continue;
             }
+            const auto begin = bucket.entries.begin() + bucket.starts[linear - bucket.min_linear];
+            const auto last = bucket.entries.begin() + bucket.starts[linear - bucket.min_linear + 1];
+            if (begin == last) {
+                continue;
+            }
             const auto cubic = -height.centered_cubic(-full_height);
             if (cubic < -cubic_bound || cubic >= cubic_bound) {
                 continue;
@@ -722,10 +745,8 @@ struct IndexedSweep {
                     continue;
                 }
                 const auto key = pack(linear, cubic, pair_sum, odd_color);
-                const auto first = std::lower_bound(bucket.entries.begin(), bucket.entries.end(),
-                                                    key << index_depth);
-                for (auto entry = first; entry != bucket.entries.end()
-                        && (*entry >> index_depth) == key; ++entry) {
+                const auto first = std::lower_bound(begin, last, key << index_depth);
+                for (auto entry = first; entry != last && (*entry >> index_depth) == key; ++entry) {
                     const auto code = static_cast<unsigned>(*entry) & (code_count - 1);
                     const auto& tail = index.tails[code];
                     const int parity = height.unit_jet.parity ^ tail.unit_jet.parity;
