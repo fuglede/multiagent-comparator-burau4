@@ -1,11 +1,19 @@
 #include <algorithm>
 #include <string>
+#include <string_view>
 #include <array>
+#include <condition_variable>
 #include <cstdint>
+#include <cstdlib>
+#include <exception>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <mutex>
+#include <sstream>
 #include <stdexcept>
+#include <thread>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -72,10 +80,27 @@ std::array<Matrix, 4> generators(std::uint64_t t) {
 using Packed = std::uint64_t;
 using WordCode = std::uint64_t;
 using Offset = std::int32_t;
-constexpr int maxCodeRadius = 20;
+constexpr int maxCodeRadius = 22;
 constexpr std::size_t bufferRecords = 32768;
 constexpr std::array<Offset, 4> xStep{1, -1, 0, 0};
 constexpr std::array<Offset, 4> yStep{0, 0, 1, -1};
+constexpr char alphabet[] = "aAbB";
+
+struct Prefix {
+    int depth = 0, previous = -1, x = 0, y = 0;
+    WordCode rank = 0;
+
+    Prefix extend(int letter) const {
+        const auto nextRank = depth == 0 ? letter
+            : 3 * rank + (letter - (letter > (previous ^ 1)));
+        return {depth + 1, letter, x + xStep[letter], y + yStep[letter], nextRank};
+    }
+};
+
+struct ExponentBucket {
+    int x, y;
+    WordCode count;
+};
 
 // A reversible mix disperses the row and exponent fields across shards.
 // Any fingerprint collision only adds a pair to the next exact sieve.
@@ -123,7 +148,6 @@ public:
         while ((offsets_[radius_ + 1] - 1) >> wordBits_) {
             ++wordBits_;
         }
-        wordMask_ = (Packed{1} << wordBits_) - 1;
         const auto first = generators<firstModulus>(3);
         for (int x = -radius_; x <= radius_; ++x) {
             for (int letter = 0; letter < 4; ++letter) {
@@ -143,13 +167,6 @@ public:
         if (!std::filesystem::is_directory(scratch_) || !std::filesystem::is_empty(scratch_)) {
             throw std::invalid_argument("Use an existing empty scratch directory for shards.");
         }
-        std::uint64_t expected = offsets_[radius_ + 1];
-        if (prune_ && radius_ >= 2) {
-            expected -= (powers_[radius_ - 1] - 1) / 2;
-        }
-        if (prune_ && radius_ >= 3) {
-            expected -= (powers_[radius_ - 2] - 1) / 2;
-        }
         const unsigned perGroup = shards_.size() / groups_;
         std::uint64_t visited = 0;
         std::uint64_t firstMatches = 0;
@@ -165,7 +182,7 @@ public:
                 }
                 shard.buffer.reserve(bufferRecords);
             }
-            enumerate({0, 0, 1}, -1, 0, 0, 0, 0);
+            enumerate({0, 0, 1}, {});
             std::cerr << "wrote group " << group << '\n';
             for (unsigned i = shardBegin_; i < shardEnd_; ++i) {
                 auto& shard = shards_[i];
@@ -182,13 +199,117 @@ public:
                           << ' ' << counts[1] << '\n';
             }
         }
-        if (visited != expected) {
+        if (visited != expectedCount()) {
             throw std::logic_error("Enumeration count disagrees with canonical prefix restrictions.");
         }
         std::cerr << "total " << visited << ' ' << firstMatches << ' ' << bothMatches << '\n';
     }
 
+    void runByExponents(unsigned jobs) {
+        fillCompletions();
+        std::vector<ExponentBucket> buckets;
+        for (int x = -radius_; x <= radius_; ++x) {
+            for (int y = -radius_; y <= radius_; ++y) {
+                if (const auto count = countCompletions({}, x, y)) {
+                    buckets.push_back({x, y, count});
+                }
+            }
+        }
+        std::sort(buckets.begin(), buckets.end(), [](const auto& a, const auto& b) {
+            return a.count > b.count;
+        });
+        // Each live record needs eight bytes plus eight bytes during the radix sort.
+        constexpr WordCode recordBudget = 600'000'000;
+        if (buckets.front().count > recordBudget) {
+            throw std::runtime_error("Largest exponent bucket exceeds the record budget.");
+        }
+        std::mutex mutex;
+        std::condition_variable room;
+        std::size_t next = 0, completed = 0;
+        WordCode live = 0, visited = 0;
+        std::uint64_t firstMatches = 0, bothMatches = 0;
+        std::exception_ptr error;
+        auto worker = [&] {
+            for (;;) {
+                std::unique_lock lock(mutex);
+                room.wait(lock, [&] {
+                    return error || next == buckets.size()
+                        || live + buckets[next].count <= recordBudget;
+                });
+                if (error || next == buckets.size()) {
+                    return;
+                }
+                const auto bucket = buckets[next++];
+                live += bucket.count;
+                lock.unlock();
+                try {
+                    std::ostringstream pairs;
+                    const auto counts = checkExponentBucket(bucket, pairs);
+                    lock.lock();
+                    std::cout << pairs.str() << std::flush;
+                    visited += bucket.count;
+                    firstMatches += counts[0];
+                    bothMatches += counts[1];
+                    ++completed;
+                    std::cerr << "exponents " << bucket.x << ' ' << bucket.y << ' '
+                              << bucket.count << ' ' << counts[0] << ' ' << counts[1]
+                              << " progress " << completed << '/' << buckets.size()
+                              << ' ' << visited << '\n';
+                } catch (...) {
+                    if (!lock.owns_lock()) {
+                        lock.lock();
+                    }
+                    error = std::current_exception();
+                }
+                live -= bucket.count;
+                lock.unlock();
+                room.notify_all();
+            }
+        };
+        std::vector<std::thread> workers;
+        try {
+            for (unsigned i = 0; i < jobs; ++i) {
+                workers.emplace_back(worker);
+            }
+        } catch (...) {
+            {
+                std::lock_guard lock(mutex);
+                error = std::current_exception();
+            }
+            room.notify_all();
+        }
+        for (auto& thread : workers) {
+            thread.join();
+        }
+        if (error) {
+            std::rethrow_exception(error);
+        }
+        if (visited != expectedCount() || completed != buckets.size()) {
+            throw std::logic_error("The exponent buckets do not cover the canonical words.");
+        }
+        std::cerr << "total " << visited << ' ' << firstMatches << ' ' << bothMatches << '\n';
+    }
+
 private:
+    WordCode expectedCount() const {
+        auto expected = offsets_[radius_ + 1];
+        if (prune_ && radius_ >= 2) {
+            expected -= (powers_[radius_ - 1] - 1) / 2;
+        }
+        if (prune_ && radius_ >= 3) {
+            expected -= (powers_[radius_ - 2] - 1) / 2;
+        }
+        return expected;
+    }
+
+    bool allows(const Prefix& prefix, int letter) const {
+        if (letter == (prefix.previous ^ 1)) {
+            return false;
+        }
+        return !prune_ || !((prefix.depth == 1 && prefix.previous == 3 && letter == 0)
+            || (prefix.depth == 2 && prefix.rank < 3 && prefix.previous == 3 && letter == 1));
+    }
+
     std::filesystem::path shardPath(unsigned i) const {
         return scratch_ / ("area-rows-" + std::to_string(i) + ".bin");
     }
@@ -201,71 +322,163 @@ private:
         return mix(packed);
     }
 
-    void enumerate(const Row& row, int previous, int depth, WordCode rank, int x, int y) {
-        const auto hash = digest(row, x, y);
+    void enumerate(const Row& row, const Prefix& prefix) {
+        const auto hash = digest(row, prefix.x, prefix.y);
         const unsigned shard = hash >> (64 - shardBits_);
         if (shard >= shardBegin_ && shard < shardEnd_) {
-            const auto code = offsets_[depth] + rank;
+            const auto code = offsets_[prefix.depth] + prefix.rank;
             shards_[shard].push((hash << wordBits_) | code);
         }
-        if (depth == radius_) {
+        if (prefix.depth == radius_) {
             return;
         }
-        const int forbidden = previous ^ 1;
         for (int letter = 0; letter < 4; ++letter) {
-            if (letter == forbidden) {
+            if (!allows(prefix, letter)) {
                 continue;
             }
-            if (prune_ && ((depth == 1 && previous == 3 && letter == 0)
-                    || (depth == 2 && path_[0] == 0 && previous == 3 && letter == 1))) {
-                continue;
-            }
-            path_[depth] = letter;
-            const WordCode nextRank = depth == 0 ? letter : 3 * rank + (letter - (letter > forbidden));
-            enumerate(multiply<firstModulus>(row, adjusted_[x + radius_][letter]),
-                      letter, depth + 1, nextRank, x + xStep[letter], y + yStep[letter]);
+            enumerate(multiply<firstModulus>(row, adjusted_[prefix.x + radius_][letter]),
+                      prefix.extend(letter));
         }
     }
 
-    std::array<int, maxCodeRadius> decode(WordCode code, int& length) const {
-        length = std::upper_bound(offsets_.begin(), offsets_.begin() + radius_ + 2, code)
+    std::string decode(WordCode code) const {
+        const int length = std::upper_bound(offsets_.begin(), offsets_.begin() + radius_ + 2, code)
             - offsets_.begin() - 1;
-        std::array<int, maxCodeRadius> word{};
+        std::string word;
         if (length == 0) {
             return word;
         }
+        word.reserve(length);
         code -= offsets_[length];
-        word[0] = code / powers_[length - 1];
+        int previous = code / powers_[length - 1];
+        word.push_back(alphabet[previous]);
         code %= powers_[length - 1];
         for (int position = 1; position < length; ++position) {
             const auto place = powers_[length - position - 1];
             const int digit = code / place;
-            const int forbidden = word[position - 1] ^ 1;
-            word[position] = digit + (digit >= forbidden);
+            const int forbidden = previous ^ 1;
+            previous = digit + (digit >= forbidden);
+            word.push_back(alphabet[previous]);
             code %= place;
         }
         return word;
     }
 
-    Row otherRow(WordCode code) const {
-        int length;
-        const auto word = decode(code, length);
-        Row result{0, 0, 1};
-        for (int position = 0; position < length; ++position) {
-            result = multiply<secondModulus>(result, second_[word[position]]);
-        }
-        return result;
+    std::size_t completionIndex(int remaining, int x, int y) const {
+        const int width = 2 * radius_ + 1;
+        return ((remaining * width + radius_ + x) * width) + radius_ + y;
     }
 
-    void print(WordCode code) const {
-        int length;
-        const auto word = decode(code, length);
-        if (!length) {
-            std::cout.put('.');
+    WordCode ways(int remaining, int x, int y, int previous) const {
+        if (std::abs(x) + std::abs(y) > remaining) {
+            return 0;
         }
-        for (int position = 0; position < length; ++position) {
-            std::cout.put("aAbB"[word[position]]);
+        return completions_[completionIndex(remaining, x, y)][previous + 1];
+    }
+
+    // Each entry counts suffixes of all lengths up to the remaining budget.
+    // The first three letters' coset restrictions are handled separately.
+    void fillCompletions() {
+        const int width = 2 * radius_ + 1;
+        completions_.resize((radius_ + 1) * width * width);
+        for (int remaining = 0; remaining <= radius_; ++remaining) {
+            for (int x = -remaining; x <= remaining; ++x) {
+                const int yBound = remaining - std::abs(x);
+                for (int y = -yBound; y <= yBound; ++y) {
+                    auto& counts = completions_[completionIndex(remaining, x, y)];
+                    for (int previous = -1; previous < 4; ++previous) {
+                        auto& count = counts[previous + 1];
+                        count = x == 0 && y == 0;
+                        for (int letter = 0; remaining && letter < 4; ++letter) {
+                            if (letter != (previous ^ 1)) {
+                                count += ways(remaining - 1, x - xStep[letter],
+                                              y - yStep[letter], letter);
+                            }
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    WordCode countCompletions(const Prefix& prefix, int x, int y) const {
+        const int remaining = radius_ - prefix.depth;
+        if (!prune_ || prefix.depth >= 3 || remaining == 0) {
+            return ways(remaining, x - prefix.x, y - prefix.y, prefix.previous);
+        }
+        WordCode count = prefix.x == x && prefix.y == y;
+        for (int letter = 0; letter < 4; ++letter) {
+            if (allows(prefix, letter)) {
+                count += countCompletions(prefix.extend(letter), x, y);
+            }
+        }
+        return count;
+    }
+
+    std::string decodeInBucket(const ExponentBucket& bucket, WordCode index) const {
+        Prefix prefix;
+        std::string word;
+        word.reserve(radius_);
+        for (;;) {
+            if (prefix.x == bucket.x && prefix.y == bucket.y) {
+                if (index == 0) {
+                    return word;
+                }
+                --index;
+            }
+            if (prefix.depth == radius_) {
+                throw std::logic_error("Index exceeds its exponent bucket.");
+            }
+            bool found = false;
+            for (int letter = 0; letter < 4; ++letter) {
+                if (!allows(prefix, letter)) {
+                    continue;
+                }
+                const auto child = prefix.extend(letter);
+                const auto count = countCompletions(child, bucket.x, bucket.y);
+                if (index < count) {
+                    prefix = child;
+                    word.push_back(alphabet[letter]);
+                    found = true;
+                    break;
+                }
+                index -= count;
+            }
+            if (!found) {
+                throw std::logic_error("Index exceeds its exponent bucket.");
+            }
+        }
+    }
+
+    void enumerateExponents(const Row& row, const Prefix& prefix, const ExponentBucket& target,
+                            unsigned bits, std::vector<Packed>& records) const {
+        if (prefix.x == target.x && prefix.y == target.y) {
+            const auto hash = digest(row, prefix.x, prefix.y);
+            records.push_back((hash << bits) | records.size());
+        }
+        if (prefix.depth == radius_) {
+            return;
+        }
+        for (int letter = 0; letter < 4; ++letter) {
+            if (!allows(prefix, letter)) {
+                continue;
+            }
+            const auto child = prefix.extend(letter);
+            const int distance = std::abs(child.x - target.x) + std::abs(child.y - target.y);
+            if (distance <= radius_ - child.depth) {
+                enumerateExponents(multiply<firstModulus>(row, adjusted_[prefix.x + radius_][letter]),
+                                   child, target, bits, records);
+            }
+        }
+    }
+
+    Row otherRow(const std::string& word) const {
+        Row result{0, 0, 1};
+        for (char letter : word) {
+            const auto index = std::string_view(alphabet).find(letter);
+            result = multiply<secondModulus>(result, second_[index]);
+        }
+        return result;
     }
 
     static bool proportional(const Row& left, const Row& right) {
@@ -274,9 +487,9 @@ private:
             && left[1] * right[2] % secondModulus == left[2] * right[1] % secondModulus;
     }
 
-    void sortFingerprints(std::vector<Packed>& records) const {
+    static void sortFingerprints(std::vector<Packed>& records, unsigned wordBits) {
         std::vector<Packed> auxiliary(records.size());
-        for (unsigned shift = wordBits_; shift < 64; shift += 8) {
+        for (unsigned shift = wordBits; shift < 64; shift += 8) {
             std::array<std::size_t, 256> starts{};
             for (auto record : records)
                 ++starts[(record >> shift) & 255];
@@ -292,7 +505,61 @@ private:
         }
     }
 
-    std::array<std::uint64_t, 2> checkShard(unsigned shard) const {
+    template<class Decode>
+    std::array<WordCode, 2> checkRecords(std::vector<Packed>& records, unsigned wordBits,
+                                        Decode decodeWord, std::ostream& output) const {
+        sortFingerprints(records, wordBits);
+        const auto wordMask = (Packed{1} << wordBits) - 1;
+        std::array<std::uint64_t, 2> result{};
+        std::vector<Row> rows;
+        std::vector<std::string> words;
+        for (std::size_t begin = 0; begin < records.size();) {
+            const auto key = records[begin] >> wordBits;
+            std::size_t end = begin + 1;
+            while (end < records.size() && records[end] >> wordBits == key) {
+                ++end;
+            }
+            const auto size = end - begin;
+            if (size > 1) {
+                result[0] += size * (size - 1) / 2;
+                rows.clear();
+                words.clear();
+                for (std::size_t i = begin; i < end; ++i) {
+                    words.push_back(decodeWord(records[i] & wordMask));
+                    rows.push_back(otherRow(words.back()));
+                }
+                for (std::size_t i = 0; i < size; ++i) {
+                    for (std::size_t j = i + 1; j < size; ++j) {
+                        if (proportional(rows[i], rows[j])) {
+                            ++result[1];
+                            output << (words[i].empty() ? "." : words[i]) << ' '
+                                   << (words[j].empty() ? "." : words[j]) << '\n';
+                        }
+                    }
+                }
+            }
+            begin = end;
+        }
+        return result;
+    }
+
+    std::array<WordCode, 2> checkExponentBucket(const ExponentBucket& bucket,
+                                               std::ostream& output) const {
+        unsigned bits = 0;
+        while ((bucket.count - 1) >> bits) {
+            ++bits;
+        }
+        std::vector<Packed> records;
+        records.reserve(bucket.count);
+        enumerateExponents({0, 0, 1}, {}, bucket, bits, records);
+        if (records.size() != bucket.count) {
+            throw std::logic_error("Exponent bucket count disagrees with the suffix recurrence.");
+        }
+        return checkRecords(records, bits, [&](auto index) { return decodeInBucket(bucket, index); },
+                            output);
+    }
+
+    std::array<WordCode, 2> checkShard(unsigned shard) const {
         const auto path = shardPath(shard);
         std::vector<Packed> records(shards_[shard].count);
         {
@@ -305,36 +572,7 @@ private:
         if (!std::filesystem::remove(path)) {
             throw std::runtime_error("Removing processed shard failed.");
         }
-        sortFingerprints(records);
-        std::array<std::uint64_t, 2> result{};
-        std::vector<Row> rows;
-        for (std::size_t begin = 0; begin < records.size();) {
-            const auto key = records[begin] >> wordBits_;
-            std::size_t end = begin + 1;
-            while (end < records.size() && records[end] >> wordBits_ == key) {
-                ++end;
-            }
-            const auto size = end - begin;
-            if (size > 1) {
-                result[0] += size * (size - 1) / 2;
-                rows.clear();
-                for (std::size_t i = begin; i < end; ++i)
-                    rows.push_back(otherRow(records[i] & wordMask_));
-                for (std::size_t i = 0; i < size; ++i) {
-                    for (std::size_t j = i + 1; j < size; ++j) {
-                        if (proportional(rows[i], rows[j])) {
-                            ++result[1];
-                            print(records[begin + i] & wordMask_);
-                            std::cout.put(' ');
-                            print(records[begin + j] & wordMask_);
-                            std::cout.put('\n');
-                        }
-                    }
-                }
-            }
-            begin = end;
-        }
-        return result;
+        return checkRecords(records, wordBits_, [&](auto code) { return decode(code); }, std::cout);
     }
 
     int radius_;
@@ -343,30 +581,39 @@ private:
     std::filesystem::path scratch_;
     bool prune_;
     unsigned wordBits_ = 1;
-    Packed wordMask_ = 1;
     unsigned shardBegin_ = 0;
     unsigned shardEnd_ = 0;
     std::vector<Shard> shards_;
     std::vector<std::array<Matrix, 4>> adjusted_;
+    std::vector<std::array<WordCode, 5>> completions_;
     std::array<Matrix, 4> second_;
     std::array<WordCode, maxCodeRadius + 1> powers_{};
     std::array<WordCode, maxCodeRadius + 2> offsets_{};
-    std::array<int, maxCodeRadius> path_{};
 };
 
 }  // namespace
 
 int main(int argc, char** argv) {
     try {
+        if (argc >= 4 && std::string_view(argv[2]) == "exponents") {
+            const int radius = std::stoi(argv[1]);
+            const int jobs = std::stoi(argv[3]);
+            if (radius < 0 || radius > maxCodeRadius || jobs < 1
+                    || argc > 5 || (argc == 5 && std::string_view(argv[4]) != "full")) {
+                throw std::invalid_argument("Supply radius 0–22, exponents, a positive job count, and optionally 'full'.");
+            }
+            RowCollision(radius, 1, 1, {}, argc == 4).runByExponents(jobs);
+            return 0;
+        }
         if (argc < 5 || argc > 6 || (argc == 6 && std::string(argv[5]) != "full")) {
-            throw std::invalid_argument("Supply radius, shard bits, groups, scratch directory, and optionally 'full'.");
+            throw std::invalid_argument("Supply radius, partition settings, and optionally 'full'.");
         }
         const int radius = std::stoi(argv[1]);
         const int bits = std::stoi(argv[2]);
         const int groups = std::stoi(argv[3]);
         if (radius < 0 || radius > maxCodeRadius || bits < 1 || bits > 10 ||
                 groups < 1 || groups > (1 << bits) || (1 << bits) % groups != 0) {
-            throw std::invalid_argument("Use radius 0–20, 1–10 shard bits and a group count dividing the shards.");
+            throw std::invalid_argument("Use radius 0–22, 1–10 shard bits and a group count dividing the shards.");
         }
         RowCollision(radius, bits, groups, argv[4], argc == 5).run();
     } catch (const std::exception& error) {
