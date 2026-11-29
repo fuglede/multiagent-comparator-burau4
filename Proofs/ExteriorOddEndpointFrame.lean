@@ -316,13 +316,27 @@ theorem boundaryFrame_det (b : ℕ) : (boundaryFrame b).det ≠ 0 := by
   apply mul_ne_zero reverseFrame_det
   simpa [unscaledChart, Matrix.det_fin_three] using T_ne_zero ((b : ℤ)-1)
 
-private theorem varying_chart (previous b k d : ℕ) (s : ℤ)
-    (hd : (d : ℤ) = 1+(previous : ℤ)-(b : ℤ)+3*(k : ℤ)) :
+theorem boundaryFrame_det_eq (b : ℕ) :
+    (boundaryFrame b).det = -((T (-1))^3*(1+T (-1)))*T ((b : ℤ)-1) := by
+  have hf : frame.det = -(t^3*(1+t)) := by simp [frame, Matrix.det_fin_three]; ring
+  have hr : LaurentPolynomial.invert frame.det = (reverse frame).det :=
+    LaurentPolynomial.invert.map_det frame
+  rw [boundaryFrame, Matrix.det_mul, ← hr, hf]
+  simp [unscaledChart, Matrix.det_fin_three, reverse_t]
+
+/-- The boundary transfer with its incoming cost kept as a Laurent exponent. -/
+def laurentVarying (s : ℤ) (k : ℕ) (d : ℤ) : M :=
+  !![0,-(xi k).1.toLaurent,-(t^3*(runPower k).toLaurent*(1+t));
+     -(T d*(1+t)),(s : R)*(eta k).1.toLaurent,-((s : R)*t^2*(runPower k).toLaurent*(1+t));
+     -(T d*(1+t)),0,0]
+
+private theorem varying_chart (previous b k : ℕ) (d s : ℤ)
+    (hd : d = 1+(previous : ℤ)-(b : ℤ)+3*(k : ℤ)) :
     sparse ((b : ℤ)-1) s k * unscaledChart previous =
-      unscaledChart b * embed (varying s k d) := by
+      unscaledChart b * laurentVarying s k d := by
   have hshift : (T (1-(b : ℤ)) : R) * t * (runPower k).toLaurent *
-      T ((previous : ℤ)-1) = t^d := by
-    simp only [runPower, Polynomial.toLaurent_X_pow, t, LaurentPolynomial.T_pow,
+      T ((previous : ℤ)-1) = T d := by
+    simp only [runPower, Polynomial.toLaurent_X_pow, t,
       ← LaurentPolynomial.T_add, mul_one]
     congr 1
     push_cast
@@ -330,16 +344,16 @@ private theorem varying_chart (previous b k d : ℕ) (s : ℤ)
   apply Matrix.ext
   intro i j
   fin_cases i <;> fin_cases j <;>
-    simp [sparse, unscaledChart, varying, embed, Matrix.mul_apply, Fin.sum_univ_three,
+    simp [sparse, unscaledChart, laurentVarying, Matrix.mul_apply, Fin.sum_univ_three,
       xi_reversed, eta_reversed, neg_sub, -Polynomial.toLaurent_X, -Polynomial.toLaurent_X_pow,
       -LaurentPolynomial.T_pow, -LaurentPolynomial.mul_T_assoc]
   all_goals try (ring_nf; done)
   linear_combination (1+t) * hshift
 
-theorem varying_interpreted (previous b k d : ℕ)
-    (hd : (d : ℤ) = 1+(previous : ℤ)-(b : ℤ)+3*(k : ℤ)) :
+theorem laurent_varying_interpreted (previous b k : ℕ) (d : ℤ)
+    (hd : d = 1+(previous : ℤ)-(b : ℤ)+3*(k : ℤ)) :
     ((X^(2*k+1)*correction b).toLaurent) • (reverse (run b k) * boundaryFrame previous) =
-      boundaryFrame b * embed (varying (magnitudeSign b) k d) := by
+      boundaryFrame b * laurentVarying (magnitudeSign b) k d := by
   unfold boundaryFrame
   calc
     _ = (((X^(2*k+1)*correction b).toLaurent) •
@@ -350,6 +364,17 @@ theorem varying_interpreted (previous b k d : ℕ)
       rw [← mul_assoc (X^(2*k+1)), interval_interpreted, weighted_sparse, mul_assoc,
         varying_chart previous b k d _ hd,
         ← mul_assoc]
+
+theorem varying_interpreted (previous b k d : ℕ)
+    (hd : (d : ℤ) = 1+(previous : ℤ)-(b : ℤ)+3*(k : ℤ)) :
+    ((X^(2*k+1)*correction b).toLaurent) • (reverse (run b k) * boundaryFrame previous) =
+      boundaryFrame b * embed (varying (magnitudeSign b) k d) := by
+  rw [laurent_varying_interpreted previous b k d hd]
+  congr 1
+  apply Matrix.ext
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp [laurentVarying, varying, embed, t, LaurentPolynomial.T_pow]
 
 end Chart
 
