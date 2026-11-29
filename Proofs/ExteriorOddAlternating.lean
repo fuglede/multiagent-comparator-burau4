@@ -41,4 +41,14 @@ theorem reset_followed_by_rotation (u : ℤ) :
     transfer 0 (transfer 1 u u).1 (transfer 1 u u).2 = (0, 0) := by
   simp [transfer]
 
+/-- In coordinates `(U,V-U)` the upper row of a reset is `(1,0)`
+and its first lower row is `(-1,-1)`. A single rotation gives
+equal off-diagonal coefficients for the rescaled group. -/
+theorem odd_gap_swap (u w : ℤ) :
+    let rot := transfer 1 u (u+w)
+    let resetUpper := rot.1
+    let resetLower := -(rot.1+(rot.2-rot.1))
+    (resetUpper, resetLower) = (-w, -u) := by
+  simp [transfer]
+
 end Burau4.ExteriorOddAlternating

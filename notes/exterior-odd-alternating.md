@@ -15,6 +15,9 @@ uses a run of length at least three. The lower intervals'
 odd run lengths are arbitrary. The criterion below includes
 mixed higher intervals as well. For the signed turn transfer,
 the sum of the $k_i$ in the odd runs $J^{2k_i+1}$ must be even.
+When every cyclic gap cancels at the first scale, a second
+scaling still detects the product, with no bound on the
+number of cancellations.
 
 ## The second coefficients of one interval
 
@@ -99,7 +102,7 @@ all gaps with $r\equiv1\pmod3$ are incident to one rank-one
 factor. Indeed, start with that factor, whose full leading
 map supplies the entire plane. This avoids the contractions
 on both sides of that factor. The remaining contractions are
-nonzero. If there are no rank-one factors, subsequence
+nonzero. If there are no rank-one factors, the
 composition on the plane is invertible. The exact replay
 also checks a cyclic product with three vanishing gaps, for
 which the leading product vanishes at every pair boundary.
@@ -110,12 +113,70 @@ $\sum_{\rm pairs}(k_{\rm high}+k_{\rm low}+1)>0$.
 A nonzero leading product therefore gives a pole in a
 matrix entry and rules out the identity.
 
+## A second scaling for vanishing gaps
+
+Use $W=X+\sigma V-\sigma tU$ as the third coordinate.
+Before subtracting $\sigma tU$, the output $X'+\sigma V'$
+of a pair is
+\[
+t\bigl(X+\sigma U+\sigma(1-e)V\bigr)+O(t^2).
+\]
+The expression in parentheses is $\sigma$ times the
+constant $U'$ row of $L_e$. Thus the new third row is
+divisible by $t^2$, including on inputs outside the plane.
+The first two rows in the product can then be calculated
+to degree one with the third coordinate set to zero.
+
+For a rank-one pair, the higher interval has $k=0$.
+Its differences $\xi'-\xi$ and $\eta'-\eta$ are
+$t^3+O(t^4)$ and $-t^2-t^3$, respectively. The unprimed
+series of either interval are $1+O(t^3)$ by the coefficient
+calculation above. Substituting $X=-\sigma V+\sigma tU$
+in the pair gives, modulo $t^2$,
+\[
+(U',V')=\bigl((1+t)U+tV,\ (1+t)U\bigr).
+\]
+In coordinates $(U,V-U)$ the rank-one pair therefore has
+linear lower row $-(1,1)$, and the rotation at degree zero is
+$\begin{psmallmatrix}0&-1\\1&1\end{psmallmatrix}$.
+
+Group each rank-one pair with the rotation pairs that precede
+it back to the previous rank-one pair. The group has an
+initial run of $r$ rotations. If $r\equiv1\pmod3$, the
+upper right constant and the lower left linear coefficient
+of the group both equal $-(-1)^{\lfloor r/3\rfloor}$.
+The former comes from the constant upper row of the
+rank-one pair, and the latter from its linear lower row.
+The two constant diagonal entries vanish.
+
+Substitute $t=s^2$ and conjugate by
+$\operatorname{diag}(1,s,s^2)$ in coordinates $(U,V-U,W)$,
+with the inverse diagonal on the left. Divide by $s$ for
+each group with $r\equiv1\pmod3$. These groups now have a
+signed swap as their leading action on the first two
+coordinates. The other groups have a leading rank-one
+diagonal action with nonzero first entry. In either case
+the third row vanishes at $s=0$, since it started with
+order at least two in $t$.
+
+If every group is a swap, the leading product on the
+plane is invertible. When both types occur, the leading
+product is nonzero after a cyclic cut if at most one run
+of swaps between consecutive rank-one groups has odd length.
+The cut can omit that contraction, and the other runs
+preserve the first coordinate line. The extra divisions
+reduce the pole scale in $s$ by at most the number of pairs,
+whereas the original scale contributed at least two per
+pair. In particular the example with three vanishing gaps
+is detected by this second calculation.
+
 ## Verification
 
 Lean verifies the leading plane, its surjectivity, and the
-rotation and reset identities. Exact Laurent arithmetic checks
-the leading matrices and products, including a cut that avoids
-two vanishing gaps and an example where every pair cut fails.
+rotation, reset, and swap identities. Exact Laurent arithmetic
+checks the leading matrices and products, including a cut that
+avoids two vanishing gaps and an example where every pair cut
+first fails and the second scaling detects the product.
 
 ~~~sh
 python3 -B notes/exterior-odd-alternating.py
