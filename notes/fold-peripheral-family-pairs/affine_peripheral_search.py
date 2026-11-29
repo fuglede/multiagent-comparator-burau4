@@ -75,20 +75,45 @@ def primitive_equation(normal, rhs):
 
 
 def equations(terms):
+    """Every nonzero term must collide with another along a degree equality."""
+    initial_slope = next(iter(terms))[0]
+    period = gcd(*(x - y for slope, _ in terms for x, y in zip(slope, initial_slope)))
+    if not period:
+        return set()
     by_residue = defaultdict(list)
     by_slope = Counter()
+    residue_totals = {}
+    signs = Counter()
     for slope, degree in terms:
-        by_residue[degree % 6].append((slope, degree))
-        by_slope[slope, degree % 6] += 1
-    anchor, degree = min(terms, key=lambda term: len(by_residue[term[1] % 6])
-                         - by_slope[term[0], term[1] % 6])
-    result = set()
-    for slope, other in by_residue[degree % 6]:
-        if slope != anchor:
-            relation = primitive_equation(tuple(x - y for x, y in zip(slope, anchor)), degree - other)
-            if relation is not None:
-                result.add(relation)
-    return result
+        residue = degree % period
+        by_residue[residue].append((slope, degree))
+        by_slope[slope, residue] += 1
+        coefficient = terms[slope, degree]
+        residue_totals[residue] = add(residue_totals.get(residue, (0,) * len(coefficient)), coefficient)
+        for i, value in enumerate(coefficient):
+            if value:
+                signs[residue, i, value > 0] += 1
+    if any(any(total) for total in residue_totals.values()):
+        return set()
+    anchors = sorted(terms, key=lambda term: len(by_residue[term[1] % period])
+                     - by_slope[term[0], term[1] % period])
+    best = None
+    for anchor, degree in anchors[:8]:
+        residue = degree % period
+        coefficient = terms[anchor, degree]
+        component = min((i for i, value in enumerate(coefficient) if value),
+                        key=lambda i: signs[residue, i, coefficient[i] < 0])
+        candidates = set()
+        for slope, other in by_residue[residue]:
+            if slope != anchor and coefficient[component] * terms[slope, other][component] < 0:
+                relation = primitive_equation(tuple(x - y for x, y in zip(slope, anchor)), degree - other)
+                if relation is not None:
+                    candidates.add(relation)
+        if not candidates:
+            return candidates
+        if best is None or len(candidates) < len(best):
+            best = candidates
+    return best
 
 
 def restrict(terms, base, basis):
@@ -103,16 +128,20 @@ def restrict(terms, base, basis):
     return result
 
 
-def families(terms, origin, basis):
+def families(terms, origin, basis, seen):
     if not terms:
         yield origin, basis
         return
     for normal, rhs in equations(terms):
         local_origin, local_basis = integer_hyperplane(normal, rhs)
-        next_terms = restrict(terms, local_origin, local_basis)
         next_origin = add(origin, combine(local_origin, basis, len(origin)))
         next_basis = tuple(combine(direction, basis, len(origin)) for direction in local_basis)
-        yield from families(next_terms, next_origin, next_basis)
+        key = rref([direction + (0,) for direction in next_basis] + [next_origin + (1,)])
+        if key in seen:
+            continue
+        seen.add(key)
+        next_terms = restrict(terms, local_origin, local_basis)
+        yield from families(next_terms, next_origin, next_basis, seen)
 
 
 def rref(rows):
@@ -144,12 +173,13 @@ def lies_in_span(row, echelon):
 
 
 def specialized_constraints(terms, size):
-    """Every zero Laurent polynomial has zero value and derivative at ±1."""
+    """Use every unit specialization that stays fixed under the degree slopes."""
     if not terms:
         return []
     width = len(next(iter(terms.values())))
     equations = []
-    for at_negative in (False, True):
+    at_both_units = all(all(component % 2 == 0 for component in slope) for slope, _ in terms)
+    for at_negative in ((False, True) if at_both_units else (False,)):
         totals = [0] * width
         constants = [0] * width
         coefficients = [[0] * size for _ in range(width)]
@@ -189,7 +219,7 @@ def solve(terms, size):
         origin = add(origin, combine(start, basis, size))
         basis = tuple(combine(v, basis, size) for v in directions)
     distinct = {}
-    for base, directions in families(terms, origin, basis):
+    for base, directions in families(terms, origin, basis, set()):
         key = rref([direction + (0,) for direction in directions] + [base + (1,)])
         distinct.setdefault(key, (base, directions))
     maximal = []
