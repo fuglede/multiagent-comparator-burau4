@@ -1,0 +1,354 @@
+import Proofs.ExteriorOddEndpointVarying
+import Mathlib.Tactic.Linarith
+
+/-! A shared rational cone for the two specializations with `|t| = 10`. -/
+
+namespace Burau4.ExteriorOddEndpoint
+
+open CubePingPong Polynomial LaurentPolynomial
+open scoped Matrix
+
+noncomputable section
+
+private abbrev radius : ℚ := 1/10
+private abbrev QMatrix := Matrix (Fin 3) (Fin 3) ℚ
+private abbrev Vector := Fin 3 → ℚ
+
+private theorem radius_pos : 0 < radius := by norm_num
+private theorem radius_le_one : radius ≤ 1 := by norm_num
+
+private theorem point_cases {z : ℚ} (hz : |z|=radius) : z=radius ∨ z= -radius := by
+  rcases le_total 0 z with h | h
+  · exact Or.inl (by simpa [abs_of_nonneg h] using hz)
+  · exact Or.inr (by simpa [abs_of_nonpos h, neg_eq_iff_eq_neg] using hz)
+
+private def pointEval (z : ℚˣ) : R →+* ℚ :=
+  LaurentPolynomial.eval₂ (Int.castRingHom ℚ) z
+
+private def pointMatrix (z : ℚˣ) : M →+* QMatrix := (pointEval z).mapMatrix
+
+private def atPoint (z : ℚ) : Polynomial ℤ →+* ℚ := Polynomial.eval₂RingHom (Int.castRingHom ℚ) z
+
+private theorem point_T (z : ℚˣ) (d : ℤ) : pointEval z (T d) = (z : ℚ)^d := by
+  simp [pointEval, LaurentPolynomial.eval₂_T]
+
+private theorem point_t (z : ℚˣ) : pointEval z t = z := by
+  change pointEval z (T 1) = z
+  rw [point_T, zpow_one]
+
+private theorem point_pol (z : ℚˣ) (p : Polynomial ℤ) : pointEval z p.toLaurent = atPoint z p :=
+  LaurentPolynomial.eval₂_toLaurent _ _ p
+
+private theorem atPoint_X (z : ℚ) : atPoint z X = z := Polynomial.eval₂_X _ _
+
+private def normalized (z : ℚ) (p : Polynomial ℤ) : ℚ := atPoint z p/(1+z)
+
+private theorem interpolate (z : ℚ) (a b c : Polynomial ℤ) :
+    normalized z (b+(a-b)*c) =
+      normalized z b+(normalized z a-normalized z b)*atPoint z c := by
+  simp only [normalized, map_add, map_mul, map_sub, div_eq_mul_inv]
+  ring
+
+private def rowDeviation (z : ℚ) (p : Polynomial ℤ × Polynomial ℤ) : ℚ :=
+  |normalized z p.2-1|+|normalized z p.1-normalized z p.2|
+
+private theorem row_deviation {z : ℚ} (hz : |z|=radius)
+    (base : Polynomial ℤ × Polynomial ℤ) (k : ℕ) :
+    rowDeviation z (row base k) ≤ rowDeviation z base := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    apply le_trans _ ih
+    let a := normalized z (row base k).1
+    let b := normalized z (row base k).2
+    have hd : rowDeviation z (row base (k+1)) =
+        |(b-1)+(a-b)*(z-z^2)|+|(a-b)*z^3| := by
+      simp only [rowDeviation, row, interpolate, map_add, map_sub, map_pow, atPoint_X]
+      change |b+(a-b)*(z-z^2)-1|+
+        |b+(a-b)*(z-z^2+z^3)-(b+(a-b)*(z-z^2))| = _
+      rw [show b+(a-b)*(z-z^2)-1=(b-1)+(a-b)*(z-z^2) by ring,
+        show b+(a-b)*(z-z^2+z^3)-(b+(a-b)*(z-z^2))=(a-b)*z^3 by ring]
+    have hc : |z-z^2|+|z^3| ≤ 1 := by
+      rcases point_cases hz with rfl | rfl <;> norm_num
+    rw [hd, rowDeviation]
+    change |(b-1)+(a-b)*(z-z^2)|+|(a-b)*z^3| ≤ |b-1|+|a-b|
+    calc
+      _ ≤ |b-1|+|(a-b)*(z-z^2)|+|(a-b)*z^3| :=
+        add_le_add_left (abs_add_le (b-1) ((a-b)*(z-z^2))) _
+      _ = |b-1|+|a-b| * (|z-z^2|+|z^3|) := by rw [abs_mul, abs_mul]; ring
+      _ ≤ _ := add_le_add_right (mul_le_of_le_one_right (abs_nonneg _) hc) _
+
+private def bounded (y : ℚ) : Prop := (7/8 : ℚ) ≤ y ∧ y ≤ 9/8
+
+private theorem row_bounds {z : ℚ} (hz : |z|=radius) (base : Polynomial ℤ × Polynomial ℤ)
+    (h : rowDeviation z base ≤ 1/8) (k : ℕ) :
+    bounded (normalized z (row base k).1) := by
+  have h' := (row_deviation hz base k).trans h
+  have hdev : |normalized z (row base k).1-1| ≤ 1/8 := by
+    refine le_trans ?_ h'
+    unfold rowDeviation
+    exact (abs_sub_le (normalized z (row base k).1) (normalized z (row base k).2) 1).trans_eq
+      (add_comm _ _)
+  obtain ⟨hl,hu⟩ := abs_le.mp hdev
+  exact ⟨by linarith, by linarith⟩
+
+private def xiAt (z : ℚ) (k : ℕ) : ℚ := normalized z (xi k).1
+private def etaAt (z : ℚ) (k : ℕ) : ℚ := normalized z (eta k).1
+
+private theorem xi_bounds {z : ℚ} (hz : |z|=radius) (k : ℕ) : bounded (xiAt z k) := by
+  apply row_bounds hz (1-X^4,1+X^3) _ k
+  rcases point_cases hz with rfl | rfl <;> norm_num [rowDeviation, normalized, atPoint]
+
+private theorem eta_bounds {z : ℚ} (hz : |z|=radius) (k : ℕ) : bounded (etaAt z k) := by
+  apply row_bounds hz (1+X^3,1-X^2) _ k
+  rcases point_cases hz with rfl | rfl <;> norm_num [rowDeviation, normalized, atPoint]
+
+private def vLoss (z : ℚ) (k : ℕ) : ℚ := z^2*z^(3*k)
+private def vGain (z : ℚ) (k : ℕ) : ℚ := z^3*z^(3*k)
+
+private theorem point_power_bound {z : ℚ} (hz : |z|=radius) (p k : ℕ) :
+    |z^p*z^(3*k)| ≤ radius^p := by
+  rw [abs_mul, abs_pow, abs_pow, hz]
+  exact mul_le_of_le_one_right (pow_nonneg radius_pos.le _) (pow_le_one₀ radius_pos.le radius_le_one)
+
+private def transfer (z r : ℚ) (k : ℕ) : QMatrix :=
+  !![etaAt z k,r,-vLoss z k; xiAt z k,0,vGain z k; 0,r,0]
+
+private def inCone (w : Vector) : Prop :=
+  0 < w 0 ∧ 0 ≤ w 1 ∧ w 1 ≤ 2*w 0 ∧ |w 2| ≤ w 0
+
+private theorem transfer_mulVec (z r : ℚ) (k : ℕ) (w : Vector) :
+    transfer z r k *ᵥ w =
+      ![etaAt z k*w 0+r*w 1-vLoss z k*w 2, xiAt z k*w 0+vGain z k*w 2, r*w 1] := by
+  ext i
+  fin_cases i <;> simp [transfer, Matrix.mulVec, dotProduct, Fin.sum_univ_three, sub_eq_add_neg,
+    neg_mul]
+
+private theorem transfer_preserves {z : ℚ} (hz : |z|=radius) (r : ℚ) (k : ℕ) (hr : -radius ≤ r)
+    (w : Vector) (hw : inCone w) :
+    let y := transfer z r k *ᵥ w
+    inCone y ∧ radius^(2*k+1)*w 0 < y 0 := by
+  obtain ⟨hu,hy₀,hy₁,hv⟩ := hw
+  obtain ⟨hξ₀,hξ₁⟩ := xi_bounds hz k
+  obtain ⟨hη₀,_⟩ := eta_bounds hz k
+  let out := etaAt z k*w 0+r*w 1-vLoss z k*w 2
+  let outY := xiAt z k*w 0+vGain z k*w 2
+  have hry : -(1/5 : ℚ)*w 0 ≤ r*w 1 := by
+    have h := mul_le_mul_of_nonneg_right hr hy₀
+    norm_num at h
+    linarith
+  have hη := mul_le_mul_of_nonneg_right hη₀ hu.le
+  have hLoss : |vLoss z k| ≤ (1/100 : ℚ) := by
+    unfold vLoss
+    simpa only [show radius^2 = (1/100 : ℚ) by norm_num] using point_power_bound hz 2 k
+  have hGain : |vGain z k| ≤ (1/1000 : ℚ) := by
+    unfold vGain
+    simpa only [show radius^3 = (1/1000 : ℚ) by norm_num] using point_power_bound hz 3 k
+  have hLossProduct : vLoss z k*w 2 ≤ (1/100 : ℚ)*w 0 := by
+    apply (le_abs_self _).trans
+    rw [abs_mul]
+    exact mul_le_mul hLoss hv (abs_nonneg _) (by norm_num)
+  have hGainProduct : |vGain z k*w 2| ≤ (1/1000 : ℚ)*w 0 := by
+    rw [abs_mul]
+    exact mul_le_mul hGain hv (abs_nonneg _) (by norm_num)
+  obtain ⟨hGmin,hGmax⟩ := abs_le.mp hGainProduct
+  have hout : (133/200 : ℚ)*w 0 ≤ out := by dsimp [out]; linarith
+  have hYmin : (437/500 : ℚ)*w 0 ≤ outY := by
+    dsimp [outY]
+    linarith [mul_le_mul_of_nonneg_right hξ₀ hu.le]
+  have hYmax : outY ≤ (563/500 : ℚ)*w 0 := by
+    dsimp [outY]
+    linarith [mul_le_mul_of_nonneg_right hξ₁ hu.le]
+  have hgain : radius^(2*k+1) ≤ radius := by
+    rw [pow_succ']
+    exact mul_le_of_le_one_right radius_pos.le (pow_le_one₀ radius_pos.le radius_le_one)
+  rw [transfer_mulVec]
+  change (0<out ∧ 0≤outY ∧ outY≤2*out ∧ |r*w 1|≤out) ∧
+    radius^(2*k+1)*w 0<out
+  refine ⟨⟨by linarith, by linarith, by linarith, abs_le.mpr ⟨by linarith, ?_⟩⟩, ?_⟩
+  · dsimp [out]
+    linarith
+  · have h := mul_le_mul_of_nonneg_right hgain hu.le
+    norm_num at h
+    linarith
+
+private def pointGauge (s : ℤ) : QMatrix := !![0,-(s : ℚ),0; 1,0,0; 0,0,1]
+
+private def pointFrame (z : ℚˣ) (b : ℕ) : QMatrix :=
+  pointMatrix z (boundaryFrame b) * pointGauge (magnitudeSign b)
+
+private theorem one_add_ne_zero {z : ℚ} (hz : |z|=radius) : 1+z ≠ 0 := by
+  rcases point_cases hz with rfl | rfl <;> norm_num
+
+private theorem pointFrame_det (z : ℚˣ) (hz : |(z : ℚ)|=radius) (b : ℕ) :
+    (pointFrame z b).det ≠ 0 := by
+  have he : (pointMatrix z (boundaryFrame b)).det = pointEval z (boundaryFrame b).det :=
+    ((pointEval z).map_det (boundaryFrame b)).symm
+  have hs : magnitudeSign b ≠ 0 := by
+    intro h
+    have h' := sign_square b
+    simp [h] at h'
+  rw [pointFrame, Matrix.det_mul, he, boundaryFrame_det_eq]
+  apply mul_ne_zero
+  · have hz' : 1+(z : ℚ)^(-1 : ℤ) ≠ 0 := by
+      rcases point_cases hz with h | h <;> rw [h] <;> norm_num
+    simp only [map_mul, map_neg, map_add, map_pow, map_one, point_T]
+    exact mul_ne_zero (neg_ne_zero.mpr
+      (mul_ne_zero (pow_ne_zero _ (zpow_ne_zero _ z.ne_zero)) hz')) (zpow_ne_zero _ z.ne_zero)
+  · simpa [pointGauge, Matrix.det_fin_three] using hs
+
+private theorem sign_cases (s : ℤ) (h : s*s=1) : s=1 ∨ s= -1 := by
+  have hf : (s-1)*(s+1)=0 := by nlinarith
+  rcases mul_eq_zero.mp hf with h | h <;> omega
+
+private theorem point_gauge_interpreted (z : ℚˣ) (hz : |(z : ℚ)|=radius)
+    (s a : ℤ) (hs : s*s=1) (k : ℕ) (d : ℤ) :
+    pointMatrix z (laurentVarying s k d) * pointGauge a =
+      ((s : ℚ)*(1+(z : ℚ))) • (pointGauge s * transfer z ((↑(s*a) : ℚ)*(z : ℚ)^d) k) := by
+  have hp : pointEval z (runPower k).toLaurent = (z : ℚ)^(3*k) := by
+    rw [point_pol, runPower, map_pow, atPoint_X]
+  rcases sign_cases s hs with rfl | rfl <;> apply Matrix.ext
+  all_goals
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      simp [pointMatrix, laurentVarying, pointGauge, transfer, xiAt, etaAt, normalized,
+        vLoss, vGain, hp, point_pol, point_t, point_T, Matrix.mul_apply,
+        Fin.sum_univ_three, smul_eq_mul] <;>
+      field_simp [one_add_ne_zero hz] <;> ring
+
+private theorem point_smul (z : ℚˣ) (c : R) (q : M) :
+    pointMatrix z (c • q) = pointEval z c • pointMatrix z q := by
+  ext i j
+  simp [pointMatrix, smul_eq_mul]
+
+/-- Incoming Laurent cost in action order. -/
+def incomingCost (previous b k : ℕ) : ℤ := 1+(previous : ℤ)-(b : ℤ)+3*(k : ℤ)
+
+/-- The signed coupling between consecutive boundary frames. The variable
+is the inverse of the original Burau parameter. -/
+def pointCoupling (z : ℚ) (previous b k : ℕ) : ℚ :=
+  (↑(magnitudeSign b*magnitudeSign previous) : ℚ) * z^(incomingCost previous b k)
+
+private theorem point_step (z : ℚˣ) (hz : |(z : ℚ)|=radius) (previous b k : ℕ) :
+    ((-(z : ℚ))^(2*k+1)) • (pointMatrix z (reverse (run b k)) * pointFrame z previous) =
+      pointFrame z b * transfer z (pointCoupling z previous b k) k := by
+  have hC (n : ℤ) : atPoint z (C n) = (n : ℚ) := Polynomial.eval₂_C _ _
+  have hpar : Odd (2*k+1) := ⟨k, by omega⟩
+  have hscalar : pointEval z ((X^(2*k+1)*correction b).toLaurent) =
+      ((magnitudeSign b : ℚ)*(1+(z : ℚ)))*(-(z : ℚ))^(2*k+1) := by
+    rw [point_pol, correction]
+    simp only [map_mul, map_add, map_pow, map_one, atPoint_X, hC, Int.cast_neg, hpar.neg_pow]
+    ring
+  have h := congrArg (pointMatrix z) (laurent_varying_interpreted previous b k
+    (incomingCost previous b k) rfl)
+  rw [point_smul, hscalar, map_mul (pointMatrix z), map_mul (pointMatrix z)] at h
+  have h' := congrArg (fun q : QMatrix => q * pointGauge (magnitudeSign previous)) h
+  rw [Matrix.smul_mul, mul_assoc (pointMatrix z (reverse (run b k))),
+    mul_assoc (pointMatrix z (boundaryFrame b)),
+    point_gauge_interpreted z hz _ _ (sign_square b), Matrix.mul_smul,
+    ← mul_assoc (pointMatrix z (boundaryFrame b)), ← smul_smul] at h'
+  have hne : (magnitudeSign b : ℚ)*(1+(z : ℚ)) ≠ 0 := by
+    apply mul_ne_zero _ (one_add_ne_zero hz)
+    have hs : (magnitudeSign b : ℚ)*(magnitudeSign b : ℚ) = 1 := by
+      rw [← Int.cast_mul, sign_square, Int.cast_one]
+    intro hzero
+    simp [hzero] at hs
+  exact smul_right_injective QMatrix hne h'
+
+/-- A list of intervals in written matrix order, with a condition on
+each boundary in action order. -/
+inductive RationalProfile (step : ℕ → ℕ → ℕ → Prop) : ℕ → List (ℕ × ℕ) → ℕ → Prop where
+  | nil (b : ℕ) : RationalProfile step b [] b
+  | cons {start previous b k : ℕ} {rest : List (ℕ × ℕ)}
+      (tail : RationalProfile step start rest previous) (h : step previous b k) :
+      RationalProfile step start ((b,k)::rest) b
+
+private def PointCertificate (z : ℚˣ) (start finish : ℕ) (raw : M) (order : ℕ) (q : QMatrix) :
+    Prop :=
+  ((-(z : ℚ))^order) • (pointMatrix z (reverse raw) * pointFrame z start) = pointFrame z finish * q
+
+private theorem PointCertificate.mul {z : ℚˣ} {start middle finish : ℕ} {a b : M} {d e : ℕ}
+    {p q : QMatrix} (outer : PointCertificate z middle finish b e q)
+    (inner : PointCertificate z start middle a d p) :
+    PointCertificate z start finish (b*a) (e+d) (q*p) := by
+  unfold PointCertificate at *
+  rw [pow_add, ← smul_smul, map_mul, map_mul, mul_assoc, ← Matrix.mul_smul, inner,
+    ← mul_assoc (pointMatrix z (reverse b)), ← Matrix.smul_mul, outer, mul_assoc]
+
+private theorem profile_at_point (z : ℚˣ) (hz : |(z : ℚ)|=radius)
+    {step : ℕ → ℕ → ℕ → Prop}
+    (hstep : ∀ prev b k, step prev b k → -radius≤pointCoupling z prev b k)
+    {start finish : ℕ} {intervals : List (ℕ × ℕ)}
+    (h : RationalProfile step start intervals finish) :
+    ∃ q : QMatrix,
+      PointCertificate z start finish ((intervals.map (fun p => run p.1 p.2)).prod)
+        (intervals.map intervalOrder).sum q ∧
+      ∀ v, inCone v →
+        let out := q *ᵥ v
+        let weight := radius^(intervals.map intervalOrder).sum*v 0
+        inCone out ∧ weight≤out 0 ∧ (intervals≠[] → weight<out 0) := by
+  induction h with
+  | nil =>
+    refine ⟨1,by simp [PointCertificate], ?_⟩
+    intro v hv
+    simpa using hv
+  | @cons previous b k rest htail hc ih =>
+    obtain ⟨q,hq,hv⟩ := ih
+    refine ⟨transfer z (pointCoupling z previous b k) k*q, ?_, ?_⟩
+    · have hs : PointCertificate z previous b (run b k) (intervalOrder (b,k))
+          (transfer z (pointCoupling z previous b k) k) := point_step z hz previous b k
+      exact hs.mul hq
+    · intro v hv₀
+      rw [← Matrix.mulVec_mulVec]
+      obtain ⟨hcone,hbound,_⟩ := hv v hv₀
+      obtain ⟨hcone',hgain⟩ := transfer_preserves hz _ _ (hstep previous b k hc) (q *ᵥ v) hcone
+      have hpre : 0 ≤ radius^(2*k+1) := pow_nonneg radius_pos.le _
+      have hmul := (mul_le_mul_of_nonneg_left hbound hpre).trans_lt hgain
+      have hlt : radius^((((b,k)::rest).map intervalOrder).sum)*v 0 <
+          (transfer z (pointCoupling z previous b k) k *ᵥ (q *ᵥ v)) 0 := by
+        simpa only [List.map_cons, List.sum_cons, intervalOrder, pow_add, mul_assoc] using hmul
+      exact ⟨hcone',hlt.le,fun _ => hlt⟩
+
+/-- A closed profile with coupling at least `-1/10` is detected at either
+rational point of absolute value `1/10` in the inverse parameter. -/
+theorem rationalPoint_raw_ne_one (z : ℚˣ) (hz : |(z : ℚ)|=(1/10 : ℚ))
+    {step : ℕ → ℕ → ℕ → Prop}
+    (hstep : ∀ previous b k, step previous b k → -(1/10 : ℚ)≤pointCoupling z previous b k)
+    (b : ℕ) (intervals : List (ℕ × ℕ))
+    (hne : intervals≠[]) (h : RationalProfile step b intervals b) :
+    ((intervals.map (fun p => run p.1 p.2)).prod)≠1 := by
+  obtain ⟨q,hq,hcone⟩ := profile_at_point z hz hstep h
+  let d := (intervals.map intervalOrder).sum
+  have hseed : inCone (![1,0,0] : Vector) := by norm_num [inCone]
+  have hstrict := (hcone _ hseed).2.2 hne
+  intro hid
+  have heq : pointFrame z b * q = pointFrame z b * (((-(z : ℚ))^d) • (1 : QMatrix)) := by
+    unfold PointCertificate at hq
+    simpa only [hid, map_one, one_mul, Matrix.mul_smul, mul_one, d] using hq.symm
+  have heq' := congrArg (fun A : QMatrix => (pointFrame z b).adjugate*A) heq
+  simp only [← mul_assoc, Matrix.adjugate_mul, Matrix.smul_mul, one_mul] at heq'
+  have hqFinal := smul_right_injective QMatrix (pointFrame_det z hz b) heq'
+  rw [hqFinal] at hstrict
+  have hp : (-(z : ℚ))^d ≤ radius^d := by
+    calc
+      _ ≤ |(-(z : ℚ))^d| := le_abs_self _
+      _ = _ := by rw [abs_pow, abs_neg, hz]
+  apply not_lt_of_ge hp
+  simpa [d, Matrix.smul_mulVec] using hstrict
+
+theorem rationalPoint_fold_ne_one_of_rotation (z : ℚˣ) (hz : |(z : ℚ)|=(1/10 : ℚ))
+    {step : ℕ → ℕ → ℕ → Prop}
+    (hstep : ∀ previous b k, step previous b k → -(1/10 : ℚ)≤pointCoupling z previous b k)
+    (x : SignedSyllable) (xs : List SignedSyllable)
+    (ha : ((x::xs)++[x]).IsChain (fun a b => a.generator≠b.generator))
+    (b : ℕ) (intervals : List (ℕ × ℕ)) (hne : intervals≠[])
+    (h : RationalProfile step b intervals b)
+    (hturns : List.IsRotated (signedSyllableTurns x xs x) (varyingTurns intervals)) :
+    rho (foldFree (signedSyllableWord (x::xs)))≠1 := by
+  apply fold_ne_one_of_turn_rotation x xs ha _ hturns
+  rw [varyingTurns_matrix]
+  exact rationalPoint_raw_ne_one z hz hstep b intervals hne h
+
+end
+
+end Burau4.ExteriorOddEndpoint
