@@ -100,6 +100,10 @@ struct Prefix {
 struct ExponentBucket {
     int x, y;
     WordCode count;
+
+    // Large groups sort their records in place to cap peak memory.
+    bool sortsInPlace() const { return count > 250'000'000; }
+    WordCode storageSlots() const { return sortsInPlace() ? count : 2 * count; }
 };
 
 // A reversible mix disperses the row and exponent fields across shards.
@@ -218,10 +222,12 @@ public:
         std::sort(buckets.begin(), buckets.end(), [](const auto& a, const auto& b) {
             return a.count > b.count;
         });
-        // Each live record needs eight bytes plus eight bytes during the radix sort.
-        constexpr WordCode recordBudget = 600'000'000;
-        if (buckets.front().count > recordBudget) {
-            throw std::runtime_error("Largest exponent bucket exceeds the record budget.");
+        // Account for the auxiliary buffer used by the smaller groups.
+        constexpr WordCode storageBudget = 750'000'000;
+        for (const auto& bucket : buckets) {
+            if (bucket.storageSlots() > storageBudget) {
+                throw std::runtime_error("An exponent bucket exceeds the storage budget.");
+            }
         }
         std::mutex mutex;
         std::condition_variable room;
@@ -234,13 +240,13 @@ public:
                 std::unique_lock lock(mutex);
                 room.wait(lock, [&] {
                     return error || next == buckets.size()
-                        || live + buckets[next].count <= recordBudget;
+                        || live + buckets[next].storageSlots() <= storageBudget;
                 });
                 if (error || next == buckets.size()) {
                     return;
                 }
                 const auto bucket = buckets[next++];
-                live += bucket.count;
+                live += bucket.storageSlots();
                 lock.unlock();
                 try {
                     std::ostringstream pairs;
@@ -261,7 +267,7 @@ public:
                     }
                     error = std::current_exception();
                 }
-                live -= bucket.count;
+                live -= bucket.storageSlots();
                 lock.unlock();
                 room.notify_all();
             }
@@ -505,10 +511,43 @@ private:
         }
     }
 
+    static void sortFingerprintsInPlace(Packed* begin, Packed* end, unsigned remainingBits) {
+        if (end - begin <= 131'072 || remainingBits < 8) {
+            std::sort(begin, end);
+            return;
+        }
+        const unsigned shift = remainingBits - 8;
+        auto digit = [shift](Packed record) { return (record >> shift) & 255; };
+        std::array<std::size_t, 257> offsets{};
+        for (auto record = begin; record != end; ++record) {
+            ++offsets[digit(*record) + 1];
+        }
+        for (std::size_t i = 1; i < offsets.size(); ++i) {
+            offsets[i] += offsets[i - 1];
+        }
+        auto next = offsets;
+        for (std::size_t bucket = 0; bucket < 256; ++bucket) {
+            while (next[bucket] != offsets[bucket + 1]) {
+                const auto destination = digit(begin[next[bucket]]);
+                if (destination == bucket) {
+                    ++next[bucket];
+                } else {
+                    std::swap(begin[next[bucket]], begin[next[destination]++]);
+                }
+            }
+            sortFingerprintsInPlace(begin + offsets[bucket], begin + offsets[bucket + 1], shift);
+        }
+    }
+
     template<class Decode>
     std::array<WordCode, 2> checkRecords(std::vector<Packed>& records, unsigned wordBits,
-                                        Decode decodeWord, std::ostream& output) const {
-        sortFingerprints(records, wordBits);
+                                        Decode decodeWord, std::ostream& output,
+                                        bool sortInPlace = false) const {
+        if (sortInPlace) {
+            sortFingerprintsInPlace(records.data(), records.data() + records.size(), 64);
+        } else {
+            sortFingerprints(records, wordBits);
+        }
         const auto wordMask = (Packed{1} << wordBits) - 1;
         std::array<std::uint64_t, 2> result{};
         std::vector<Row> rows;
@@ -556,7 +595,7 @@ private:
             throw std::logic_error("Exponent bucket count disagrees with the suffix recurrence.");
         }
         return checkRecords(records, bits, [&](auto index) { return decodeInBucket(bucket, index); },
-                            output);
+                            output, bucket.sortsInPlace());
     }
 
     std::array<WordCode, 2> checkShard(unsigned shard) const {

@@ -39,6 +39,17 @@ Artin check classified them as trivial peripheral collisions.
 The radius-21 counts matched an independent integer recurrence
 for each of the 925 exponent groups.
 
+At radius 22 the large exponent groups fit within the shared
+six-gigabyte record budget by sorting their records in place.
+The smaller groups retain the auxiliary radix buffer and
+reserve both arrays against that budget. The new in-place
+sort distributes records by their most significant byte
+within each range, then sorts smaller ranges directly. This
+keeps equal fingerprints together. Forcing the new sort
+through its byte partitions reproduced the 179 exact
+radius-six calibration pairs. The radius-22 sweep uses the
+earlier in-place comparison sort and remains in progress.
+
 The exact bounded computation excludes all nonperipheral
 projective row stabilizers through folding length 42. The
 checked parity and peripheral-power criteria then exclude
