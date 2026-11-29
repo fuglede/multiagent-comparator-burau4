@@ -1,10 +1,11 @@
 # Odd reflection words at cyclic length 49
 
-The length-49 run partitions the canonical binary turn necklaces
+The length-49 run partitioned the canonical binary turn necklaces
 into 8,192 depth-thirteen prefix shards. The independent Burnside
-count is 1,914,795,759,936. The filter uses \(t=-2\) in
-\(\mathbb F_{2147483647}\). Each modular survivor requires a Laurent
-trace replay and an original Artin square replay.
+count is 1,914,795,759,939. The filter uses \(t=-2\) in
+\(\mathbb F_{2147483647}\). The exact Laurent trace and original Artin matrix replay rejected
+all 960 modular survivors. The [compact shard table](fold-odd-reflection-sweep/length49.tsv)
+records every nonzero count and all survivors.
 
 ## Field calibration
 
@@ -39,11 +40,12 @@ table and takes a single trace of the whole word.
 The two implementations matched every shard at length 21 with
 depth ten and both field parameters. This compared 1,024
 prefixes and 16,651 canonical words at each specialization.
-They also matched selected depth-ten shards at length 35.
+They also matched selected depth-ten shards at length 35 and
+16 actual length-49 shards.
 On a length-39 shard the optimized prototype ran in 1.11 seconds
 of CPU time compared with 6.66 seconds for the previous version.
 The first 60 completed length-49 shards used the previous
-implementation. The optimized program enumerates the remaining
+implementation. The optimized program enumerated the remaining
 prefixes with the same partition and specialization.
 
 ## Reproduction
@@ -55,4 +57,6 @@ python3 -B "$src/run_necklace_batches.py" /tmp/reflection-sweep 49 /tmp/reflecti
 python3 -B "$src/verify_sweep.py" /tmp/reflection-sweep --necklaces --prefix-depth 13 --parameter 2147483645 --prime 2147483647 /tmp/reflection-length49/necklace-*.txt
 ```
 
-The length-49 enumeration is in progress.
+The verifier checked all 8,192 prefix labels, the Burnside total,
+and each surviving modular trace independently. This is an exact
+external computation at one cyclic length.

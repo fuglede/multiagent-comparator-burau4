@@ -25,8 +25,12 @@ prime specialization reduces the number of exact replays.
 - Replay every modular survivor in Laurent trace and original Artin matrices.
 
 ## Outcome
-The second field and the resumable runner passed calibration. The
-length-49 enumeration and exact replay are in progress.
+The 8,192 shards covered 1,914,795,759,939 canonical words, matching
+Burnside's count. Laurent trace and original Artin matrix replay
+rejected all 960 modular survivors. The optimized enumeration matched
+the previous implementation on complete length-21 coverage at both
+primes and on selected length-35 and length-49 shards. This is an
+exact external computation.
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created
