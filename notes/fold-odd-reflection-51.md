@@ -1,11 +1,13 @@
 # Odd reflection words at cyclic length 51
 
-The length-51 sweep uses 16,384 depth-fourteen prefix shards.
+The length-51 sweep used 16,384 depth-fourteen prefix shards.
 Burnside's count is 7,358,822,923,111 canonical turn necklaces.
 The filter requires both centered height moments to vanish and
 trace one at \(t=-2\) in \(\mathbb F_{2147483647}\).
-Every survivor will be replayed with exact Laurent trace and
-original Artin matrices. The enumeration is in progress.
+One word passed both the moment screen and the modular trace.
+Exact Laurent trace and original Artin matrix replay rejected it.
+The [compact shard table](fold-odd-reflection-sweep/length51.tsv)
+records every nonzero count and the surviving word.
 
 ## Centered height screen
 
@@ -54,9 +56,10 @@ evaluating a field trace on the excluded suffixes.
 The indexed and unindexed runs matched at length 31 for both
 finite fields, including the complete accepted sets at \(t=1\).
 They also matched the counts and accepted words on two
-explicit length-51 shards. The run preserves the first
-190 completed unindexed shards and uses the index for the
-remaining prefixes.
+explicit length-51 shards. The run used the unindexed method for 190 completed shards and
+the index for the remaining prefixes. The combined verification
+checked the full prefix partition and the independent Burnside
+total. This is an exact external computation.
 
 ```sh
 src=notes/fold-odd-reflection-sweep

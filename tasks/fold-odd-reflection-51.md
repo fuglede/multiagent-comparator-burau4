@@ -25,8 +25,12 @@ third centered height conditions.
 - Replay each survivor exactly in Laurent and original Artin coordinates.
 
 ## Outcome
-The centered height screen passed calibration in both finite fields.
-The length-51 enumeration is in progress.
+All 16,384 shards covered 7,358,822,923,111 canonical words.
+One word passed the two centered moments and the finite-field
+trace. Its integral Laurent trace has 40 terms, and the original
+Artin matrix of its square differs from the identity. The
+indexed method matched the full length-31 run in both fields
+and selected length-51 shards. This is an exact external computation.
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created
