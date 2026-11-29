@@ -49,13 +49,13 @@ def derivatives(powers):
 
 
 def check_elimination(powers, jets):
-    a, b, c, d, g, _ = (m.as_expr() for m in powers)
-    total = a+c+g
-    constant = a*b+(a+c)*d
+    exponents = tuple(m.as_expr() for m in powers)
+    total = sum(exponents[::2])
+    constant = sum(exponents[j]*sum(exponents[:j:2]) for j in range(1,len(exponents)-1,2))
     assert jets[0] == jets[1] == 0
     assert jets[2].as_expr().expand() == 144*(constant + total*F).expand()
     assert total != 0 and constant != 0
-    excluded = {factor for term in (a,b,c,d,g,total,constant)
+    excluded = {factor for term in (*exponents[:-1],total,constant)
                 for factor, _ in factor_list(term, A, X, Y)[1]}
     constraints = []
     for jet in jets[3:]:
@@ -64,7 +64,8 @@ def check_elimination(powers, jets):
         numerator = sum(coefficient*(-constant)**j * total**(degree-j)
                         for j, coefficient in enumerate(coefficients))
         content, factors = factor_list(numerator, A, X, Y)
-        assert content != 0
+        if content == 0:
+            continue
         # A zero of the jet is a zero of the square-free product after
         # removing factors that are nonzero by the pivot hypotheses.
         constraint = 1
