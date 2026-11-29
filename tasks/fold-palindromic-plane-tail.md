@@ -31,12 +31,20 @@ positive number of single-reflection turns.
 - Audit the public theorems with the pinned kernel.
 
 ## Outcome
-Lean verifies the plane obstruction in a commutative domain and the
-integer specialization formula for every tail length. The targeted
-kernel check and all three axiom audits passed with only the allowed
-axioms. These lemmas cover the plane argument and its specialization
-in the reflection exclusions. The arc normal forms and exact affine
-searches are separate mathematical inputs.
+Lean verifies the determinant-one plane argument over a commutative
+domain and its integer specialization for single-turn tails. The new
+signed-height lemma applies to every odd tail spelling with signed
+\(b\) exponent other than minus one, regardless of its length.
+It converts the negative-unit first column to the Laurent plane
+obstruction via anisotropy. This extends the plane calculation used
+in the palindromic reflection exclusions.
+
+The pinned `lake build Proofs.PalindromicTailHeight` and
+`lake env leanchecker Proofs.PalindromicTailHeight` passed. All five
+public theorem audits gave `propext`, `Classical.choice`, and `Quot.sound`.
+A first derivative also treats height minus one when the weighted
+sum is nonzero, as a paper deduction replayed on 255 original Artin
+products. [Argument and check commands](../notes/fold-palindromic-plane-tail.md)
 
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
