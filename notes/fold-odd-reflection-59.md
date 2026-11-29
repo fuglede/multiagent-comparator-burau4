@@ -24,8 +24,9 @@ with no modular survivors. The complete run uses the
 same manifest and extends that pilot.
 
 The full run is in progress.
-At the archived checkpoint, 2,398 prefix shards covered
-1,024,190,641,103,861 words. The thirteen field survivors
+At the archived checkpoint, 5,008 prefix shards covered
+1,453,968,637,324,791 words, or 89.2871% of the Burnside count.
+The twenty field survivors
 all had nonconstant integral traces and nonidentity original
 Artin squares. [Checkpoint counts and survivors](fold-odd-reflection-sweep/length59-checkpoint.tsv)
 
