@@ -38,5 +38,12 @@ Width 13 exhausted a further 76,689,860 states and reached
 a 987-letter representative with no collision. The compact
 index also reproduced the exact width-10 census.
 
+The branch implementation reused the smaller component and
+reproduced the width-eight and width-twelve results. It
+then completed width 14, checking 336,213,500 states and
+reaching a 1,597-letter representative without a collision.
+The largest of the 1,911,864 outside branches had 97,789
+states.
+
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

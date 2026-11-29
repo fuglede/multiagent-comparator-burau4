@@ -80,8 +80,9 @@ occurs.
 | 10 | 955,932 | 233 |
 | 12 | 17,615,788 | 610 |
 | 13 | 76,689,860 | 987 |
+| 14 | 336,213,500 | 1,597 |
 
-All five components exhausted without a collision.
+All six components exhausted without a collision.
 The Python implementation independently reproduced widths
 six and eight. These are finite exact computations for
 the stated width condition.
@@ -90,6 +91,41 @@ with checks before every conversion. The index stores
 only row identifiers and compares every coefficient
 on a matching probe. It reproduced the width-10
 counts before completing width 13.
+
+## Exploring the branches of a larger component
+
+The Schreier graph of the left cosets of the cyclic
+peripheral subgroup has one cycle, the four-letter
+peripheral word at the initial vertex. Indeed its
+fundamental group is that subgroup, so an additional
+cycle would give rank at least two. All other edges
+form trees attached to the cycle.
+
+First exhaust a smaller width component that contains
+this cycle. Keep its exact row dictionary. At the
+larger width, start a separate walk at each edge that
+leaves the smaller component. A nonbacktracking path
+outside the component cannot reenter it in the true
+Schreier graph. The larger walk checks any such return
+and any repeated row within a branch by comparing the
+canonical free spellings. A return through a different
+spelling would give a kernel witness. If no collision
+occurs, two separate outgoing edges cannot reach the
+same outside component, since the first walk would
+have encountered the second attachment. This proves
+that summing the branch counts gives the larger
+component exactly.
+
+The direct width-14 implementation reached 260 million
+states before exhausting its memory budget. The
+branch implementation reproduced the direct width-eight
+and width-twelve counts, including their longest
+representatives. It then completed width 14 from
+width 10. The 1,911,864 outside branches had at most
+97,789 states each. One worker stores only one outside
+branch at a time, alongside the shared smaller component.
+Signed byte storage keeps small rows compact. Larger
+coefficients are stored separately and compared exactly.
 
 ## Long words with narrow prefixes
 
@@ -125,10 +161,13 @@ This gives paths of exponential length in a linear
 width budget.
 
 ```sh
-c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic notes/fold-row-width-walk.cpp -o /tmp/burau-width
+c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread notes/fold-row-width-walk.cpp -o /tmp/burau-width
 python3 -B notes/fold-row-width-walk.py /tmp/burau-width
 /tmp/burau-width 10 1500000
 /tmp/burau-width 12 25000000
-c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -DFOLD_ROW_WIDTH_CAPACITY=13 -DFOLD_ROW_COEFFICIENT=std::int16_t notes/fold-row-width-walk.cpp -o /tmp/burau-width-13
-/tmp/burau-width-13 13 82000000
+c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DFOLD_ROW_WIDTH_CAPACITY=15 -DFOLD_ROW_COEFFICIENT=std::int16_t notes/fold-row-width-walk.cpp -o /tmp/burau-width-large
+/tmp/burau-width-large 13 82000000
+/tmp/burau-width-large extend 4 8 1000 500000 4
+/tmp/burau-width-large extend 8 12 100000 2000000 4
+/tmp/burau-width-large extend 10 14 1500000 2000000 4
 ```
