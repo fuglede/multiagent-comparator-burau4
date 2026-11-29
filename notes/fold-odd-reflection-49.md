@@ -17,6 +17,35 @@ calibrations and the direct necklace comparison through length 13.
 The resumable runner also passed a stop and resume test at length 13
 with 16 depth-four prefixes and 105 canonical words.
 
+## Suffix table
+
+Once ten turns remain, a strict increase from the inherited bit
+sets the necklace period to the current position, which is greater
+than half the word length. All subsequent inherited bits after
+that increase come from the fixed shard head. A completion with
+an increase must therefore have its final increase at the closing
+turn. A completion with no increase is accepted when the existing
+period divides the length.
+
+The optimized recursion uses the packed prefix and its period
+to recover the sequence of inherited bits with no increase.
+For each such sequence, the table lists the lexicographically
+larger suffixes that satisfy the rules after their first increase.
+It groups them by the number of ones. That number determines
+both the closing residue and the weight bound. The program looks
+up the product of the last nine reflection matrices in a second
+table and takes a single trace of the whole word.
+
+The two implementations matched every shard at length 21 with
+depth ten and both field parameters. This compared 1,024
+prefixes and 16,651 canonical words at each specialization.
+They also matched selected depth-ten shards at length 35.
+On a length-39 shard the optimized prototype ran in 1.11 seconds
+of CPU time compared with 6.66 seconds for the previous version.
+The first 60 completed length-49 shards used the previous
+implementation. The optimized program enumerates the remaining
+prefixes with the same partition and specialization.
+
 ## Reproduction
 
 ```sh

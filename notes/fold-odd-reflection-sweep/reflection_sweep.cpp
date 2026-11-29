@@ -1,14 +1,19 @@
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace {
 
 constexpr std::uint32_t default_prime = 998244353;
 constexpr std::uint32_t mersenne_prime = 2147483647;
 constexpr int maximum_length = 63;
+constexpr int suffix_depth = 10;
+constexpr unsigned suffix_count = 1u << suffix_depth;
+using Suffix = std::uint16_t;
 using Residue = std::uint32_t;
 using Matrix = std::array<Residue, 9>;
 
@@ -31,7 +36,11 @@ struct Sweep {
         : t(parameter), u(power<prime>(t, prime - 2)), s((t + u) % prime),
           p((s + prime - 1) % prime), q((prime + 1 - t) % prime),
           sqb(std::uint64_t(s) * ((prime + 1 - u) % prime) % prime),
-          max_depth(radius) {}
+          max_depth(radius) {
+        for (int period = 1; period <= radius; ++period) {
+            divides[period] = radius % period == 0;
+        }
+    }
 
     Matrix product(const Matrix& left, int generator) const {
         Matrix right{};
@@ -110,10 +119,151 @@ struct Sweep {
                 left[0]) % prime;
     }
 
+    static int after_turn(int color, int bit) {
+        const int next = color + 1 + bit;
+        return next < 3 ? next : next - 3;
+    }
+
+    void fill_suffixes() {
+        const Matrix identity{1, 0, 0, 0, 1, 0, 0, 0, 1};
+        for (int start = 0; start < 3; ++start) {
+            for (unsigned turns = 0; turns < suffix_count; ++turns) {
+                if (turns & 1) {
+                    continue;
+                }
+                auto right = identity;
+                int current = start;
+                for (int shift = suffix_depth - 1; shift >= 1; --shift) {
+                    current = after_turn(current, (turns >> shift) & 1);
+                    right = product(right, current);
+                }
+                for (int i = 0; i != 3; ++i) {
+                    for (int j = 0; j != 3; ++j) {
+                        suffix_products[start][turns / 2][3*i+j] = right[3*j+i];
+                    }
+                }
+            }
+        }
+    }
+
+    static Residue trace_suffix(const Matrix& left, const Matrix& right_transpose) {
+        if constexpr (prime == mersenne_prime) {
+            std::uint64_t middle = 0;
+            for (int k = 0; k < 9; k += 3) {
+                // Three products fit in 64 bits at the larger prime.
+                const auto subtotal = std::uint64_t(left[k]) * right_transpose[k]
+                    + std::uint64_t(left[k+1]) * right_transpose[k+1]
+                    + std::uint64_t(left[k+2]) * right_transpose[k+2];
+                middle += (subtotal & prime) + (subtotal >> 31);
+            }
+            const auto folded = (middle & prime) + (middle >> 31);
+            return folded >= prime ? folded - prime : folded;
+        } else {
+            std::uint64_t result = 0;
+            for (int k = 0; k != 9; ++k) {
+                result += std::uint64_t(left[k]) * right_transpose[k];
+            }
+            return result % prime;
+        }
+    }
+
+    // At the cutoff every strict increase chooses a period above half
+    // the word length. Its remaining inherited bits come from the head.
+    // A completion with a strict increase must have its last one at the end.
+    void fill_tail_table(const std::string& prefix) {
+        unsigned head = 0;
+        for (int i = 0; i < suffix_depth; ++i) {
+            head = 2 * head + (prefix[i] - '0');
+        }
+        std::array<std::array<bool, suffix_count>, suffix_depth> after_raise{};
+        after_raise[0][0] = true;
+        for (int length = 1; length != suffix_depth; ++length) {
+            for (unsigned code = 0; code < (1u << length); ++code) {
+                int last_raise = length;
+                bool allowed = true;
+                for (int position = length - 1; position >= 0; --position) {
+                    const int expected = (head >> (suffix_depth - last_raise + position)) & 1;
+                    const int bit = (code >> position) & 1;
+                    if (bit < expected) {
+                        allowed = false;
+                        break;
+                    }
+                    if (bit != expected) {
+                        last_raise = position;
+                    }
+                }
+                after_raise[length][code] = allowed && last_raise == 0;
+            }
+        }
+        tail_table.resize(suffix_count);
+        for (unsigned baseline = 0; baseline < suffix_count; ++baseline) {
+            for (unsigned code = baseline + 1; code < suffix_count; ++code) {
+                const auto differing = code ^ baseline;
+                const int remaining = 31 - __builtin_clz(differing);
+                if (after_raise[remaining][code & ((1u << remaining) - 1)]) {
+                    tail_table[baseline][__builtin_popcount(code)].push_back(Suffix(code));
+                }
+            }
+        }
+    }
+
+    // Continue the current period without any strict increase in the tail.
+    static unsigned baseline_suffix(std::uint64_t digits, int period) {
+        constexpr auto mask = suffix_count - 1;
+        if (period >= suffix_depth) {
+            return (digits >> (period - suffix_depth)) & mask;
+        }
+        const auto repeat = digits & ((1u << period) - 1);
+        unsigned code = repeat;
+        int length = period;
+        while (length < suffix_depth) {
+            code = (code << period) | repeat;
+            length += period;
+        }
+        return code >> (length - suffix_depth);
+    }
+
+    void test_suffix(const Matrix& left, int start, unsigned code) {
+        ++tested[max_depth];
+        if (trace_suffix(left, suffix_products[start][code / 2]) == 1) {
+            ++survived[max_depth];
+            int current = start;
+            for (int shift = suffix_depth - 1; shift >= 1; --shift) {
+                current = after_turn(current, (code >> shift) & 1);
+                word[max_depth - shift] = char('0' + current);
+            }
+            std::cout << "candidate ";
+            std::cout.write(word.data(), max_depth);
+            std::cout << '\n';
+        }
+    }
+
+    void enumerate_tail(const Matrix& left, int period, int color, int ones, std::uint64_t digits) {
+        const unsigned baseline = baseline_suffix(digits, period);
+        const int limit = std::min(suffix_depth, max_depth / 2 - ones);
+        const int residue = (3 - ((max_depth + ones) % 3)) % 3;
+        // The count fixes the closing color and the weight bound.
+        for (int count = residue; count <= limit; count += 3) {
+            for (const unsigned code : tail_table[baseline][count]) {
+                test_suffix(left, color, code);
+            }
+        }
+        if (divides[period]) {
+            const int count = __builtin_popcount(baseline);
+            if (count <= limit && count % 3 == residue) {
+                test_suffix(left, color, baseline);
+            }
+        }
+    }
+
     // Generate lexicographically least rotations of binary turn words.
     // A zero turn adds one to the current color and a one turn subtracts one.
     void necklaces(const Matrix& left, int position, int period, int color, int ones,
-                   const std::string& prefix) {
+                   const std::string& prefix, std::uint64_t digits) {
+        if (!tail_table.empty() && max_depth - position + 1 == suffix_depth) {
+            enumerate_tail(left, period, color, ones, digits);
+            return;
+        }
         const auto inherited = turns[position - period];
         for (int bit = inherited; bit <= 1; ++bit) {
             if (std::size_t(position) <= prefix.size() && bit != prefix[position - 1] - '0') {
@@ -124,7 +274,7 @@ struct Sweep {
                 continue;
             }
             const int period_after = bit == inherited ? period : position;
-            const int next = (color + 1 + bit) % 3;
+            const int next = after_turn(color, bit);
             turns[position] = bit;
             if (position + 1 == max_depth) {
                 // The last turn must return to color zero.
@@ -137,7 +287,7 @@ struct Sweep {
                     continue;
                 }
                 const int closing_period = closing_bit == closing_inherited ? period_after : max_depth;
-                if (max_depth % closing_period != 0) {
+                if (!divides[closing_period]) {
                     continue;
                 }
                 ++tested[max_depth];
@@ -151,7 +301,7 @@ struct Sweep {
                 continue;
             }
             word[position] = char('0' + next);
-            necklaces(product(left, next), position + 1, period_after, next, new_ones, prefix);
+            necklaces(product(left, next), position + 1, period_after, next, new_ones, prefix, (digits << 1) | bit);
         }
     }
 
@@ -160,8 +310,13 @@ struct Sweep {
             throw std::runtime_error("turn prefix must be binary and shorter than the length");
         }
         const Matrix identity{1, 0, 0, 0, 1, 0, 0, 0, 1};
+        if (prefix.size() >= suffix_depth &&
+            prefix.size() <= std::size_t(max_depth - suffix_depth)) {
+            fill_suffixes();
+            fill_tail_table(prefix);
+        }
         word[0] = '0';
-        necklaces(product(identity, 0), 1, 1, 0, 0, prefix);
+        necklaces(product(identity, 0), 1, 1, 0, 0, prefix, 0);
         std::cout << "necklace length " << max_depth << " tested " << tested[max_depth]
                   << " survived " << survived[max_depth] << '\n';
     }
@@ -170,6 +325,9 @@ struct Sweep {
     int max_depth;
     std::array<char, maximum_length + 1> word{};
     std::array<int, maximum_length + 1> turns{};
+    std::array<bool, maximum_length + 1> divides{};
+    std::array<std::array<Matrix, suffix_count / 2>, 3> suffix_products{};
+    std::vector<std::array<std::vector<Suffix>, suffix_depth + 1>> tail_table;
     std::array<std::uint64_t, maximum_length + 1> tested{}, survived{};
 };
 
