@@ -17,13 +17,14 @@ outer_loop = ((6, -2), (12, -2), (12, 6), (-4, 6), (-4, -2), (2, -2), (2, 0))
 tail = ((2, 1), (-2, 1), (-2, 0))
 
 
-def face_cycles(order, signs):
+def face_cycles(order, signs, shared_terminal=False):
     size = len(order)
-    alpha, gamma = tuple(range(-1, size+1)), (-1, *order, size+1)
+    terminal = size if shared_terminal else size+1
+    alpha, gamma = tuple(range(-1, size+1)), (-1, *order, terminal)
     endpoints = {path + str(i): (a, b) for path, vertices in (('A', alpha), ('G', gamma))
                  for i, (a, b) in enumerate(zip(vertices, vertices[1:]))}
     rotations = {}
-    for vertex in range(-1, size+2):
+    for vertex in range(-1, terminal+1):
         incoming = [edge+'-' for edge, (_, b) in endpoints.items() if b == vertex]
         outgoing = [edge+'+' for edge, (a, _) in endpoints.items() if a == vertex]
         if 0 <= vertex < size:
