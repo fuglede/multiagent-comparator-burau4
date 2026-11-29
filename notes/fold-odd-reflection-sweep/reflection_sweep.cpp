@@ -509,9 +509,12 @@ constexpr int cubic_bits = 20;
 constexpr int pair_bits = 5;
 constexpr int tag_bits = 1;
 constexpr int residue_bits = std::min(5, 64 - linear_bits - cubic_bits - pair_bits - tag_bits - index_depth);
+constexpr int cubic_key_bits = std::min(cubic_bits, 48 - index_depth - pair_bits - tag_bits - residue_bits);
+constexpr int linear_values = 1 << linear_bits;
 constexpr int linear_bias = 1 << (linear_bits - 1);
 constexpr std::int64_t cubic_bound = std::int64_t{1} << (cubic_bits - 1);
 static_assert(residue_bits >= 2);
+static_assert(cubic_key_bits >= 14);
 
 std::uint64_t packed_field(std::int64_t value, unsigned bits) {
     return std::uint64_t(value) & ((std::uint64_t{1} << bits) - 1);
@@ -521,9 +524,8 @@ std::uint64_t packed_field(std::int64_t value, unsigned bits) {
 // of the signed steps before and after the pivot. After adding the left
 // height its magnitude is at most (length+1)/2, hence at most 32.
 // At most thirteen labels of any one color occur in the suffix.
-std::uint64_t pack(int linear, std::int64_t cubic, int pair_sum, int odd_color, int residue) {
-    auto key = (std::uint64_t(linear + linear_bias) << cubic_bits)
-        | packed_field(cubic, cubic_bits);
+std::uint64_t pack(std::int64_t cubic, int pair_sum, int odd_color, int residue) {
+    auto key = packed_field(cubic, cubic_key_bits);
     key = (key << pair_bits) | packed_field(pair_sum, pair_bits);
     key = (key << tag_bits) | (odd_color == 1);
     return (key << residue_bits) | packed_field(residue, residue_bits);
@@ -539,31 +541,45 @@ struct Tail {
     std::uint8_t bucket_offset = 0;
 };
 
-struct Bucket {
-    std::vector<std::uint64_t> entries;
-    std::vector<unsigned> starts;
-    int min_linear = std::numeric_limits<int>::max();
-    int max_linear = std::numeric_limits<int>::min();
+struct Record {
+    std::array<std::uint16_t, 3> words{};
 
-    void insert(int linear, std::int64_t cubic, int pair_sum, int odd_color, int residue, unsigned code) {
-        entries.push_back((pack(linear, cubic, pair_sum, odd_color, residue) << index_depth) | code);
-        min_linear = std::min(linear, min_linear);
-        max_linear = std::max(linear, max_linear);
+    Record() = default;
+    explicit Record(std::uint64_t value)
+        : words{static_cast<std::uint16_t>(value), static_cast<std::uint16_t>(value >> 16),
+                static_cast<std::uint16_t>(value >> 32)} {}
+
+    std::uint64_t value() const {
+        return std::uint64_t(words[0]) | (std::uint64_t(words[1]) << 16)
+            | (std::uint64_t(words[2]) << 32);
     }
 
-    void finish() {
-        if (entries.empty()) {
-            return;
+    bool operator<(const Record& other) const { return value() < other.value(); }
+};
+static_assert(sizeof(Record) == 6);
+
+using LinearOffsets = std::array<std::uint32_t, linear_values+1>;
+
+struct Bucket {
+    std::vector<Record> entries;
+    LinearOffsets starts{};
+
+    void insert(std::uint32_t index, std::int64_t cubic, int pair_sum,
+                int odd_color, int residue, unsigned code) {
+        entries[index] = Record((pack(cubic, pair_sum, odd_color, residue) << index_depth) | code);
+    }
+
+    void allocate() {
+        for (int i = 1; i <= linear_values; ++i) {
+            starts[i] += starts[i-1];
         }
-        std::sort(entries.begin(), entries.end());
-        starts.resize(max_linear - min_linear + 2, entries.size());
-        int linear = min_linear;
-        constexpr int lower_bits = cubic_bits + pair_bits + tag_bits + residue_bits + index_depth;
-        for (unsigned index = 0; index < entries.size(); ++index) {
-            const int current = static_cast<int>(entries[index] >> lower_bits) - linear_bias;
-            while (linear <= current) {
-                starts[linear - min_linear] = index;
-                ++linear;
+        entries.resize(starts.back());
+    }
+
+    void sort() {
+        for (int i = 0; i < linear_values; ++i) {
+            if (starts[i+1] - starts[i] > 1) {
+                std::sort(entries.begin() + starts[i], entries.begin() + starts[i+1]);
             }
         }
     }
@@ -598,17 +614,17 @@ struct MomentIndex {
     HeightRange left_heights;
     Arithmetic arithmetic;
     std::vector<Tail> tails;
+    std::vector<TailMoments> raw_moments;
     std::vector<Bucket> buckets;
 
     MomentIndex(int n, Residue parameter, HeightRange requested)
         : length(n), left_heights(bounded_heights(n, requested)), arithmetic(parameter, n),
-          tails(code_count),
+          tails(code_count), raw_moments(code_count),
           buckets((left_heights.upper - left_heights.lower + 1) * 3 * (2 * tail_limit + 1)) {
         const Matrix identity{1, 0, 0, 0, 1, 0, 0, 0, 1};
-        std::vector<TailMoments> states(code_count);
         std::array<unsigned, 3 * (2 * tail_limit + 1)> sizes{};
         for (int color = 0; color < 3; ++color) {
-            fill_tails(color, color, index_depth - 1, 0, identity, {}, states, sizes);
+            fill_tails(color, color, index_depth - 1, 0, identity, {}, sizes);
         }
         unsigned total = 0;
         for (auto size : sizes) {
@@ -619,36 +635,60 @@ struct MomentIndex {
         }
         for (int left = left_heights.lower; left <= left_heights.upper; ++left) {
             const int start = offset(left, 0, -tail_limit);
+            for (unsigned code = 0; code < code_count; ++code) {
+                const auto& tail = tails[code];
+                const int slot = linear_slot(code, left);
+                if (slot < 0 || slot >= linear_values) {
+                    throw std::logic_error("A suffix linear moment exceeds its index range.");
+                }
+                buckets[start + tail.bucket_offset].starts[slot+1] += (left + tail.height) % 2 == 0 ? 2 : 1;
+            }
+            std::array<LinearOffsets, 3 * (2 * tail_limit + 1)> cursors;
             for (std::size_t i = 0; i < sizes.size(); ++i) {
-                const int right = static_cast<int>(i % (2 * tail_limit + 1)) - tail_limit;
-                buckets[start + i].entries.reserve(sizes[i] * ((left + right) % 2 == 0 ? 2 : 1));
+                auto& bucket = buckets[start + i];
+                bucket.allocate();
+                cursors[i] = bucket.starts;
             }
             for (unsigned code = 0; code < code_count; ++code) {
-                const auto& state = states[code];
                 const auto& tail = tails[code];
-                const int displacement = left - tail.height;
-                const int linear = 2 * state.first + displacement * tail.exponent;
-                const auto cubic = shifted_cubic(displacement, tail.exponent,
-                                                 state.first, state.second, state.cubic);
+                const auto cubic = tail_cubic(code, left);
                 auto& bucket = buckets[start + tail.bucket_offset];
+                auto& cursor = cursors[tail.bucket_offset][linear_slot(code, left)];
                 const int residue = HeightResidues::paired(tail.residues.vertical, left + tail.height, left);
                 if ((left + tail.height) % 2 == 0) {
-                    bucket.insert(linear, cubic, tail.unit_jet.pair_sums[0], 0, residue, code);
-                    bucket.insert(linear, cubic, tail.unit_jet.pair_sums[1], 1, residue, code);
+                    bucket.insert(cursor++, cubic, tail.unit_jet.pair_sums[0], 0, residue, code);
+                    bucket.insert(cursor++, cubic, tail.unit_jet.pair_sums[1], 1, residue, code);
                 } else {
-                    bucket.insert(linear, cubic, tail.unit_jet.pair_sums[2], 2, residue, code);
+                    bucket.insert(cursor++, cubic, tail.unit_jet.pair_sums[2], 2, residue, code);
                 }
             }
             for (std::size_t i = 0; i < sizes.size(); ++i) {
-                buckets[start + i].finish();
+                auto& bucket = buckets[start + i];
+                for (int slot = 0; slot < linear_values; ++slot) {
+                    if (cursors[i][slot] != bucket.starts[slot+1]) {
+                        throw std::logic_error("Packed suffix counts disagree with the linear histogram.");
+                    }
+                }
+                bucket.sort();
             }
         }
+    }
+
+    int linear_slot(unsigned code, int left) const {
+        const auto& tail = tails[code];
+        return (left-tail.height)*tail.exponent + 2*raw_moments[code].first + linear_bias;
+    }
+
+    std::int64_t tail_cubic(unsigned code, int left) const {
+        const auto& tail = tails[code];
+        const auto& state = raw_moments[code];
+        return shifted_cubic(left-tail.height, tail.exponent, state.first, state.second, state.cubic);
     }
 
     // Each sequence of the first width-minus-one turns admits two initial
     // colors. The two options have different closing bits.
     void fill_tails(int initial, int current, int shift, unsigned code, const Matrix& right,
-                    const HeightMoments& state, std::vector<TailMoments>& states,
+                    const HeightMoments& state,
                     std::array<unsigned, 3 * (2 * tail_limit + 1)>& sizes) {
         if (shift == 0) {
             if (current == 0) {
@@ -657,7 +697,7 @@ struct MomentIndex {
             code = (code << 1) | (2 - current);
             const int slot = initial * (2 * tail_limit + 1) + state.height + tail_limit;
             ++sizes[slot];
-            states[code] = {static_cast<std::int16_t>(state.first),
+            raw_moments[code] = {static_cast<std::int16_t>(state.first),
                             static_cast<std::int16_t>(state.second),
                             static_cast<std::int16_t>(state.cubic)};
             auto& data = tails[code];
@@ -679,7 +719,7 @@ struct MomentIndex {
             auto moments = state;
             moments.append(next, length - shift);
             fill_tails(initial, next, shift - 1, (code << 1) | bit,
-                       arithmetic.product(right, next), moments, states, sizes);
+                       arithmetic.product(right, next), moments, sizes);
         }
     }
 
@@ -797,12 +837,12 @@ struct IndexedSweep {
         for (int end = -tail_limit; end <= tail_limit; ++end) {
             const auto& bucket = index.bucket(height.height, color, end);
             const int full_height = height.height + end;
-            const int linear = full_height * height.exponent - 2 * height.first;
-            if (linear < bucket.min_linear || linear > bucket.max_linear) {
+            const int slot = full_height * height.exponent - 2 * height.first + linear_bias;
+            if (slot < 0 || slot >= linear_values) {
                 continue;
             }
-            const auto begin = bucket.entries.begin() + bucket.starts[linear - bucket.min_linear];
-            const auto last = bucket.entries.begin() + bucket.starts[linear - bucket.min_linear + 1];
+            const auto begin = bucket.entries.begin() + bucket.starts[slot];
+            const auto last = bucket.entries.begin() + bucket.starts[slot+1];
             if (begin == last) {
                 continue;
             }
@@ -820,13 +860,14 @@ struct IndexedSweep {
                 if (pair_sum < -tail_limit || pair_sum > tail_limit) {
                     continue;
                 }
-                const auto key = pack(linear, cubic, pair_sum, odd_color, residue_difference);
-                const auto first = std::lower_bound(begin, last, key << index_depth);
-                for (auto entry = first; entry != last && (*entry >> index_depth) == key; ++entry) {
-                    const auto code = static_cast<unsigned>(*entry) & (code_count - 1);
+                const auto key = pack(cubic, pair_sum, odd_color, residue_difference);
+                const auto first = std::lower_bound(begin, last, Record(key << index_depth));
+                for (auto entry = first; entry != last && (entry->value() >> index_depth) == key; ++entry) {
+                    const auto code = static_cast<unsigned>(entry->value()) & (code_count - 1);
                     const auto& tail = index.tails[code];
                     const int parity = height.unit_jet.parity ^ tail.unit_jet.parity;
                     if (parity != (1 << odd_color) || tail.count > limit
+                            || index.tail_cubic(code, height.height) != cubic
                             || HeightResidues::paired(tail.residues.vertical, full_height, height.height)
                                 != residue_difference
                             || !height.unit_jet.area_zero_with(tail.unit_jet, odd_color)

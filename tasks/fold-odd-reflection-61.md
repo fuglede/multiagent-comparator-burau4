@@ -37,5 +37,9 @@ The length-61 pilot covers 10,838,009,345,605 words on the
 first eight prefix shards at cutoff heights from minus two
 through two. No word survived. Full coverage is pending.
 
+Six-byte records retain the same exact full-cubic test.
+Both width-22 and width-26 calibrations passed after this
+change.
+
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: added sixth-root derivative tests

@@ -104,6 +104,16 @@ fit in ten and twenty signed bits. The freed bits encode
 the first residue difference modulo a power of two.
 The full equality is checked for matching records.
 
+The smaller record layout uses the linear moment as
+an array offset within each height bucket. A histogram
+sets the endpoints of each linear range, so the linear
+value need not be stored in every record. The remaining
+fields fit in six bytes. The key uses the low bits of the
+cubic moment, with the full cubic recomputed from the
+stored suffix moments for every match. Equality of the
+full moments implies equality of the packed keys, and a
+key collision alone cannot pass the exact moment check.
+
 To limit the memory used at width 26, the sweep can
 build entries for an inclusive range of left heights.
 Every canonical word has one left height at the fixed
@@ -131,6 +141,8 @@ The archived length-51 prefix `0000001010110111001111110`
 fixes the width-26 cutoff height to four. The single-height
 index and direct recursion agree on 2,634,654 necklaces and
 the same four words at \(t=1\) in each calibration field.
+The six-byte implementation reproduced those counts and
+survivors and the width-22 split calibration in both fields.
 The first eight depth-seventeen shards at length 61,
 restricted to cutoff heights \([-2,2]\), covered
 10,838,009,345,605 canonical words. They emitted no
