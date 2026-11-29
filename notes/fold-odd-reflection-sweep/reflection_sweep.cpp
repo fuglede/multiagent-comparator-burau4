@@ -255,7 +255,7 @@ struct Sweep {
             return (digits >> (period - suffix_depth)) & mask;
         }
         const auto repeat = digits & ((1u << period) - 1);
-        unsigned code = repeat;
+        std::uint64_t code = repeat;
         int length = period;
         while (length < suffix_depth) {
             code = (code << period) | repeat;
@@ -550,7 +550,7 @@ struct IndexedSweep {
             return (digits >> (period - index_depth)) & mask;
         }
         const auto repeat = digits & ((1u << period) - 1);
-        unsigned code = repeat;
+        std::uint64_t code = repeat;
         int length = period;
         while (length < index_depth) {
             code = (code << period) | repeat;

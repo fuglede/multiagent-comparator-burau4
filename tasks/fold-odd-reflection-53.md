@@ -25,7 +25,11 @@ Use the indexed moment screen from length 51 with a larger suffix.
 
 ## Outcome
 The wider index matched full length-35 enumerations in both fields.
-The length-53 enumeration and exact replay are in progress.
+The corrected run completed 32,768 shards and matched the independent
+count of 28,324,525,958,305. All seven modular survivors failed exact
+Laurent and original Artin replay. The counting repair was also checked
+against complete indexed and unindexed outputs on four affected shards.
+This is an exact bounded computation for the kernel search.
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

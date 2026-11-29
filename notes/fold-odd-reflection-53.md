@@ -1,11 +1,16 @@
 # Odd reflection words at cyclic length 53
 
-The length-53 run uses 32,768 depth-fifteen prefix shards.
-The independent Burnside count is 28,324,525,958,305.
+The length-53 run completed all 32,768 depth-fifteen prefix
+shards and matched the independent Burnside count of
+28,324,525,958,305 canonical turn sequences.
 The screen requires both centered height moments to vanish and
 trace one at \(t=-2\) in \(\mathbb F_{2147483647}\).
 The indexed suffix join uses eighteen turns in this run.
-The enumeration and exact replay are in progress.
+Seven words survived the field screen. Every survivor had a
+nonconstant integral Laurent trace with 40 to 48 terms and a
+nonidentity square on independent original Artin replay.
+[Nonempty shards and survivors](fold-odd-reflection-sweep/length53.tsv)
+A dash in the candidate column marks an empty survivor list.
 
 The wider index matched complete length-35 recursions in both
 fields, including the accepted sets at \(t=1\). The arithmetic
@@ -13,6 +18,19 @@ verification also matched the short exact checks and the
 independent height-moment replay. The coverage recurrence and
 the suffix joins use the same rules as the length-51 sweep.
 [Indexed join and replay](fold-odd-reflection-51.md)
+
+The first run exposed a count discrepancy of 250,957. The
+indexed counting routine used a 32-bit temporary for two
+periods of seventeen bits. Candidate selection used a separate
+64-bit canonical comparison. The source now widens both
+repeated-suffix buffers. The repair script independently
+enumerates affected prefixes and counts completions with and
+without the discarded bits. It corrected 231 shard totals by
+a combined decrease of 250,957 and preserved every candidate
+record. Four affected shards also gave identical complete
+outputs under the fixed indexed and unindexed recursions.
+The remaining prefix shards were run with the fixed buffer.
+[Count repair](fold-odd-reflection-sweep/repair_index_counts.py)
 
 ```sh
 src=notes/fold-odd-reflection-sweep
