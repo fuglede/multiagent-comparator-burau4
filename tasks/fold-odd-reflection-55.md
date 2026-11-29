@@ -25,7 +25,9 @@ Use the centered moments and a shared in-memory suffix index.
 
 ## Outcome
 The shared index, the two-field check, and the small resume test
-passed calibration. The length-55 enumeration is in progress.
+passed calibration. The run restarted with the widened counting
+buffer after an independent correction of the first 235 shards.
+The full enumeration and exact replay are in progress.
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

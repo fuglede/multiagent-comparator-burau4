@@ -18,6 +18,14 @@ resuming to complete twelve more. The sixteen shard counts and
 The indexed implementation also passed the two-field length-39
 comparison and the standard short-word arithmetic calibrations.
 
+The wider index uses the 64-bit repeated-suffix count fix from
+length 53. The independent count repair adjusted 235 previously
+completed shards by a combined decrease of 120,551,699, giving
+18,032,675,273,895 canonical words and ten field survivors at
+the restart. The repaired shard set keeps its original candidate
+records. Subsequent shards use the fixed executable.
+[Count discrepancy and repair](fold-odd-reflection-53.md)
+
 ```sh
 src=notes/fold-odd-reflection-sweep
 c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=20 "$src/reflection_sweep.cpp" -o /tmp/reflection-sweep
