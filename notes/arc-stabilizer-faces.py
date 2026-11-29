@@ -34,7 +34,7 @@ def crossings(parameters, intersections):
     return reduced
 
 
-def face_count(terms):
+def face_data(terms):
     n = len(terms)
     endpoints = n, n + 1, n + 2, n + 3
     alpha = (endpoints[0], *sorted(range(n), key=lambda i: terms[i][:2]), endpoints[1])
@@ -62,7 +62,16 @@ def face_count(terms):
         assert current == initial
         count += 1
     assert count == n, (count, n, terms)
-    return tuple(faces[point, rotations[point][0]] for point in endpoints)
+    leaves = tuple(faces[point, rotations[point][0]] for point in endpoints)
+    left_rail = [point for point in alpha[1:-1] if terms[point][0] == 0]
+    before_gap = left_rail[-1] if left_rail else endpoints[0]
+    exterior = faces[before_gap, 0]
+    adjacency = {(faces[dart], faces[twin]) for dart, twin in opposite.items()}
+    return leaves, exterior, adjacency
+
+
+def face_count(terms):
+    return face_data(terms)[0]
 
 
 def main(bound):
