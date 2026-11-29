@@ -20,6 +20,8 @@ magnitude is greater than two.
 
 [Exterior-square bounds with positive padding](../notes/exterior-padded-turns.md)
 
+[Bounds for arbitrarily long negative square runs](../notes/exterior-square-runs.md)
+
 ## Done when
 - Account for the reachable state with vanishing first constant and derivative.
 - Prove recovery between clearing blocks and identify the supported turn lists.
@@ -38,6 +40,12 @@ with the listed padded negative blocks. It gives explicit bounds on
 the first-pair loss and the third-coordinate pole, including two
 families with unbounded negative-unit runs. The exact replay checks
 the row minors, the sharp losses, and 1,440 mixed padded factors.
+
+Eliminating the moving first column of a negative square run
+reduces the remaining jets to powers of one two-by-two matrix.
+This bounds every run length and gives the additional padded
+families in the square-run note. A short exact replay verifies
+the coefficient identities and the three residue cases.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created
