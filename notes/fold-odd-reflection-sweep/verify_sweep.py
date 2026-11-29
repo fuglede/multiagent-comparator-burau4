@@ -13,6 +13,7 @@ PARSER = ArgumentParser(description=__doc__)
 PARSER.add_argument("sweep", type=Path, help="compiled native replay")
 PARSER.add_argument("logs", type=Path, nargs="*", help="completed output files from one sweep")
 PARSER.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
+PARSER.add_argument("--moments", action="store_true", help="verify the logged height-moment screen")
 PARSER.add_argument("--necklaces", action="store_true", help="validate the rotational quotient")
 PARSER.add_argument("--prefix-depth", type=int, help="require all binary prefix shards at this depth")
 PARSER.add_argument("--parameter", type=int, help="check the logged survivor residue at this value")
@@ -21,6 +22,8 @@ PARSER.add_argument("--prime", type=int, choices=(998244353, 2147483647), defaul
 ARGS = PARSER.parse_intermixed_args()
 if ARGS.prefix_depth is not None and (not ARGS.necklaces or ARGS.prefix_depth < 0):
     PARSER.error("--prefix-depth requires necklace logs and a nonnegative depth")
+if ARGS.moments and not ARGS.necklaces:
+    PARSER.error("--moments requires necklace logs")
 SWEEP = ARGS.sweep.resolve()
 PRIME = 998244353
 ARITH = run_path(str(ARGS.repository / "notes" / "modular-witnesses.py"))
@@ -70,6 +73,32 @@ def half_word(word):
         for i, symbol in enumerate(word)
         if symbol != "0"
     )
+
+
+def height_moments(word):
+    labels = []
+    height = 0
+    for letter in half_word(word):
+        if abs(letter) == 1:
+            labels.append((height, letter))
+        else:
+            height += 1 if letter > 0 else -1
+    return tuple(sum(m * (2*h - height)**k for h, m in labels) for k in (1, 3))
+
+
+def calibrate_moments():
+    cases = [(n, "") for n in range(3, 14, 2)]
+    cases += [(23, prefix) for prefix in
+              ("0000000000", "0000010010", "0001001001", "0101010101")]
+    for prime in (998244353, 2147483647):
+        field_args = ["--prime31"] if prime == 2147483647 else []
+        for length, prefix in cases:
+            arguments = [str(SWEEP), "1", str(length), "--necklaces", prefix, *field_args]
+            before, count_before = parse_output(check_output(arguments, text=True))
+            after, count_after = parse_output(check_output([*arguments, "--moments"], text=True))
+            assert count_before[length][0] == count_after[length][0]
+            assert set(after) == {word for word in before if height_moments(word) == (0, 0)}
+    print("Checked the centered height-moment screen in both fields.")
 
 
 def exact_original_identity(word):
@@ -184,7 +213,8 @@ def check_shard(path, candidates, depth):
     return prefix
 
 
-def verify_files(paths, necklaces=False, prefix_depth=None, parameter=None, prime=PRIME):
+def verify_files(paths, necklaces=False, prefix_depth=None, parameter=None, prime=PRIME,
+                 moments=False):
     per_length, survivors, prefixes = Counter(), set(), set()
     for path in paths:
         candidates, tested = parse_output(path.read_text())
@@ -210,6 +240,8 @@ def verify_files(paths, necklaces=False, prefix_depth=None, parameter=None, prim
           f"with {len(survivors):,} modular survivors.")
     kernel_count = 0
     for word in sorted(survivors):
+        if moments:
+            assert height_moments(word) == (0, 0)
         exact = laurent_trace(word)
         if parameter is not None:
             assert sum(c * pow(parameter, degree, prime) for degree, c in exact.items()) % prime == 1
@@ -231,6 +263,9 @@ if __name__ == "__main__":
         assert ARGS.parameter is not None
         assert all(ARGS.prime % divisor for divisor in range(2, isqrt(ARGS.prime) + 1))
         calibrate_necklaces(ARGS.parameter, ARGS.prime)
+    if ARGS.moments:
+        calibrate_moments()
     if ARGS.logs:
         verify_files(ARGS.logs, necklaces=ARGS.necklaces,
-                     prefix_depth=ARGS.prefix_depth, parameter=ARGS.parameter, prime=ARGS.prime)
+                     prefix_depth=ARGS.prefix_depth, parameter=ARGS.parameter, prime=ARGS.prime,
+                     moments=ARGS.moments)

@@ -17,6 +17,38 @@ using Suffix = std::uint16_t;
 using Residue = std::uint32_t;
 using Matrix = std::array<Residue, 9>;
 
+struct HeightMoments {
+    int height = 0;
+    int exponent = 0;
+    int first = 0;
+    int second = 0;
+    int cubic = 0;
+
+    void append(int color, int index) {
+        const int sign = (index & 1) == 0 ? 1 : -1;
+        if (color == 1) {
+            exponent += sign;
+            first += sign * height;
+            second += sign * height * height;
+            cubic += sign * height * height * height;
+        } else if (color == 2) {
+            height -= sign;
+        }
+    }
+
+    std::int64_t centered_cubic(int displacement) const {
+        const std::int64_t d = displacement;
+        return 8 * cubic + 12 * d * second + 6 * d * d * first + d * d * d * exponent;
+    }
+
+    bool zero_with(const HeightMoments& tail) const {
+        const int end = height + tail.height;
+        const int combined_first = first + tail.first + height * tail.exponent;
+        return 2 * combined_first == end * (exponent + tail.exponent)
+            && centered_cubic(-end) + tail.centered_cubic(2 * height - end) == 0;
+    }
+};
+
 template<Residue prime>
 Residue power(Residue value, std::uint32_t exponent) {
     std::uint64_t result = 1;
@@ -30,7 +62,7 @@ Residue power(Residue value, std::uint32_t exponent) {
     return result;
 }
 
-template<Residue prime>
+template<Residue prime, bool filter>
 struct Sweep {
     explicit Sweep(Residue parameter, int radius)
         : t(parameter), u(power<prime>(t, prime - 2)), s((t + u) % prime),
@@ -132,10 +164,17 @@ struct Sweep {
                     continue;
                 }
                 auto right = identity;
+                HeightMoments height;
                 int current = start;
                 for (int shift = suffix_depth - 1; shift >= 1; --shift) {
                     current = after_turn(current, (turns >> shift) & 1);
                     right = product(right, current);
+                    if constexpr (filter) {
+                        height.append(current, max_depth - shift);
+                    }
+                }
+                if constexpr (filter) {
+                    suffix_heights[start][turns / 2] = height;
                 }
                 for (int i = 0; i != 3; ++i) {
                     for (int j = 0; j != 3; ++j) {
@@ -223,8 +262,13 @@ struct Sweep {
         return code >> (length - suffix_depth);
     }
 
-    void test_suffix(const Matrix& left, int start, unsigned code) {
+    void test_suffix(const Matrix& left, int start, unsigned code, HeightMoments height) {
         ++tested[max_depth];
+        if constexpr (filter) {
+            if (!height.zero_with(suffix_heights[start][code / 2])) {
+                return;
+            }
+        }
         if (trace_suffix(left, suffix_products[start][code / 2]) == 1) {
             ++survived[max_depth];
             int current = start;
@@ -238,20 +282,21 @@ struct Sweep {
         }
     }
 
-    void enumerate_tail(const Matrix& left, int period, int color, int ones, std::uint64_t digits) {
+    void enumerate_tail(const Matrix& left, int period, int color, int ones, std::uint64_t digits,
+                        HeightMoments height) {
         const unsigned baseline = baseline_suffix(digits, period);
         const int limit = std::min(suffix_depth, max_depth / 2 - ones);
         const int residue = (3 - ((max_depth + ones) % 3)) % 3;
         // The count fixes the closing color and the weight bound.
         for (int count = residue; count <= limit; count += 3) {
             for (const unsigned code : tail_table[baseline][count]) {
-                test_suffix(left, color, code);
+                test_suffix(left, color, code, height);
             }
         }
         if (divides[period]) {
             const int count = __builtin_popcount(baseline);
             if (count <= limit && count % 3 == residue) {
-                test_suffix(left, color, baseline);
+                test_suffix(left, color, baseline, height);
             }
         }
     }
@@ -259,9 +304,9 @@ struct Sweep {
     // Generate lexicographically least rotations of binary turn words.
     // A zero turn adds one to the current color and a one turn subtracts one.
     void necklaces(const Matrix& left, int position, int period, int color, int ones,
-                   const std::string& prefix, std::uint64_t digits) {
+                   const std::string& prefix, std::uint64_t digits, HeightMoments height) {
         if (!tail_table.empty() && max_depth - position + 1 == suffix_depth) {
-            enumerate_tail(left, period, color, ones, digits);
+            enumerate_tail(left, period, color, ones, digits, height);
             return;
         }
         const auto inherited = turns[position - period];
@@ -276,6 +321,10 @@ struct Sweep {
             const int period_after = bit == inherited ? period : position;
             const int next = after_turn(color, bit);
             turns[position] = bit;
+            auto next_height = height;
+            if constexpr (filter) {
+                next_height.append(next, position);
+            }
             if (position + 1 == max_depth) {
                 // The last turn must return to color zero.
                 if (next == 0) {
@@ -291,6 +340,11 @@ struct Sweep {
                     continue;
                 }
                 ++tested[max_depth];
+                if constexpr (filter) {
+                    if (!next_height.zero_with(HeightMoments{})) {
+                        continue;
+                    }
+                }
                 if (trace_after(left, next) == 1) {
                     ++survived[max_depth];
                     word[position] = char('0' + next);
@@ -301,7 +355,7 @@ struct Sweep {
                 continue;
             }
             word[position] = char('0' + next);
-            necklaces(product(left, next), position + 1, period_after, next, new_ones, prefix, (digits << 1) | bit);
+            necklaces(product(left, next), position + 1, period_after, next, new_ones, prefix, (digits << 1) | bit, next_height);
         }
     }
 
@@ -316,7 +370,7 @@ struct Sweep {
             fill_tail_table(prefix);
         }
         word[0] = '0';
-        necklaces(product(identity, 0), 1, 1, 0, 0, prefix, 0);
+        necklaces(product(identity, 0), 1, 1, 0, 0, prefix, 0, HeightMoments{});
         std::cout << "necklace length " << max_depth << " tested " << tested[max_depth]
                   << " survived " << survived[max_depth] << '\n';
     }
@@ -327,14 +381,15 @@ struct Sweep {
     std::array<int, maximum_length + 1> turns{};
     std::array<bool, maximum_length + 1> divides{};
     std::array<std::array<Matrix, suffix_count / 2>, 3> suffix_products{};
+    std::array<std::array<HeightMoments, suffix_count / 2>, filter ? 3 : 0> suffix_heights{};
     std::vector<std::array<std::vector<Suffix>, suffix_depth + 1>> tail_table;
     std::array<std::uint64_t, maximum_length + 1> tested{}, survived{};
 };
 
-template<Residue prime>
+template<Residue prime, bool filter>
 void sweep(int argc, char** argv) {
     if (argc < 3 || argc > 5) {
-        throw std::runtime_error("usage: reflection_sweep parameter maximum-odd-length [prefix | --necklaces [turn-prefix]] [--prime31]");
+        throw std::runtime_error("usage: reflection_sweep parameter maximum-odd-length [prefix | --necklaces [turn-prefix]] [--prime31] [--moments]");
     }
     const auto parameter = std::stoull(argv[1]);
     const auto radius = std::stoi(argv[2]);
@@ -344,21 +399,35 @@ void sweep(int argc, char** argv) {
     }
     const std::string mode = argc >= 4 ? argv[3] : "0";
     if (mode == "--necklaces") {
-        Sweep<prime>(parameter, radius).run_necklaces(argc == 5 ? argv[4] : "");
+        Sweep<prime, filter>(parameter, radius).run_necklaces(argc == 5 ? argv[4] : "");
     } else {
         if (argc == 5) {
             throw std::runtime_error("a fifth argument requires --necklaces");
         }
-        Sweep<prime>(parameter, radius).run(mode);
+        if constexpr (filter) {
+            throw std::runtime_error("--moments requires --necklaces");
+        } else {
+            Sweep<prime, filter>(parameter, radius).run(mode);
+        }
     }
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
+    const bool filter = argc > 1 && std::string(argv[argc-1]) == "--moments";
+    if (filter) {
+        --argc;
+    }
     if (argc > 1 && std::string(argv[argc-1]) == "--prime31") {
-        sweep<mersenne_prime>(argc-1, argv);
+        if (filter) {
+            sweep<mersenne_prime, true>(argc-1, argv);
+        } else {
+            sweep<mersenne_prime, false>(argc-1, argv);
+        }
+    } else if (filter) {
+        sweep<default_prime, true>(argc, argv);
     } else {
-        sweep<default_prime>(argc, argv);
+        sweep<default_prime, false>(argc, argv);
     }
 }

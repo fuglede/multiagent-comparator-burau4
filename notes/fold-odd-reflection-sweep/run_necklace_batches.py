@@ -30,6 +30,7 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--parameter", type=int, default=37)
     parser.add_argument("--prime", type=int, choices=(998244353, 2147483647), default=998244353)
+    parser.add_argument("--moments", action="store_true", help="screen the centered height moments")
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--prefix-depth", type=int, default=10)
     parser.add_argument("--limit", type=int, help="maximum number of unfinished prefixes to run")
@@ -56,6 +57,9 @@ def main():
     if args.prime == 2147483647:
         parameters["prime"] = args.prime
         field_args.append("--prime31")
+    if args.moments:
+        parameters["moments"] = True
+        field_args.append("--moments")
     if manifest.exists():
         if json.loads(manifest.read_text()) != parameters:
             raise SystemExit("Use the original sweep executable and arguments to resume this directory.")

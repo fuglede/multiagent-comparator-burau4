@@ -1,0 +1,34 @@
+# Odd reflection words at cyclic length 51
+
+The length-51 sweep uses 16,384 depth-fourteen prefix shards.
+Burnside's count is 7,358,822,923,111 canonical turn necklaces.
+The filter requires both centered height moments to vanish and
+trace one at \(t=-2\) in \(\mathbb F_{2147483647}\).
+Every survivor will be replayed with exact Laurent trace and
+original Artin matrices. The enumeration is in progress.
+
+## Centered height screen
+
+The odd word has form \(W r_0\).
+The first and third centered height moments of \(W\) must
+vanish if its half-turn square is a kernel word. The
+[Lean proof and the signed formula](fold-half-turn-moments.md)
+use the Heisenberg quotient and the derivative at \(t=-1\).
+The optional screen retains the total number of canonical
+necklaces and tests the finite-field trace only for words
+with both moments zero.
+
+The Python verifier compares the screen with a separate
+signed-height computation on the decoded free word. Its tests
+include the recursive and tabulated suffix paths in both
+finite fields. Of the 960 length-49 modular survivors, 28
+satisfied the first centered condition and zero satisfied both.
+In a length-39 benchmark the screen preserved the word count
+and reduced CPU time from 0.86 seconds to 0.37 seconds.
+
+```sh
+src=notes/fold-odd-reflection-sweep
+c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic "$src/reflection_sweep.cpp" -o /tmp/reflection-sweep
+python3 -B "$src/run_necklace_batches.py" /tmp/reflection-sweep 51 /tmp/reflection-length51 --prefix-depth 14 --jobs 20 --parameter 2147483645 --prime 2147483647 --moments
+python3 -B "$src/verify_sweep.py" /tmp/reflection-sweep --necklaces --prefix-depth 14 --parameter 2147483645 --prime 2147483647 --moments /tmp/reflection-length51/necklace-*.txt
+```
