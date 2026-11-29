@@ -37,3 +37,39 @@ are checked in Lean and use only the permitted axioms.
 lake build Proofs.ReflectionWords
 lake env leanchecker Proofs.ReflectionWords
 ```
+
+The exact arithmetic calibration independently doubles and
+decodes each of the 2,046 cyclically reduced color lists
+of lengths two through ten. It checks free reduction and
+compares the normalized square with the original Artin
+matrix after multiplying by the frame. Each original matrix
+in this finite prefix is different from the identity.
+
+~~~sh
+python3 -B notes/fold-reflection-certificate.py
+lake build +Proofs.ReflectionWords +Challenge
+ulimit -s unlimited
+lake env leanchecker Proofs.ReflectionWords
+lake env lean --stdin <<'LEAN'
+import Challenge
+import Proofs.ReflectionWords
+
+open Burau4 Burau4.ReflectionWords
+
+example (L : List Color) (hL : L.IsChain (· ≠ ·))
+    (hcyc : ∀ a ∈ L.getLast?, ∀ b ∈ L.head?, a ≠ b)
+    (hlen : 2 ≤ L.length) (he : eval L ^ 2 = 1) :
+    ∃ b : Braid, b ≠ 1 ∧ rho b = 1 :=
+  unfaithful_of_reflection_square L hL hcyc hlen he
+
+#print axioms reflection_square
+#print axioms decodedSquare_eval
+#print axioms decodedSquare_ne_one
+#print axioms unfaithful_of_reflection_square
+LEAN
+~~~
+
+Each audit reports only `propext`, `Classical.choice`, and
+`Quot.sound`. The example checks the conclusion with the
+same existential type as `Challenge.unfaithful`, given
+an exact reflection square.
