@@ -118,3 +118,15 @@ for h, m in labels:
 spelling.extend(inverse(b) * last)
 assert burau(reduce_word(spelling)) != identity
 print("Verified the five-height parity determinant and the width-seven fixture:", labels)
+
+# The first possible support spans of antisymmetric half-turn polynomials.
+for exponent in (8, 9):
+    factors = ({0: -1, 1: 1},) * 5 + ({0: 1, 1: 1},) * (1 + exponent % 2)
+    factors += ({0: 1, 1: 1, 2: 1},)
+    polynomial = reduce(lambda p, q: dot((p,), (q,)), factors, one)
+    assert max(polynomial) == exponent
+    assert polynomial == {exponent-h: -m for h, m in polynomial.items()}
+    first_half = [(h, m) for h, m in sorted(polynomial.items()) if 2*h < exponent]
+    G = multiply(multiply(fold_height(first_half), b_power(exponent)), S)
+    assert multiply(G, G) != identity
+print("Checked nonidentity half-turn squares at the first allowed spans eight and nine.")

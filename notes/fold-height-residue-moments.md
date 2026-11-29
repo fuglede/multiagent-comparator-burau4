@@ -86,12 +86,59 @@ pivots meets all the moment and residue equations and
 has nonidentity Laurent matrix on original Artin replay.
 This is a limit of the stated conditions.
 
-The residue and span deductions are paper proofs.
+## The extra multiplicity for a half-turn square
+
+For the half-turn word of signed stable exponent \(e\),
+write \(Q(z)=\sum_i m_i z^{h_i}\). The square's height
+polynomial is \(P(z)=Q(z)-z^eQ(z^{-1})\), by the
+checked description of its pivot labels. In particular
+\(P(z)=-z^eP(z^{-1})\). For \(r=1,-1\), use the formal
+function \(F_r(x)=\exp(-ex/2)P(r\exp x)\).
+It satisfies \(F_r(x)=-r^e F_r(-x)\) and has the same
+order at zero as \(P\) at \(r\).
+
+At one the order is odd and therefore at least five.
+At minus one, an odd \(e\) makes the order even, and
+the residue condition makes it at least two. The
+half-turn square's polynomial, if nonzero, consequently
+has span at least eight for even \(e\) and nine for
+odd \(e\).
+
+When the stable letters all have one sign, the pivot
+heights are strictly monotone after collecting equal
+heights, and lie between zero and \(e\). If \(|e|\le7\)
+and the trace is one, the span bound gives \(P=0\).
+Thus the pivot exponents at \(h\) and \(e-h\) agree.
+The gaps between the pivots, including the endpoints,
+are determined by their heights. The written folding
+word is a palindrome, so its half-turn square is trivial.
+
+The products \((z-1)^5(z+1)^{1+(e\bmod2)}(z^2+z+1)\)
+for \(e=8,9\) are antisymmetric and attain the two
+span bounds. Taking their coefficients below \(e/2\)
+as \(Q\) gives explicit height-labelled examples.
+The exact replay detects both Laurent squares.
+
+Lean checks the parity condition via the action of the free
+group on the integer line. The \(a\) generator translates by
+one and the \(b\) generator negates. The even folding subgroup acts
+by translations, so its commutator subgroup acts trivially.
+The checked parity-cover criterion puts a kernel word in
+this subgroup. The translation of a pivot of height (h)
+is its exponent times \((-1)^h\). This gives the signed
+parity moment and the two separate totals in
+`parity_moment_of_kernel` and `parity_totals_of_kernel`.
+[Lean parity proof](../Proofs/HeightParityMoments.lean)
+
+The sixth-root calculation and the span consequences are
+paper proofs.
 The replay checks both exact diagonal derivative formulas
 on 120 signed-height words, the five-height parity
 calculation on a finite interval, and the original
 Artin matrix of the width-seven fixture.
 
 ```sh
+lake build Proofs.HeightParityMoments
+(ulimit -s unlimited && lake env leanchecker Proofs.HeightParityMoments)
 python3 -B notes/fold-height-residue-moments.py
 ```

@@ -113,6 +113,16 @@ private theorem closure_eq_even : H = even := by
     have h : parity w = 1 := hw
     simpa [h, representative_one] using schreier w 1
 
+/-- The even folding subgroup is killed by a map killing the first
+generator and sending the second to a square-one element. -/
+theorem even_le_ker_of_a_eq_one {G : Type*} [Group G] (f : F →* G)
+    (ha : f a = 1) (hb : f b * f b = 1) : even ≤ f.ker := by
+  rw [← closure_eq_even]
+  apply (Subgroup.closure_le _).mpr
+  rintro _ ⟨i, rfl⟩
+  change f (gen i) = 1
+  fin_cases i <;> simp [gen, ha, hb]
+
 private abbrev Exponents := Multiplicative (ℤ × ℤ)
 private abbrev ZMatrix := Matrix (Fin 3) (Fin 3) ℤ
 private abbrev D := DualNumber ℤ

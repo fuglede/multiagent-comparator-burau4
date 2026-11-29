@@ -28,12 +28,15 @@ complement the checked first four raw height moments.
   possible nonzero support span.
 
 ## Outcome
-The paper proof adds the factors `z+1` and `z²+z+1` to
+Lean checks both parity totals through the action of the
+parity cover. The paper proof combines this with the sixth-root
+calculation to add the factors `z+1` and `z²+z+1` to
 the pivot-height polynomial. A kernel word has zero total
 exponent at every height if its height span is at most six
 or if it has five distinct heights of both parities. The replay
 checks both derivative formulas and a width-seven fixture with
-nonidentity original Artin matrix.
+nonidentity original Artin matrix. It also tests the first
+possible nonsymmetric height data of a half-turn.
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created
