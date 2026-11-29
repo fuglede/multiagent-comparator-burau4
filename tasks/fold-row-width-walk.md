@@ -51,5 +51,12 @@ representative has 2,584 letters. The width-11 base
 has 4,081,284 states and the largest of the 8,162,568
 outside branches has 213,247 states.
 
+Width 16 exhausted 6,571,625,796 states with no collision.
+It reached a 4,181-letter representative and checked
+35,231,576 outside branches from the width-12 base.
+The largest branch had 487,110 states. The restartable
+branch walk reproduces the entire width-10 census when
+starting empty or from a checkpoint with missing batches.
+
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

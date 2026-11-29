@@ -3,10 +3,13 @@
 #include <array>
 #include <cstdint>
 #include <cstring>
-#include <iostream>
 #include <deque>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
 #include <limits>
 #include <mutex>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -418,7 +421,82 @@ bool search_branch(const Graph& base, Graph& branch, std::uint32_t attachment,
     return true;
 }
 
-void extend(int from, int to, std::uint32_t base_limit, std::uint32_t branch_limit, int jobs) {
+constexpr std::uint32_t chunk_size = 1024;
+
+struct Census {
+    std::uint64_t visited = 0, branches = 0;
+    std::uint32_t longest = 0, max_branch = 0;
+
+    void add(const Census& part) {
+        visited += part.visited;
+        branches += part.branches;
+        longest = std::max(longest, part.longest);
+        max_branch = std::max(max_branch, part.max_branch);
+    }
+};
+
+std::uint32_t chunk_end(std::uint32_t chunk, std::uint32_t base_size) {
+    return std::min(base_size, (chunk+1)*chunk_size);
+}
+
+std::ofstream resume_census(const char* checkpoint, const Graph& base, int from, int to,
+                            std::uint32_t base_longest, std::vector<bool>& done,
+                            Census& total, std::uint32_t& completed) {
+    if (checkpoint == nullptr) {
+        return {};
+    }
+    std::uint64_t order = 14695981039346656037ULL;
+    for (const auto link : base.links) {
+        order = (order ^ link)*1099511628211ULL;
+    }
+    const auto base_size = static_cast<std::uint32_t>(base.links.size());
+    std::ostringstream description;
+    description << "row-width-census-v1 " << from << ' ' << to << ' ' << base_size << ' '
+                << base_longest << ' ' << chunk_size << ' ' << order;
+    const auto header = description.str();
+    const std::filesystem::path filename(checkpoint);
+    const auto file_size = std::filesystem::exists(filename) ? std::filesystem::file_size(filename) : 0;
+    if (file_size != 0) {
+        std::ifstream saved(filename, std::ios::binary);
+        std::string line;
+        if (!std::getline(saved, line) || saved.eof() || line != header) {
+            throw std::runtime_error("The checkpoint does not match the base graph and width.");
+        }
+        std::uintmax_t end_of_record = line.size()+1;
+        while (std::getline(saved, line) && !saved.eof()) {
+            std::istringstream record(line);
+            std::uint32_t chunk;
+            Census part;
+            char extra;
+            if (!(record >> chunk >> part.visited >> part.branches >> part.longest >> part.max_branch)
+                    || record >> extra || chunk >= done.size() || done[chunk]
+                    || part.visited < part.branches || part.max_branch > part.visited) {
+                throw std::runtime_error("An invalid or duplicate census chunk is in the checkpoint.");
+            }
+            done[chunk] = true;
+            total.add(part);
+            completed += chunk_end(chunk, base_size)-chunk*chunk_size;
+            end_of_record += line.size()+1;
+        }
+        if (saved.bad()) {
+            throw std::runtime_error("Could not read the census checkpoint.");
+        }
+        saved.close();
+        if (end_of_record != file_size) {
+            // An interruption may leave the final record without a newline.
+            std::filesystem::resize_file(filename, end_of_record);
+        }
+    }
+    std::ofstream saved(filename, std::ios::binary | std::ios::app);
+    saved.exceptions(std::ios::badbit | std::ios::failbit);
+    if (file_size == 0) {
+        saved << header << std::endl;
+    }
+    return saved;
+}
+
+void extend(int from, int to, std::uint32_t base_limit, std::uint32_t branch_limit, int jobs,
+            const char* checkpoint) {
     Graph base(to, base_limit, false);
     Collision initial_collision;
     std::uint32_t base_longest = 0;
@@ -426,25 +504,38 @@ void extend(int from, int to, std::uint32_t base_limit, std::uint32_t branch_lim
         initial_collision.print();
         return;
     }
-    std::cerr << "base width " << from << " states " << base.links.size()
+    const auto base_size = static_cast<std::uint32_t>(base.links.size());
+    std::cerr << "base width " << from << " states " << base_size
               << " longest " << base_longest << std::endl;
+    std::uint32_t completed = 0;
+    Census total{base_size, 0, base_longest, 0};
+    std::vector<bool> done((base_size+chunk_size-1)/chunk_size);
+    auto saved = resume_census(checkpoint, base, from, to, base_longest, done, total, completed);
+    std::vector<std::uint32_t> remaining;
+    for (std::uint32_t chunk = 0; chunk < done.size(); ++chunk) {
+        if (!done[chunk]) {
+            remaining.push_back(chunk);
+        }
+    }
+    if (completed != 0) {
+        std::cerr << "resuming base " << completed << '/' << base_size
+                  << " total " << total.visited << std::endl;
+    }
+
     std::atomic<std::uint32_t> next_chunk{0};
     std::atomic<bool> stop{false};
     std::mutex output;
     std::exception_ptr failure;
-    std::uint64_t visited = base.links.size(), branches = 0;
-    std::uint32_t max_branch = 0, longest = base_longest, completed = 0;
     std::vector<std::thread> workers;
     auto worker = [&] {
         try {
             Graph branch(to, branch_limit, true);
-            std::uint32_t worker_longest = base_longest;
-            constexpr std::uint32_t chunk_size = 1024;
-            for (auto first = next_chunk.fetch_add(chunk_size);
-                    first < base.links.size() && !stop; first = next_chunk.fetch_add(chunk_size)) {
-                const auto last = static_cast<std::uint32_t>(std::min(base.links.size(), std::size_t(first+chunk_size)));
-                std::uint64_t local_visited = 0, local_branches = 0;
-                std::uint32_t local_max_branch = 0;
+            for (auto index = next_chunk++;
+                    index < remaining.size() && !stop; index = next_chunk++) {
+                const auto chunk = remaining[index];
+                const auto first = chunk*chunk_size;
+                const auto last = chunk_end(chunk, base_size);
+                Census part;
                 for (std::uint32_t id = first; id < last && !stop; ++id) {
                     const auto row = base.rows.at(id);
                     for (unsigned letter = 0; letter < 4; ++letter) {
@@ -463,25 +554,32 @@ void extend(int from, int to, std::uint32_t base_limit, std::uint32_t branch_lim
                             stop = true;
                             break;
                         }
-                        local_visited += branch.links.size();
-                        ++local_branches;
-                        local_max_branch = std::max(local_max_branch, static_cast<std::uint32_t>(branch.links.size()));
-                        // Spelling is needed only when a branch might set a new length record.
-                        if (branch_longest + base_longest + 1 > worker_longest) {
-                            const auto bound = static_cast<std::uint32_t>(path(base, id).size()) + branch_longest + 1;
-                            worker_longest = std::max(worker_longest, bound);
+                        part.visited += branch.links.size();
+                        ++part.branches;
+                        part.max_branch = std::max(part.max_branch,
+                                                   static_cast<std::uint32_t>(branch.links.size()));
+                        // Reconstruct a path only when it can increase the chunk maximum.
+                        if (branch_longest+base_longest+1 > part.longest) {
+                            const auto length = static_cast<std::uint32_t>(path(base, id).size())
+                                              + branch_longest+1;
+                            part.longest = std::max(part.longest, length);
                         }
                     }
                 }
                 std::lock_guard guard(output);
-                visited += local_visited;
-                branches += local_branches;
-                longest = std::max(longest, worker_longest);
-                max_branch = std::max(max_branch, local_max_branch);
+                if (stop) {
+                    break;
+                }
+                if (saved.is_open()) {
+                    saved << chunk << ' ' << part.visited << ' ' << part.branches << ' '
+                          << part.longest << ' ' << part.max_branch << std::endl;
+                }
+                total.add(part);
                 completed += last-first;
-                if (completed % (128*chunk_size) < chunk_size || completed == base.links.size()) {
-                    std::cerr << "base " << completed << '/' << base.links.size()
-                              << " total " << visited << " largest branch " << max_branch << std::endl;
+                if (completed % (128*chunk_size) < chunk_size || completed == base_size) {
+                    std::cerr << "base " << completed << '/' << base_size
+                              << " total " << total.visited << " largest branch "
+                              << total.max_branch << std::endl;
                 }
             }
         } catch (...) {
@@ -510,9 +608,9 @@ void extend(int from, int to, std::uint32_t base_limit, std::uint32_t branch_lim
         std::rethrow_exception(failure);
     }
     if (!stop) {
-        std::cout << "width " << to << " visited " << visited << " states " << visited
-                  << " frontier 0 longest " << longest << " branches " << branches
-                  << " largest branch " << max_branch << std::endl;
+        std::cout << "width " << to << " visited " << total.visited << " states " << total.visited
+                  << " frontier 0 longest " << total.longest << " branches " << total.branches
+                  << " largest branch " << total.max_branch << std::endl;
     }
 }
 
@@ -549,15 +647,16 @@ int main(int argc, char** argv) {
                 throw std::invalid_argument("Width is outside its supported range.");
             }
             run(width, parse_budget(argv[2]));
-        } else if (argc == 7 && std::string_view(argv[1]) == "extend") {
+        } else if ((argc == 7 || argc == 8) && std::string_view(argv[1]) == "extend") {
             const int from = std::stoi(argv[2]), to = std::stoi(argv[3]);
             const int jobs = std::stoi(argv[6]);
             if (from < 1 || to <= from || to > maximumWidth || jobs < 1) {
                 throw std::invalid_argument("A width or worker count is outside its supported range.");
             }
-            extend(from, to, parse_budget(argv[4]), parse_budget(argv[5]), jobs);
+            extend(from, to, parse_budget(argv[4]), parse_budget(argv[5]), jobs,
+                   argc == 8 ? argv[7] : nullptr);
         } else {
-            throw std::invalid_argument("Supply WIDTH BUDGET or extend BASE WIDTH BASE-BUDGET BRANCH-BUDGET JOBS.");
+            throw std::invalid_argument("Supply WIDTH BUDGET or extend BASE WIDTH BASE-BUDGET BRANCH-BUDGET JOBS [CHECKPOINT].");
         }
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

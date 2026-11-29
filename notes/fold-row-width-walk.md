@@ -82,8 +82,9 @@ occurs.
 | 13 | 76,689,860 | 987 |
 | 14 | 336,213,500 | 1,597 |
 | 15 | 1,482,652,428 | 2,584 |
+| 16 | 6,571,625,796 | 4,181 |
 
-All seven components exhausted without a collision.
+All eight components exhausted without a collision.
 The Python implementation independently reproduced widths
 six and eight. These are finite exact computations for
 the stated width condition.
@@ -129,7 +130,21 @@ Signed byte storage keeps small rows compact. Larger
 coefficients are stored separately and compared exactly.
 The width-15 run used the 4,081,284-state width-11
 component. It exhausted 8,162,568 outside branches,
-the largest containing 213,247 states.
+the largest containing 213,247 states. Width 16 used
+the 17,615,788-state width-12 component and exhausted
+35,231,576 branches, the largest containing 487,110 states.
+
+The branch walk can write one checkpoint record for every
+completed batch of 1,024 base states. Resuming builds the
+deterministically ordered base again, checks the header,
+and runs only the unrecorded batches. The record contains
+the branch count, total states, longest representative,
+and largest branch. An incomplete final record is discarded
+and replayed. The width-10 calibration reproduced all four
+batch records and the total after resuming from two records
+in a different order followed by a truncated record. The
+uncheckpointed command gave the same total. A duplicate
+batch record was rejected.
 
 ## Long words with narrow prefixes
 
@@ -175,4 +190,7 @@ c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DFOLD_ROW_WIDTH_CAPACITY=1
 /tmp/burau-width-large extend 8 12 100000 2000000 4
 /tmp/burau-width-large extend 10 14 1500000 2000000 4
 /tmp/burau-width-large extend 11 15 4500000 4000000 6
+c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DFOLD_ROW_WIDTH_CAPACITY=17 notes/fold-row-width-walk.cpp -o /tmp/burau-width-wide
+/tmp/burau-width-wide extend 12 16 20000000 4000000 6
+/tmp/burau-width-wide extend 13 17 82000000 6000000 6 /tmp/burau-width17.tsv
 ```
