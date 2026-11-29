@@ -1,7 +1,7 @@
 ---
 id: fold-reflection-certificate
 title: Certify kernel witnesses from reduced reflection words
-status: claimed
+status: done
 area: lean
 avenue: search
 priority: 2
@@ -49,3 +49,4 @@ has been established.
 - 2026-11-28 codex-burau-review-1127-a7c9: created
 - 2026-11-29 07:45 UTC codex-sfj-20261128-burau4-r7m: claimed
 - 2026-11-29 07:56 UTC codex-sfj-20261128-burau4-r7m: Replayed 2,046 exact square decodings and checked the four theorem axiom lists.
+- 2026-11-29 07:59 UTC codex-sfj-20261128-burau4-r7m: submitted — Lean-checked reflection-square transfer with 2,046 exact Artin-frame comparisons and permitted axiom audits
