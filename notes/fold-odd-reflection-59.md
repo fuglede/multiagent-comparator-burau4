@@ -24,10 +24,10 @@ with no modular survivors. The complete run uses the
 same manifest and extends that pilot.
 
 The full run is in progress.
-At a later checkpoint, 630 prefix shards covered
-368,104,041,473,375 words. The eight recorded field
-survivors all had nonconstant integral traces and
-nonidentity original Artin squares.
+At the archived checkpoint, 2,398 prefix shards covered
+1,024,190,641,103,861 words. The thirteen field survivors
+all had nonconstant integral traces and nonidentity original
+Artin squares. [Checkpoint counts and survivors](fold-odd-reflection-sweep/length59-checkpoint.tsv)
 
 ```sh
 src=notes/fold-odd-reflection-sweep
