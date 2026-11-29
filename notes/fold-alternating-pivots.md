@@ -93,6 +93,117 @@ both a positive even and a negative even interior \(u_j\).
 This excludes the all-odd family for arbitrary lengths and
 arbitrary magnitudes.
 
+## An isolated large interior exponent
+
+In fact a zero needs at least two interior entries \(u_j\ge2\)
+and at least two interior entries \(u_j\le-2\). If there is
+no interior entry at least two, the empty subset gives the
+sole maximum at the upper bound. If there is exactly one
+such entry and it exceeds two, selecting it gives the sole
+maximum. The remaining upper-end case is one interior
+entry equal to two, at position \(j\).
+
+Set \(z=\lambda^{-1}\), \(P=(1+z+z^{-1})^2\), and
+\(g_u=z^u-1\). Conjugating by \(\operatorname{diag}(1,1,\ell/p)\)
+and swapping the two arms at each step converts the even
+alternating product into the product of the moving matrices
+\[
+M(u)=
+\begin{pmatrix}
+0 & 1+Pg_u & Pg_u\\
+z^{-u} & 0 & 0\\
+0 & (1-P)g_u & 1+(1-P)g_u
+\end{pmatrix}.
+\]
+The endpoint is still entry \((0,1)\). The swap \(S\)
+exchanges the first two coordinates. The unswapped active
+factors are powers of the one for \(u=1\), so
+\(M(2)=M(1)S M(1)\).
+
+The left and right eigenvectors of \(M(1)\) with
+eigenvalue \(z^{-2}\), normalized at coordinate two, are
+\[
+\ell_*=\left(
+\frac{z(1+z)}{1+z+z^2},\
+\frac{1+z}{1+z+z^2},\
+1\right),
+\qquad
+r_*=\left(
+-\frac{1+z+z^2}{(1+z)(1+z^2)},\
+-\frac{z(1+z+z^2)}{(1+z)(1+z^2)},\
+1\right)^{\mathsf T}.
+\]
+Direct multiplication gives both eigenvector identities
+and \(\ell_* S r_*=0\). Hence \(\ell_*M(2)r_*=0\)
+identically.
+
+Scale each moving factor by \((-Pg_u)^{-1}\) and denote it
+by \(\widehat M(u)\). With \(v=(-1,0,1)^{\mathsf T}\),
+\(w=(0,1,1)\), and \(Q=vw\), the initial terms are
+\[
+\widehat M(1)=Q+zE_{10}+O(z^2),\qquad
+\widehat M(u)=Q+O(z^2)\ (u<0),\qquad
+\widehat M(2)=Q+E_{10}+O(z).
+\]
+Here \(E_{10}\) has a single one in row one and column
+zero. Even for unrestricted endpoint exponents, the first
+row of the first factor and the second column of the last
+factor have these same constant boundary directions and
+no linear correction. Their third entries are units.
+
+Normalize the row and column multiplying the exceptional
+factor by their third coordinates. Let \(r_L,r_R\) count
+the consecutive interior entries equal to one immediately
+to the left and right of \(j\). Each run starts at a
+boundary where the normalized row is \(w+O(z^2)\) or
+the column is \(v+O(z^2)\). For an interior boundary
+this follows from the constant rank-one term \(Q\) and the
+absence of a linear term when \(u<0\). At either endpoint
+it follows from the stated boundary row or column.
+
+The eigenvectors begin with
+\(\ell_*=w+ze_0^{\mathsf T}+O(z^2)\) and
+\(r_*=v-ze_1+O(z^2)\). Each projective multiplication
+by \(\widehat M(1)\) contracts differences by at least
+one power of \(z\). For a row difference \(\delta\),
+the normalized numerator is
+\(\delta\widehat M(1)-(\delta\widehat M(1))_2\ell_*\).
+The constant \(Q\) contribution cancels. If the leading
+difference is \(\beta z^d e_0^{\mathsf T}\), the first
+remaining term is \(\beta z^{d+1}e_0^{\mathsf T}\),
+since \(e_0^{\mathsf T}v=-1\) and
+\(e_0^{\mathsf T}E_{10}=0\). The denominator has constant
+one. For column differences the same calculation uses
+\(we_1=1\) and \(E_{10}e_1=0\), sending a leading
+\(\beta z^d e_1\) to \(\beta z^{d+1}e_1\).
+Consequently the incoming row and outgoing column have
+first differences \(-z^{r_L+1}e_0^{\mathsf T}\) and
+\(+z^{r_R+1}e_1\), respectively.
+
+The central overlap of the two eigenvectors vanishes.
+Inserting either first difference into \(\widehat M(2)\)
+gives coefficient \(+1\) at its respective order, since
+\(e_0^{\mathsf T}(Q+E_{10})v=-1\) and
+\(w(Q+E_{10})e_1=1\). The term involving both differences
+has higher order. Thus the first nonzero coefficient has
+order \(1+\min(r_L,r_R)\) with coefficient one, or two
+when the distances coincide. Restoring the scalar factors
+gives the exact highest Laurent degree
+\[
+\sum_i\bigl(2+\max(-u_i,0)\bigr)-1-\min(r_L,r_R).
+\]
+The absolute value of the leading coefficient is the
+number of nearest boundaries. Inversion gives the
+lower-end assertion.
+
+The replay verifies both eigenvector identities after
+clearing denominators and checks the predicted degree
+and coefficient against 380 original Artin paths.
+
+```sh
+python3 -B notes/fold-alternating-isolated-power.py
+```
+
 ## Quadratic coefficient and simultaneous cancellation
 
 Use \(t=-e^x\) and conjugate the matrices to the basis whose

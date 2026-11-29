@@ -33,5 +33,13 @@ A separate quadratic formula detects more paths. One exact example
 survives all three tests and has a nonzero pairing. The Python
 Laurent replay passed 496 calibration cases and the example.
 
+The arbitrary-length single-large-exponent argument finds
+the first nonzero term when the sole interior \(u_j\ge2\)
+equals two. Its loss in degree is exactly the distance to
+the nearest boundary of the neighboring run of ones. Thus
+any zero requires at least two interior exponents of each
+eligible sign. Exact Laurent arithmetic checked the two
+eigenvectors and 380 original Artin paths.
+
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created
