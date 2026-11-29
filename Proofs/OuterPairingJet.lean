@@ -228,15 +228,18 @@ private theorem stable_pairing_zero (e : ℤ) (he : e = 1 ∨ e = -1) :
   · rw [zpow_neg_one, map_inv]
     exact NormalizedReflectionFrame.stable_inv_entry_zero
 
+private theorem axisDerivative_smul (m : ℤ) :
+    m • axisDerivative = Matrix.diagonal ![m,-m,0] := by
+  apply Matrix.ext
+  intro i j
+  fin_cases i <;> fin_cases j <;> simp [axisDerivative, Matrix.smul_apply]
+
 private theorem pivot_entry (h m e : ℤ) (he : e = 1 ∨ e = -1) :
     (heightMatrix h * (m • axisDerivative) * heightMatrix (e-h)) 0 0 =
       if e = 1 then 4*m*h*(1-h^2) else -4*m*h*(h+1)*(h+2) := by
-  have hd : m • axisDerivative = Matrix.diagonal ![m,-m,0] := by
-    apply Matrix.ext
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp [axisDerivative, Matrix.smul_apply]
+  rw [axisDerivative_smul]
   rcases he with rfl | rfl <;>
-    simp [hd, Matrix.mul_apply, Fin.sum_univ_three,
+    simp [Matrix.mul_apply, Fin.sum_univ_three,
       heightMatrix_row, heightMatrix_col] <;> ring
 
 private theorem sum_mul_entry (L : List Z) (Y : Z) :
@@ -269,6 +272,25 @@ theorem first_pairing_jet (labels : List (ℤ × ℤ)) (e : ℤ) (he : e = 1 ∨
   intro p _
   rw [← Matrix.mul_assoc, heightMatrix_mul, show -p.1 + e = e-p.1 by omega,
     pivot_entry p.1 p.2 e he]
+
+/-- The first-entry derivative on a word of signed stable exponent zero. -/
+theorem first_pairing_jet_height_zero (labels : List (ℤ × ℤ)) :
+    (ev ((folded (word labels 0)).val 0 0)).snd =
+      (labels.map fun p => p.2 * (1 - 6*p.1^2 - 4*p.1^3)).sum := by
+  have hw : jet (word labels 0) = (labels.map fun p => jet (pivot p.1 p.2)).prod := by
+    simp [word, map_list_prod, List.map_map, Function.comp_def]
+  change tangent (jet (word labels 0)).val 0 0 = _
+  rw [hw, (jet_product labels).2]
+  have h := sum_mul_entry (labels.map fun p =>
+    heightMatrix p.1 * (p.2 • axisDerivative) * heightMatrix (-p.1)) (1 : Z)
+  simp only [mul_one, List.map_map, Function.comp_def] at h
+  rw [h]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro p _
+  rw [axisDerivative_smul]
+  simp [Matrix.mul_apply, Fin.sum_univ_three, heightMatrix_row, heightMatrix_col]
+  ring
 
 private theorem sum_pos_of_mem {l : List ℤ} (hn : ∀ x ∈ l, 0 ≤ x)
     (hp : ∃ x ∈ l, 0 < x) : 0 < l.sum := by
