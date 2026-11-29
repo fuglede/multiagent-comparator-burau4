@@ -36,7 +36,9 @@ six lattices at thirteen through fifteen syllables are excluded
 by rank and cubic arguments valid for all signed powers. The
 replay matches 2,401 first-three-deletion cases and 97 fourth-
 deletion matrix cases directly. The rank exclusions are paper
-proofs. Longer words remain open.
+proofs. The separate exact cubic and quartic replay excludes
+all 15 lattices at sixteen syllables and 16 lattices at
+seventeen. Longer words remain open.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created

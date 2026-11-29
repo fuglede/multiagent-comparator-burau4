@@ -156,6 +156,52 @@ Again the two rank-one updates in the first factor have
 independent axes and covectors, and the second factor is a
 reduced two-color word outside the cyclic stabilizer.
 
+## Cubic and quartic conditions at sixteen and seventeen syllables
+
+Use the complete associative power series on letters \(X,Y,Z\).
+Write the template product as \(\prod_i\exp(n_i X_{c_i})\).
+The first three deletions imply that every nonconstant term
+with fewer than three distinct letters has zero coefficient.
+Denote the homogeneous degree-three and degree-four parts by
+\(F_3,F_4\).
+
+Reversing each associative word and adding a sign in odd
+degree gives the inverse template product. Since its first
+nonconstant part has degree at least three, reversal preserves
+\(F_3\). Under the fourth deletion the linear term of
+\(\log((\exp X\exp Y)^{-1})\) is \(-X-Y\). The coefficients of
+\(XYX\) and \(YXY\) in the cubic image are minus twice two of
+the three reversal pairs. The coefficient of \(XXY\) then
+forces the last pair to vanish. Thus \(F_3=0\) is necessary.
+Under this condition the degree-four part of the fourth
+deletion is obtained by the linear substitution alone.
+The degree-four Laurent matrix coefficient is \(F_4(L_0,L_1,L_2)\),
+using the derivatives at one of the normalized matrices.
+
+The replay forms the sparse polynomials on each of the
+first-three-deletion lattices. It cancels factors which are
+required original exponents and substitutes exact linear
+constraints. If these operations leave nonlinear equations,
+scale one required exponent to one using homogeneity. Adjoin
+\(h\prod_i n_i-1\) to encode that every original exponent is
+nonzero. The rational Gröbner basis \(\{1\}\) then excludes the
+whole lattice. The replay checks the cubic and quartic formulas
+on three exact free deletion and Laurent matrix fixtures.
+
+| Syllables | Patterns | Cubic exclusions | Quartic linear exclusions | Quartic unit ideals |
+| --- | ---: | ---: | ---: | ---: |
+| 16 | 396 | 8 | 3 | 4 |
+| 17 | 677 | 12 | 1 | 3 |
+
+The two rows exhaust the 15 and 16 exponent lattices remaining
+after the first three deletions. This is an exact computation
+using rational polynomial arithmetic.
+
+~~~sh
+# Requires SymPy for the rational polynomial computations.
+python3 -B notes/capped-boundary-deletion-jets.py 16 17
+~~~
+
 ## Checks
 
 The Lean reduction passes the independent kernel checker and
