@@ -37,10 +37,11 @@ by rank and cubic arguments valid for all signed powers. The
 replay matches 2,401 first-three-deletion cases and 97 fourth-
 deletion matrix cases directly. The rank exclusions are paper
 proofs. The exact jet replay excludes all 15 lattices at sixteen
-syllables, 16 at seventeen, 68 at eighteen, 119 at nineteen, and
-372 at twenty. The last three lengths have two, two, and seven
-lattices requiring fifth-order equations with a separate variable
-for the nonzero exponent scale. Longer words remain open.
+syllables, 16 at seventeen, 68 at eighteen, 119 at nineteen,
+372 at twenty, and 712 at twenty-one. The last four lengths
+have two, two, seven, and six lattices requiring fifth-order
+equations with a separate variable for the nonzero exponent
+scale. Longer words remain open.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created

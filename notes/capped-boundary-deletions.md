@@ -206,9 +206,10 @@ The quintic test keeps \(r\) as a variable and saturates by
 | 18 | 1,336 | 39 | 7 | 20 | 2 |
 | 19 | 2,376 | 92 | 2 | 23 | 2 |
 | 20 | 4,624 | 231 | 13 | 121 | 7 |
+| 21 | 8,486 | 504 | 15 | 187 | 6 |
 
-The rows exhaust the 15, 16, 68, 119, and 372 exponent lattices
-remaining after the first three deletions. The two quintic
+The rows exhaust the 15, 16, 68, 119, 372, and 712 exponent
+lattices remaining after the first three deletions. The two quintic
 exclusions at eighteen have color pattern `010101202010101202`.
 The two at nineteen have pattern `0101010202010101202`.
 The replay uses exact
@@ -218,7 +219,7 @@ quintic fixtures also check a signed normalization of magnitude two.
 
 ~~~sh
 # Requires SymPy for the rational polynomial computations.
-python3 -B notes/capped-boundary-deletion-jets.py 16 20
+python3 -B notes/capped-boundary-deletion-jets.py 16 21
 ~~~
 
 ## Checks
