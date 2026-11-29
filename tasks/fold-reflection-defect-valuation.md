@@ -29,8 +29,10 @@ The paper argument proves any trace-one candidate has a singleton
 run in both directions. Under the weak local bound the first
 remaining coefficient is an exact signed sum over allowed clusters.
 The replay passed the projection and scalar identities and 289
-transfer traces. An explicit singleton example cancels at this
-bound and has nonconstant trace.
+transfer traces. For general mixed run lengths it also verifies
+the signed coefficient at a universal order bound on 315 more exact
+products. An explicit singleton example cancels at the bound and
+has nonconstant trace.
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

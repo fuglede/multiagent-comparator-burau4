@@ -132,3 +132,72 @@ for length in range(1, 9):
         check(short, long)
         checks += 1
 print(f"Checked the projection identities, local scalars, and {checks} exact transfer traces.")
+
+# At the universal lower bound, a selected cluster can save at most one
+# order. Compute the scalar of every cluster that can meet that bound.
+assert int_multiply(int_multiply(K, X0[2]), int_multiply(K, X0[2])) == int_multiply(K, X0[2])
+assert int_multiply(int_multiply(X0[2], K), int_multiply(X0[2], K)) == int_multiply(X0[2], K)
+assert int_trace(Y0, X0[2], K, X0[2]) == 1
+for before, after in product(range(2), repeat=2):
+    factors = (X0[2],) + (K, X0[2])*before + (int_multiply(K, K), X0[2]) + (K, X0[2])*after
+    assert int_trace(Y0, *factors) == 0
+    if before or after:
+        for e in range(2):
+            factors = (X0[2], K)*before + (X0[e],) + (K, X0[2])*after
+            assert int_trace(Y0, *factors) == (-1 if e == int(not (before and after)) else 0)
+
+
+def universal_bound(short, long):
+    count = len(short)
+    assert count >= 2
+    exponents = tuple(u % 3 for u in short)
+    eligible = tuple(long[i] == 1 and exponents[i] == exponents[(i+1) % count] == 2
+                     for i in range(count))
+    choices = tuple(product((False, True), repeat=count))
+    saved = max(sum(bits) for bits in choices
+                if all(not bit or (eligible[i] and not bits[i-1])
+                       for i, bit in enumerate(bits)))
+    signed_count = 0
+    for bits in choices:
+        if all(bits):
+            continue
+        negative_clusters = 0
+        contribution = 1
+        for i, bit in enumerate(bits):
+            if not bit or bits[i-1]:
+                continue
+            length = 1
+            while bits[(i+length) % count]:
+                length += 1
+            v = tuple(long[(i+j) % count] for j in range(length))
+            e = tuple(exponents[(i+j) % count] for j in range(length+1))
+            cost = sum(v) - e.count(2)
+            if cost > 0:
+                contribution = 0
+                break
+            if cost == -1:
+                negative_clusters += 1
+                scalar = 1
+            elif 2 in v:
+                scalar = 0
+            else:
+                interior = next(j for j, value in enumerate(e) if value != 2)
+                edge = interior in (0, length)
+                scalar = -1 if e[interior] == int(edge) else 0
+            contribution *= (-1)**((sum(v) + e.count(1)) % 2) * scalar
+        if negative_clusters == saved:
+            signed_count += contribution
+    sign = (-1)**((sum(long) + exponents.count(1)) % 2)
+    return exponents.count(2) - saved, sign * signed_count
+
+
+for pair_count in range(2, 9):
+    for _ in range(45):
+        short = tuple(random.randint(1, 6) for _ in range(pair_count))
+        long = tuple(random.randint(1, 4) for _ in range(pair_count))
+        factors = (a for u, v in zip(short, long) for a in (X,) * u + (Y,) * v)
+        polynomial = trace(reduce(multiply, factors, identity))
+        degree, bound_coefficient = universal_bound(short, long)
+        assert min(polynomial, default=degree) >= degree
+        assert polynomial.get(degree, 0) == bound_coefficient
+print("Checked the universal lower-bound coefficient on 315 additional products.")

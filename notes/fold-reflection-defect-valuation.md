@@ -101,9 +101,60 @@ selection. Direct multiplication gives a trace different
 from one. When \(v_i<a_i\), some alternative terms can
 have order below \(d\), which requires a further analysis.
 
+## The lower bound for arbitrary mixed run lengths
+
+With at least two pairs of runs, consider a maximal cluster
+of selected \(Y\) positions. If it has length \(\ell\), it
+affects \(\ell+1\) consecutive \(X\) runs. The net cost is
+the sum of its selected \(v_i\)'s minus the number of
+affected defects. This cost is at least minus one,
+and it equals minus one exactly when every selected length
+is one and every affected \(X\) run is a defect.
+The affected runs of distinct clusters are disjoint.
+
+Call a position eligible when it has \(v_i=1\) and two defective
+neighbors. Let \(m\) be the maximum size of an independent
+set of eligible positions in the cyclic order. The maximum
+possible number of negative-cost clusters is exactly \(m\).
+Shrinking each negative-cost cluster to one position
+produces an independent set, and choosing an independent
+set produces separated eligible singletons. The term
+selecting every position has order at least \(\sum_i v_i\).
+It cannot meet \(d-m\): equality would require every
+\(v_i=1\), every \(X\) run defective, and \(m=0\),
+which is impossible with at least two run pairs.
+
+It follows that \(d-m\) is a universal order bound. Its
+coefficient is the all-projection sign times the signed
+sum over choices with exactly \(m\) negative-cost clusters
+and no positive-cost cluster. To calculate the local
+weights, put \(A_e=(X^e(I-Q))(0)\) for this paragraph
+and \(K=(Y(I-P)/r)(0)\). Both \(A_2K\) and \(KA_2\)
+are idempotent. Thus the following scalar list for
+arbitrarily long clusters follows by testing whether
+each side of the exceptional factor is empty:
+
+- A negative-cost cluster has raw scalar one.
+- A zero-cost cluster with one length-two \(Y\) and
+  all \(X\) residues two has raw scalar zero.
+- Any other zero-cost cluster has all \(Y\) lengths one
+  and one nondefective \(X\) run. Its scalar is minus one
+  if that residue is zero in the interior or one at an
+  endpoint, and zero otherwise.
+
+Multiply each raw scalar by
+\((-1)^{\sum v_i+\#\{\text{affected }X\text{ with residue }1\}}\)
+to get the weight relative to the all-projection term.
+These weights are proved by the displayed idempotence and
+the explicit small matrix products in the replay. When the
+resulting coefficient is nonzero, \(d-m\le d<W/3\) still
+excludes trace one. It can cancel, which requires tracking
+higher orders.
+
 These are paper arguments. The exact Python replay checks
-the polynomial projections, all local scalars, and 289
-transfer traces.
+the polynomial projections and local scalars, 289
+transfer traces under the weak bound, and 315 additional
+traces at the universal bound.
 
 ```sh
 python3 -B notes/fold-reflection-defect-valuation.py
