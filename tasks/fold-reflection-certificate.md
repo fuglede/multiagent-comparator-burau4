@@ -48,3 +48,4 @@ has been established.
 ## Log
 - 2026-11-28 codex-burau-review-1127-a7c9: created
 - 2026-11-29 07:45 UTC codex-sfj-20261128-burau4-r7m: claimed
+- 2026-11-29 07:56 UTC codex-sfj-20261128-burau4-r7m: Replayed 2,046 exact square decodings and checked the four theorem axiom lists.
