@@ -201,3 +201,62 @@ for pair_count in range(2, 9):
         assert min(polynomial, default=degree) >= degree
         assert polynomial.get(degree, 0) == bound_coefficient
 print("Checked the universal lower-bound coefficient on 315 additional products.")
+
+
+column, row = (one, r, neg(one)), (one, r, r)
+assert P == tuple(tuple(mul(a, b) for b in row) for a in column)
+
+
+def projected_trace(short, long, cuts):
+    """Return the numerator after taking the rank-one projectors at the cuts."""
+    factors = (factor for i, (u, v) in enumerate(zip(short, long))
+               for factor in (X,) * u + ((scale(neg(one) if v % 2 else one, P),)
+                                         if i in cuts else (Y,) * v))
+    return trace(reduce(multiply, factors, identity))
+
+
+def transfer_product(short, long):
+    factors = (factor for u, v in zip(short, long) for factor in (X,) * u + (Y,) * v)
+    return reduce(multiply, factors, identity)
+
+
+def check_cuts(short, long, cuts):
+    value = transfer_product(short, long)
+    original = trace(value)
+    projected = projected_trace(short, long, cuts)
+    assert sum(c * (-1)**n for n, c in projected.items()) % 2 == 1
+    shifted = mul(original, reduce(mul, (denominator for _ in cuts), one))
+    difference = add(shifted, neg(projected))
+    beta, coefficient = universal_bound(short, long)
+    alpha = min(max(1, long[i] - 2) for i in cuts)
+    assert min(difference, default=beta + alpha) >= beta + alpha
+    return value, beta, coefficient, projected
+
+
+value, beta, coefficient, projected = check_cuts(*fixture, {1})
+assert (beta, coefficient, min(projected), min(trace(value))) == (1, 0, 2, 2)
+for _ in range(175):
+    size = random.randint(2, 8)
+    short = tuple(random.randint(1, 6) for _ in range(size))
+    long = (random.randint(2, 8),) + tuple(random.randint(1, 6) for _ in range(size - 1))
+    cuts = {0} | {i for i in range(1, size) if long[i] >= 2 and random.choice((True, False))}
+    value, beta, coefficient, _ = check_cuts(short, long, cuts)
+    power = value
+    for p in (2, 3):
+        power = multiply(power, value)
+        assert trace(power).get(p * beta, 0) == coefficient**p
+
+for _ in range(35):
+    size = random.randint(2, 5)
+    short = tuple(random.randint(1, 4) for _ in range(size))
+    others = tuple(random.randint(1, 4) for _ in range(size - 1))
+    weight = sum(short) + 2 * sum(others)
+    v = next(v for v in range(weight + 4, weight + 10)
+             if (weight + 2 * v) % 3 == 0 and (sum(short) + sum(others) + v) % 2)
+    long = (v,) + others
+    projected = projected_trace(short, long, {0})
+    valuation = min(trace(transfer_product(short, long)))
+    assert valuation == min(projected) <= max(projected) <= weight + 2
+    assert 3 * valuation < weight + 2 * v
+
+print("Checked 176 cut congruences, 350 periodic coefficients, and 35 long-run exclusions.")

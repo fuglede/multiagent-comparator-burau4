@@ -33,6 +33,11 @@ transfer traces. For general mixed run lengths it also verifies
 the signed coefficient at a universal order bound on 315 more exact
 products. An explicit singleton example cancels at the bound and
 has nonconstant trace.
+Cutting at long runs extends the order bound and excludes any
+distinguished run longer than the weighted remaining length plus
+three. At the original potential order the periodic test gives
+powers of the same coefficient. Exact replay checked 176 cut
+congruences, 350 periodic coefficients, and 35 long-run exclusions.
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

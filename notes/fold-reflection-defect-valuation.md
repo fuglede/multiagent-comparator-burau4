@@ -151,10 +151,68 @@ resulting coefficient is nonzero, \(d-m\le d<W/3\) still
 excludes trace one. It can cancel, which requires tracking
 higher orders.
 
-These are paper arguments. The exact Python replay checks
-the polynomial projections and local scalars, 289
-transfer traces under the weak bound, and 315 additional
-traces at the universal bound.
+## Cutting at longer runs
+
+Fix any nonempty set \(J\) of positions with \(v_i\ge2\).
+Write \(\beta=d-m\), and let \(F_J\) be the trace with all
+designated \(Y^{v_i}\) replaced by \((-1)^{v_i}P\). Then
+\[
+ \operatorname{tr}\Bigl(\prod_i X^{u_i}Y^{v_i}\Bigr)
+ \equiv F_J\pmod{r^{\beta+\alpha}},\qquad
+ \alpha=\min_{i\in J}\max(1,v_i-2).
+\]
+A proper selected cluster that contains cut \(i\) has
+cost at least \(v_i-2\), since its other selected runs
+have length at least one and it affects at most one more
+defect than its number of selected runs. All the other
+negative-cost clusters save at most \(m\). For \(v_i=2\),
+the tied zero-cost cluster has zero local scalar by the
+preceding table, raising its order to at least \(\beta+1\).
+The term selecting every position has order at least
+\(\sum_i v_i\ge d+v_i-1\), which also suffices.
+
+The projectors factor \(F_J\) into scalars. In fact
+\[
+ DP=ab,\quad a=(1,r,-1)^{\mathsf T},\quad b=(1,r,r).
+\]
+For the transfer segments \(T_j\) between the cuts,
+\[
+ F_J=(-1)^{\sum_{i\in J}v_i}\prod_j\frac{bT_j a}{D}.
+\]
+At \(r=-1\), both turn matrices are signed permutation
+matrices and the entries of \(a\) and \(b\) are all units
+in \(\mathbb Z\). Each numerator is therefore a sum of
+three signs and is odd. The product has a finite order,
+which the congruence determines when that order is below
+\(\beta+\alpha\). The earlier cancellation fixture
+\((u,v)=((2,1),(1,5))\) has \(\beta=1\).
+Cutting at length five gives order two and an error of
+order at least four.
+
+For a single distinguished run of length \(v\), put
+\(L=W-2v\). Its segment numerator has degree at most
+\(L+2\). The term using the complementary projector has
+order at least \(v\). Thus if \(v>L+3\), the transfer
+trace has a nonzero term at order at most \(L+2<W/3\).
+This excludes trace one for an arbitrarily long run that
+satisfies this inequality, in either direction.
+
+If some \(v_i\ge2\), the coefficient at the potential
+order \(p\beta\) of a periodic power is the \(p\)-th power
+of the original potential coefficient. Repeat the cuts
+along the periodic word. The maximum independent savings
+split at any such noneligible position, giving \(pm\),
+and the product of the cut numerators repeats \(p\)
+times. The congruence applies to the periodic word with
+error order at least \(p\beta+1\). Trace one requires a
+run of length two modulo three in both directions, so
+this leading-coefficient power test repeats the same
+cancellation on the remaining candidates.
+
+These are paper arguments. The exact Python replay checks the
+polynomial projections and local scalars, 289 transfer traces
+under the weak bound, 315 traces at the universal bound, and
+the cut congruences.
 
 ```sh
 python3 -B notes/fold-reflection-defect-valuation.py
