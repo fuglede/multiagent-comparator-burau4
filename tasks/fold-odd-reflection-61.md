@@ -30,7 +30,12 @@ The four necessary tests follow from the paper derivative
 calculation. Exact Laurent replay checks 1,023 diagonal and 291
 full derivatives. The length-39 calibration shard has eight
 survivors after the four tests, compared with 79 before them.
-Production coverage at length 61 remains pending.
+The width-22 height partitions reproduce direct counts and
+candidate sets, and the width-26 fixed-height shard agrees
+on 2,634,654 words in both fields.
+The length-61 pilot covers 10,838,009,345,605 words on the
+first eight prefix shards at cutoff heights from minus two
+through two. No word survived. Full coverage is pending.
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: added sixth-root derivative tests

@@ -127,9 +127,20 @@ At width 22 the union of negative, zero, and positive
 left-height ranges agrees with all four direct length-43
 shards in both calibration fields, including the count
 of every shard and the exact set of emitted candidates.
+The archived length-51 prefix `0000001010110111001111110`
+fixes the width-26 cutoff height to four. The single-height
+index and direct recursion agree on 2,634,654 necklaces and
+the same four words at \(t=1\) in each calibration field.
+The first eight depth-seventeen shards at length 61,
+restricted to cutoff heights \([-2,2]\), covered
+10,838,009,345,605 canonical words. They emitted no
+survivors at \(t=-2\) modulo 2147483647. This is
+partial coverage of both the prefix and height ranges.
 
 ```sh
 src=notes/fold-odd-reflection-sweep
 c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=24 "$src/reflection_sweep.cpp" -o /tmp/reflection-sweep
 python3 -B "$src/verify_sweep.py" /tmp/reflection-sweep --wide-index 24 --necklaces --moments --height-residue --indexed --parameter 2147483645 --prime 2147483647
+c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=26 "$src/reflection_sweep.cpp" -o /tmp/reflection-sweep-26
+python3 -B "$src/run_necklace_batches.py" /tmp/reflection-sweep-26 61 /tmp/reflection-length61 --prefix-depth 17 --left-height -2 2 --jobs 8 --limit 8 --parameter 2147483645 --prime 2147483647 --moments --indexed --shared-index
 ```
