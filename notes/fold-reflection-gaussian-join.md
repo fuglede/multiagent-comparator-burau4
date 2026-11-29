@@ -1,0 +1,75 @@
+# A fourth-root key for the indexed reflection search
+
+At \(t=i\), every normalized reflection has Gaussian affine form
+\(G=(Q,v)\) with a monomial two-by-two top block \(Q\) and bottom
+row \((1-i)v\). The last diagonal entry is one. Products obey
+\((Q,v)(R,w)=(QR,vR+w)\). An integral involution must satisfy
+\(Q^2=I\) and \(v(Q+I)=0\).
+
+For an odd word write its top block as
+\(Q=(-1)^F A^X B^Y S_0\), where
+\(A=\operatorname{diag}(i,-i)\), \(B=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)\),
+and the centered linear condition is \(2F=XY\).
+Moving the powers of \(B\) across powers of \(A\) gives the factor
+\((-1)^F\) since \(BA=-AB\). The relation also covers negative
+exponents. The first moment equation forces \(X\) even when \(Y\)
+is odd. In this case \(Q=B^Y S_0\), so its positive coordinate is
+one at \(Y=1\bmod 4\) and zero at \(Y=3\bmod 4\), using zero-based
+indices.
+
+When \(Y\) is even, the matrix is
+\(\left(\begin{smallmatrix}0&g\\\bar g&0\end{smallmatrix}\right)\)
+with unit \(g\equiv1\pmod2\) for even \(X\) and \(g\equiv i\pmod2\)
+for odd \(X\). This follows from \(B^2=-I\) and the diagonal form
+of \(A\). The indexed odd-color parity determines the required
+parity of \(X\).
+
+Split the product into affine halves. The total bottom row has
+\(v=v_LQ_R+v_R=v_LQ_L^{-1}Q+v_R\). Taking its projection to
+the positive eigenline of \(Q\) thus gives contributions from
+\(v_LQ_L^{-1}\) and \(v_R\) separately. For the even-height case
+the projection can use \(v_0+\bar g v_1\). Each half supplies a
+two-bit signature for the relevant projection modulo two, using
+the residue of the real and imaginary coefficients. The signs
+agree because negation fixes this residue. Every passing packed
+match still takes the full affine square over the Gaussian
+integers before its finite-field trace evaluation.
+
+Each suffix record omits its closing turn. Given the starting
+color of its bucket and the other turns, the last color must
+be one or two, and exactly one turn returns it to zero. The
+two-bit signature and the shorter code fit in the existing
+six-byte record by truncating one further cubic bit. The full
+cubic value is checked after every matching lookup.
+
+## Exact calibration
+
+Direct matrix multiplication after Gaussian specialization checks
+the native candidate sets. The width-22 run matches direct recursion
+and all three disjoint height ranges on four length-43 shards in
+each field. These four shards represent 1,620,637 words and have
+eight earlier candidates per field, all removed by the new test.
+A further length-43 calibration includes ten candidates that pass
+the exact fourth-root test and verifies that the indexed join
+retains all ten.
+
+At width 28 the cutoff-height-zero shard
+`000001000101110111010011110` at cyclic length 55 has 14,119,758
+words in each field. At the calibration value \(t=1\) 176 words
+pass the earlier indexed screens and exact specialization retains
+84, all of which the Gaussian join emits. The length-61 cutoff
+height one run uses \(t=-2\) modulo 2147483647 and is in progress.
+
+```sh
+src=notes/fold-odd-reflection-sweep
+c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=22 "$src/reflection_sweep.cpp" -o /tmp/reflection-baseline22
+c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=22 -DREFLECTION_GAUSSIAN_JOIN=1 "$src/reflection_sweep.cpp" -o /tmp/reflection-gaussian22
+python3 -B notes/fold-reflection-gaussian-join.py /tmp/reflection-baseline22 /tmp/reflection-gaussian22
+c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=28 "$src/reflection_sweep.cpp" -o /tmp/reflection-baseline28
+c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=28 -DREFLECTION_GAUSSIAN_JOIN=1 "$src/reflection_sweep.cpp" -o /tmp/reflection-gaussian28
+python3 -B notes/fold-reflection-gaussian-join.py /tmp/reflection-baseline28 /tmp/reflection-gaussian28 --width 28
+```
+
+The join condition is a paper deduction checked against exact
+Gaussian matrices. The related affine specialization is formalized
+in the `fold-reflection-fourth-root` proposal.

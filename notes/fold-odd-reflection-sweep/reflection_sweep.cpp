@@ -23,6 +23,11 @@ using Suffix = std::uint16_t;
 using Residue = std::uint32_t;
 using Matrix = std::array<Residue, 9>;
 
+#ifndef REFLECTION_GAUSSIAN_JOIN
+#define REFLECTION_GAUSSIAN_JOIN 0
+#endif
+constexpr bool gaussian_join = REFLECTION_GAUSSIAN_JOIN != 0;
+
 int positive_mod3(int n) {
     const int residue = n % 3;
     return residue < 0 ? residue + 3 : residue;
@@ -133,6 +138,87 @@ struct UnitJet {
     }
 };
 
+struct GaussianInteger {
+    int real = 0;
+    int imaginary = 0;
+
+    GaussianInteger rotate(unsigned quarter_turns) const {
+        switch (quarter_turns & 3) {
+        case 0: return *this;
+        case 1: return {-imaginary, real};
+        case 2: return {-real, -imaginary};
+        default: return {imaginary, -real};
+        }
+    }
+
+    GaussianInteger operator+(const GaussianInteger& other) const {
+        return {real + other.real, imaginary + other.imaginary};
+    }
+
+    bool is_zero() const { return real == 0 && imaginary == 0; }
+
+    int modulo_two() const { return (real & 1) | ((imaginary & 1) << 1); }
+};
+
+struct FourthRoot {
+    using Translation = std::array<GaussianInteger, 2>;
+    // Row i of the monomial linear part is i^phase[i] in column i^swap.
+    Translation translation{};
+    std::array<unsigned, 2> phase{};
+    unsigned swap = 0;
+
+    void append(int color) {
+        if (color == 0) {
+            std::swap(translation[0], translation[1]);
+            swap ^= 1;
+        } else if (color == 1) {
+            const auto first = translation[0].rotate(1);
+            translation[0] = translation[1].rotate(3);
+            translation[1] = first;
+            phase[swap] = (phase[swap] + 1) & 3;
+            phase[swap ^ 1] = (phase[swap ^ 1] + 3) & 3;
+            swap ^= 1;
+        } else {
+            translation[1] = translation[1].rotate(2) + GaussianInteger{1, 0};
+            phase[swap ^ 1] = (phase[swap ^ 1] + 2) & 3;
+        }
+    }
+
+    FourthRoot followed_by(const FourthRoot& tail) const {
+        FourthRoot result;
+        result.swap = swap ^ tail.swap;
+        for (unsigned i = 0; i < 2; ++i) {
+            result.phase[i] = (phase[i] + tail.phase[i ^ swap]) & 3;
+            const auto col = i ^ tail.swap;
+            result.translation[col] = translation[i].rotate(tail.phase[i]) + tail.translation[col];
+        }
+        return result;
+    }
+
+    Translation pullback() const {
+        return {translation[swap].rotate(0u-phase[0]),
+                translation[swap ^ 1].rotate(0u-phase[1])};
+    }
+
+    bool involutive() const {
+        for (unsigned i = 0; i < 2; ++i) {
+            if (((phase[i] + phase[i ^ swap]) & 3) != 0
+                    || !(translation[i].rotate(phase[i]) + translation[i ^ swap]).is_zero()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static int join_key(const Translation& row, int final_height, int odd_color) {
+        if (final_height % 2 != 0) {
+            const unsigned axis = (static_cast<unsigned>(final_height) & 3) == 1;
+            return row[axis].modulo_two();
+        }
+        return (row[0] + row[1].rotate(odd_color == 1 ? 1 : 0)).modulo_two();
+    }
+};
+
 std::int64_t shifted_cubic(int displacement, int exponent, int first, int second, int cubic) {
     const std::int64_t d = displacement;
     return 8 * cubic + 12 * d * second + 6 * d * d * first + d * d * d * exponent;
@@ -146,9 +232,13 @@ struct HeightMoments {
     int cubic = 0;
     UnitJet unit_jet;
     HeightResidues residues;
+    FourthRoot fourth_root;
 
     void append(int color, int index) {
         unit_jet.append(color);
+        if constexpr (gaussian_join) {
+            fourth_root.append(color);
+        }
         const int sign = (index & 1) == 0 ? 1 : -1;
         if (color == 1) {
             residues.append_horizontal(exponent, height, sign);
@@ -175,7 +265,8 @@ struct HeightMoments {
                 + HeightResidues::paired(tail.residues.vertical, end, height) == 0
             && unit_jet.zero_with(tail.unit_jet)
             && residues.other_directions_zero(tail.residues, exponent, height,
-                                               exponent + tail.exponent, end);
+                                               exponent + tail.exponent, end)
+            && (!gaussian_join || fourth_root.followed_by(tail.fourth_root).involutive());
     }
 };
 
@@ -524,6 +615,8 @@ struct Sweep {
 constexpr int index_depth = REFLECTION_INDEX_DEPTH;
 static_assert(index_depth >= 16 && index_depth <= 30 && index_depth % 2 == 0);
 constexpr unsigned code_count = 1u << index_depth;
+constexpr unsigned code_bits = index_depth - 1;
+constexpr unsigned code_mask = (1u << code_bits) - 1;
 constexpr int tail_limit = index_depth / 2;
 using WordCount = std::uint64_t;
 
@@ -532,12 +625,14 @@ constexpr int cubic_bits = 20;
 constexpr int pair_bits = 5;
 constexpr int tag_bits = 1;
 constexpr int residue_bits = std::min(5, std::max(2, 64 - linear_bits - cubic_bits - pair_bits - tag_bits - index_depth));
-constexpr int cubic_key_bits = std::min(cubic_bits, 48 - index_depth - pair_bits - tag_bits - residue_bits);
+constexpr int gaussian_bits = gaussian_join ? 2 : 0;
+constexpr int cubic_key_bits = std::min(cubic_bits,
+    48 - int(code_bits) - pair_bits - tag_bits - residue_bits - gaussian_bits);
 constexpr int linear_values = 1 << linear_bits;
 constexpr int linear_bias = 1 << (linear_bits - 1);
 constexpr std::int64_t cubic_bound = std::int64_t{1} << (cubic_bits - 1);
 static_assert(residue_bits >= 2);
-static_assert(cubic_key_bits >= 10);
+static_assert(cubic_key_bits >= 9);
 
 std::uint64_t packed_field(std::int64_t value, unsigned bits) {
     return std::uint64_t(value) & ((std::uint64_t{1} << bits) - 1);
@@ -547,11 +642,12 @@ std::uint64_t packed_field(std::int64_t value, unsigned bits) {
 // of the signed steps before and after the pivot. After adding the left
 // height its magnitude is at most (length+1)/2, hence at most 32.
 // At most fifteen labels of any one color occur in the suffix.
-std::uint64_t pack(std::int64_t cubic, int pair_sum, int odd_color, int residue) {
+std::uint64_t pack(std::int64_t cubic, int pair_sum, int odd_color, int residue, int fourth_root) {
     auto key = packed_field(cubic, cubic_key_bits);
     key = (key << pair_bits) | packed_field(pair_sum, pair_bits);
     key = (key << tag_bits) | (odd_color == 1);
-    return (key << residue_bits) | packed_field(residue, residue_bits);
+    key = (key << residue_bits) | packed_field(residue, residue_bits);
+    return (key << gaussian_bits) | packed_field(fourth_root, gaussian_bits);
 }
 
 struct Record {
@@ -578,8 +674,9 @@ struct Bucket {
     LinearOffsets starts{};
 
     void insert(std::uint32_t index, std::int64_t cubic, int pair_sum,
-                int odd_color, int residue, unsigned code) {
-        entries[index] = Record((pack(cubic, pair_sum, odd_color, residue) << index_depth) | code);
+                int odd_color, int residue, int fourth_root, unsigned code) {
+        const auto key = pack(cubic, pair_sum, odd_color, residue, fourth_root);
+        entries[index] = Record((key << code_bits) | (code >> 1));
     }
 
     void allocate() {
@@ -655,6 +752,10 @@ struct TailParts {
         const auto& unit = first.moments.unit_jet;
         return unit.pair_sums[omitted]+unit.pair_sign(omitted)*second.moments.unit_jet.pair_sums[omitted];
     }
+
+    FourthRoot fourth_root() const {
+        return first.moments.fourth_root.followed_by(second.moments.fourth_root);
+    }
 };
 
 template<Residue prime>
@@ -702,11 +803,19 @@ struct MomentIndex {
                 auto& cursor = cursors[slot][tail.linear_slot(left)];
                 const auto cubic = tail.centered_cubic(left);
                 const int difference = tail.residue(left);
-                if ((left+tail.height()) % 2 == 0) {
-                    bucket.insert(cursor++, cubic, tail.pair_sum(0), 0, difference, code);
-                    bucket.insert(cursor++, cubic, tail.pair_sum(1), 1, difference, code);
+                const int full_height = left + tail.height();
+                const auto fourth = gaussian_join ? tail.fourth_root() : FourthRoot{};
+                const auto insert = [&](int odd_color) {
+                    const int fourth_key = gaussian_join
+                        ? FourthRoot::join_key(fourth.translation, full_height, odd_color) : 0;
+                    bucket.insert(cursor++, cubic, tail.pair_sum(odd_color),
+                                  odd_color, difference, fourth_key, code);
+                };
+                if (full_height % 2 == 0) {
+                    insert(0);
+                    insert(1);
                 } else {
-                    bucket.insert(cursor++, cubic, tail.pair_sum(2), 2, difference, code);
+                    insert(2);
                 }
             }
             for (int i = 0; i < bucket_count; ++i) {
@@ -724,6 +833,15 @@ struct MomentIndex {
     static int start_color(unsigned code) {
         // Each turn adds 1 or 2 modulo three. The closing turn ends at zero.
         return positive_mod3(-index_depth-__builtin_popcount(code));
+    }
+
+    static unsigned restore_code(unsigned prefix, int color) {
+        // A stored suffix omits its final turn, which always ends at color zero.
+        const int last = positive_mod3(color + index_depth - 1 + __builtin_popcount(prefix));
+        if (last == 0) {
+            throw std::logic_error("A stored suffix cannot close to color zero.");
+        }
+        return (prefix << 1) | (last == 1);
     }
 
     TailParts parts(unsigned code, int color) const {
@@ -876,6 +994,7 @@ struct IndexedSweep {
         const int limit = std::min(index_depth, index.length / 2 - ones);
         const int residue = positive_mod3(-index.length - ones);
         tested += counts.completions(baseline_suffix(digits, period), divides[period], limit, residue);
+        const auto pullback = gaussian_join ? height.fourth_root.pullback() : FourthRoot::Translation{};
         // The final height is fixed within each bucket. A lookup then
         // matches the negated prefix moments against the suffix moments.
         for (int end = -tail_limit; end <= tail_limit; ++end) {
@@ -904,10 +1023,13 @@ struct IndexedSweep {
                 if (pair_sum < -tail_limit || pair_sum > tail_limit) {
                     continue;
                 }
-                const auto key = pack(cubic, pair_sum, odd_color, residue_difference);
-                const auto first = std::lower_bound(begin, last, Record(key << index_depth));
-                for (auto entry = first; entry != last && (entry->value() >> index_depth) == key; ++entry) {
-                    const auto code = static_cast<unsigned>(entry->value()) & (code_count - 1);
+                const int fourth_key = gaussian_join
+                    ? FourthRoot::join_key(pullback, full_height, odd_color) : 0;
+                const auto key = pack(cubic, pair_sum, odd_color, residue_difference, fourth_key);
+                const auto first = std::lower_bound(begin, last, Record(key << code_bits));
+                for (auto entry = first; entry != last && (entry->value() >> code_bits) == key; ++entry) {
+                    const unsigned encoded = static_cast<unsigned>(entry->value()) & code_mask;
+                    const auto code = index.restore_code(encoded, color);
                     const auto tail = index.parts(code, color);
                     const auto& first_moments = tail.first.moments;
                     const auto& second_moments = tail.second.moments;
@@ -918,6 +1040,9 @@ struct IndexedSweep {
                             || tail.residue(height.height) != residue_difference
                             || !height.unit_jet.followed_by(first_moments.unit_jet)
                                 .area_zero_with(second_moments.unit_jet, odd_color)) {
+                        continue;
+                    }
+                    if (gaussian_join && !height.fourth_root.followed_by(tail.fourth_root()).involutive()) {
                         continue;
                     }
                     const auto residues = first_moments.residues.followed_by(second_moments.residues,
