@@ -45,5 +45,11 @@ excludes two and the sixth Laurent coefficient excludes
 the other seven. These calculations retain the actual
 signed exponent scale. Longer words remain open.
 
+The circulation construction gives integral bases for the first
+three deletions. Its native replay agrees with the old solver
+through sixteen syllables and gives 5,027 spaces on 30,724
+twenty-three-syllable templates. The two additional spaces at
+twenty-two syllables are contained in spaces already tested.
+
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created
