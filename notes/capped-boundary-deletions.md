@@ -1,0 +1,175 @@
+# Deleting each of the four boundary meridians
+
+In the free basis of the [three complementary triple twists](capped-boundary-push.md),
+write the generators as \(x,y,z\). The four peripheral elements are
+\(x,y,z,(xyz)^{-1}\). The corresponding deletion homomorphisms send
+one of \(x,y,z\) to one, or replace \(z\) by \((xy)^{-1}\).
+The algebraic reductions apply to these explicit maps.
+
+Each deletion kernel contains a peripheral word and a conjugate of
+that word which do not commute. Free groups are commutative-transitive
+on nontrivial elements, so any nonidentity \(w\) fails to commute with
+at least one of the two. If \(w\) is in a normal subgroup, its
+commutator with that peripheral word or conjugate is still in the
+subgroup, is nontrivial, and lies in the deletion kernel. Applying
+this to the integral matrix kernel and then to each accumulated
+intersection proves that a nontrivial kernel survives all four
+conditions. Conversely a nontrivial word satisfying the conditions
+and the integral matrix identity supplies a witness.
+[Lean reduction](../Proofs/CappedBoundaryDeletions.lean)
+
+## Exact deletion lattices
+
+For a cyclic template and one of the first three deletions, merge
+equal neighboring colors and add their exponent forms, including
+at the cyclic boundary. A nonempty alternating free product is
+trivial only at points where some current exponent form is zero.
+Branch on those exact affine hyperplanes, remove vanished runs,
+and merge neighbors again. The empty template gives a solution
+lattice. Reject each lattice on which a required original
+syllable is identically zero. Iterate the search for all three
+colors. The run exponent forms are integral throughout.
+
+For the fourth deletion use the faithful projective action of \(J,K\)
+from the two-color calculation. With \(t=s^6\), use the determinant-one
+lifts
+\[
+  J_0=\begin{pmatrix}s^{-9}&s^{15}-s^9\\0&s^9\end{pmatrix},\qquad
+  K_0=\begin{pmatrix}s^9&0\\s^{-9}-s^{-15}&s^{-9}\end{pmatrix},\qquad
+  L_0=(J_0K_0)^{-1}.
+\]
+The eigenvalues are \(s^{\pm9},s^{\pm9},s^{\pm6}\), respectively.
+Thus a power of each factor has two monomial modes. Clearing the
+projector denominators and combining equal degrees gives an exact
+Laurent test for the fourth deletion. Expand after restricting to
+the exponent lattice so equal slopes combine during multiplication.
+The same procedure then tests the original three-by-three matrices.
+Fixing the exponent parities allows the value and derivative at
+minus one to reduce the integral search first.
+
+Cyclic rotations and inversion of words preserve the four
+conditions. Cyclic relabeling permutes \(x,y,z\) and sends \(xyz\)
+to a conjugate. Reversal of the color order accompanied by
+negation of every exponent sends that peripheral word to its
+inverse and corresponds to inverting the Laurent parameter.
+These symmetries justify the template quotient used in the replay.
+
+## Rank and cubic exclusions through fifteen syllables
+
+The first three deletions leave no families through twelve
+syllables when all three colors appear at least three times.
+The latter bound holds for every cyclically reduced nonempty
+integral kernel word by the two-color argument. At thirteen through fifteen
+syllables the exact lattice calculation gives the
+following exponent families. Colors zero, one, and two mean
+\(x,y,z\), and all displayed positions must be nonzero.
+
+| Color pattern | Exponents |
+| --- | --- |
+| `0101210121202` | \((-c,b-a,c,-b,-d,b,-c,-b,d,a,-d,c,d)\) |
+| `01012020101202` | \((-c,-a,c,a,-d,-c,d-b,c,-a,-c,a,b-d,c,d)\) |
+| `01012020101202` | \((-c,-a,c,a+b,-d,-c,d,c,-a-b,-c,a,-d,c,d)\) |
+| `010102010121202` | \((-d,-a-b,c+d,a,-c,-e,c,-a,-c-d,a,e,b,-e,d,e)\) |
+| `010102020101202` | \((-d,b,a+d,-b,-a,-e,-d,e-c,a+d,b,-a-d,-b,c-e,d,e)\) |
+| `010102020101202` | \((-d,-b,-c,a+b,c+d,-e,-d,e,-c,-a-b,c,b,-e,d,e)\) |
+
+The following arguments use the projective row-update matrices
+\(T_x,T_y,T_z\) in the three axes frame. On balanced words their
+products agree with those of the original matrices. A nontrivial
+power of a generator is the identity plus a nonzero rank-one
+map whose image is its axis.
+
+For two such powers \(A,B\), denote their projectors by \(P,Q\).
+The range of \([A,B]-I\) is the range of \(PQ-QP\), since
+\([A,B]-I=(AB-BA)A^{-1}B^{-1}\) and the two power factors are
+nonzero scalars. If the two axes and the two covectors are
+independent and both cross pairings are nonzero, this range is
+exactly the span of the two axes.
+
+At thirteen syllables let \(U=T_x^{-c}\), \(W=T_z^{-d}\),
+\(R=T_y^b U T_y^{-b}\), and \(H=T_y^a\). Free multiplication
+rewrites the template as
+\[
+ U H^{-1}[R^{-1},W]H (W U W^{-1})^{-1}.
+\]
+Identity would give \([R^{-1},W]=H[U^{-1},W]H^{-1}\).
+The required two-axis and two-covector independence and the
+cross pairings hold at \(t=1\) for the projectors, where the
+conjugating power specializes to one. Comparing the two ranges
+therefore gives
+\[
+ \langle T_y^b e_x,e_z\rangle
+   =\langle T_y^a e_x,T_y^a e_z\rangle.
+\]
+The \(x,z\) coordinates are unchanged by \(T_y\), so membership
+of \(e_z\) in the right plane forces \(T_y^a e_z=e_z\).
+The off-diagonal entry in row \(y\), column \(z\) of any
+nonzero power is nonzero. This contradicts \(a\ne0\).
+
+Both fourteen-syllable families give
+\[
+ [U V U^{-1}S,\ W U R U^{-1}],
+\]
+where \(U\) is a nonzero \(x\)-power, \(V,S\) are nonzero
+\(y\)-powers, and \(W,R\) are nonzero \(z\)-powers. For the
+first lattice the exponents of \((U,V,S,W,R)\) are
+\((-c,-a,a,-d,d-b)\), and for the second they are
+\((-c,-a,a+b,-d,d)\). The first factor is a product of two
+rank-one updates on the axes \(Ue_y,e_y\). The axes are
+independent because \(U\) adds a nonzero \(x\) coordinate to
+\(e_y\). The two covectors are independent too, since
+\(U^{-1}\) adds a nonzero multiple of the \(x\) covector to
+the \(y\) covector. Subtracting the identity from this product
+has range the full \(x,y\) plane. Indeed for updates
+\(I+u f\) and \(I+v g\) the difference is
+\(u(f+f(v)g)+v g\), whose two covectors stay independent.
+
+If the commutator vanished, the second factor would preserve
+that plane and hence the \(x\) line in the \(x,z\) coordinate
+plane. In the two-color ping-pong argument, the covector of
+slope zero has constant backward code \(J,J,\ldots\). Its
+projective stabilizer is \(\langle J\rangle\), by the same
+peeling argument as for the period-two slopes. Hence the
+stabilizer of the \(x\) line is the cyclic \(x\)-subgroup.
+The second factor \(W U R U^{-1}\) is a reduced two-color
+word outside that subgroup, a contradiction.
+
+For the pattern `010102010121202`, the cubic coefficient of
+entry \((3,3)\) at one is \(bde\). For the calculation, multiply
+the formal exponentials of the three letters in template order.
+The first three deletions make every term supported on fewer
+than three letters vanish. At degree three only the six
+ordered triples of different colors remain. Evaluate them
+at the matrix derivatives \(L_i\). The three factors \(b,d,e\)
+are among the required nonzero exponents.
+
+For the first lattice of `010102020101202`, put
+\(U=T_x^{-d}\), \(L=T_x^{a+d}\), \(V=T_y^b\),
+\(W=T_z^{-e}\), and \(R=T_z^{e-c}\). The word is
+\([U[V,L]U^{-1},,WUR U^{-1}]\). The first factor minus
+the identity has full range in the \(x,y\) plane. The second
+factor violates its cyclic stabilizer by the fourteen-syllable
+argument. For the second lattice put \(U=T_x^{-d}\),
+\(L=T_x^{-c}\), \(V=T_y^{-b}\), \(H=T_y^{a+b}\), and
+\(W=T_z^{-e}\). The word is \([U(VLH L^{-1})U^{-1},[W,U]]\).
+Again the two rank-one updates in the first factor have
+independent axes and covectors, and the second factor is a
+reduced two-color word outside the cyclic stabilizer.
+
+## Checks
+
+The Lean reduction passes the independent kernel checker and
+both audited theorems use only the permitted axioms. The Python
+replay matches 2,401 direct first-three-deletion computations,
+including a positive triple commutator, and 97 direct
+fourth-deletion matrix computations. Through fifteen syllables
+the pattern counts are 4, 8, 16, 36, 57, 119, and 198. The replay
+matches the six remaining lattices to the rank and cubic arguments
+above. The rank exclusions are paper proofs.
+
+~~~sh
+lake build +Proofs.CappedBoundaryDeletions
+ulimit -s unlimited
+lake env leanchecker Proofs.CappedBoundaryDeletions
+python3 -B notes/capped-boundary-deletions.py 9 15
+~~~
