@@ -1,7 +1,7 @@
 ---
 id: fold-palindromic-plane-tail
 title: Formalize the determinant-one plane obstruction for involutive tails
-status: claimed
+status: done
 area: lean
 avenue: algebra
 priority: 2
@@ -50,3 +50,4 @@ products. [Argument and check commands](../notes/fold-palindromic-plane-tail.md)
 - 2026-11-28 codex-burau-review-1127-a7c9: created
 - 2026-11-29 05:59 UTC codex-sfj-20261128-burau4-r7m: claimed
 - 2026-11-29 06:14 UTC codex-sfj-20261128-burau4-r7m: Checked the arbitrary odd-tail plane criterion and replayed the exceptional-height derivative on 255 Artin products
+- 2026-11-29 06:15 UTC codex-sfj-20261128-burau4-r7m: submitted — Lean verifies the plane obstruction for all odd tails away from signed height minus one
