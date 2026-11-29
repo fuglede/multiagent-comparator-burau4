@@ -187,27 +187,27 @@ theorem negative_transfer_bounds (r : ℚ) (k : ℕ) (w : Vector) (hu : 0 ≤ w 
 
 private theorem abs_affine_bounds (a c u v lower upper cap : ℚ)
     (hl : 0 ≤ lower) (ha₀ : lower ≤ a) (ha₁ : a ≤ upper)
-    (hc : |c| ≤ cap) (hv : |v| ≤ 2*|u|) :
-    (lower-2*cap)*|u| ≤ |a*u+c*v| ∧ |a*u+c*v| ≤ (upper+2*cap)*|u| := by
+    (hc : |c| ≤ cap) :
+    lower * |u|-cap * |v| ≤ |a*u+c*v| ∧ |a*u+c*v| ≤ upper * |u|+cap * |v| := by
   have ha := hl.trans ha₀
-  have hcv : |c*v| ≤ cap*(2*|u|) := by
+  have hcv : |c*v| ≤ cap * |v| := by
     rw [abs_mul]
-    exact mul_le_mul hc hv (abs_nonneg v) ((abs_nonneg c).trans hc)
+    exact mul_le_mul_of_nonneg_right hc (abs_nonneg v)
   have h₀ := abs_sub_abs_le_abs_add (a*u) (c*v)
   have h₁ := abs_add_le (a*u) (c*v)
   rw [abs_mul, abs_of_nonneg ha] at h₀ h₁
-  exact ⟨by nlinarith only [h₀,hcv,mul_le_mul_of_nonneg_right ha₀ (abs_nonneg u)],
-    by nlinarith only [h₁,hcv,mul_le_mul_of_nonneg_right ha₁ (abs_nonneg u)]⟩
+  exact ⟨by linarith only [h₀,hcv,mul_le_mul_of_nonneg_right ha₀ (abs_nonneg u)],
+    by linarith only [h₁,hcv,mul_le_mul_of_nonneg_right ha₁ (abs_nonneg u)]⟩
 
-/-- Bounds for the part of the first coordinate independent of the
-coupling and for the second coordinate. The signs of inputs may vary. -/
-theorem centered_transfer_bounds {z : ℚ} (hz : |z|=(1/10 : ℚ)) (r : ℚ) (k : ℕ)
-    (w : Vector) (hv : |w 2| ≤ 2*|w 0|) :
+/-- Bounds on the first coordinate independent of the coupling and on the
+second coordinate. The bounds retain the size of the third input. -/
+theorem pointTransfer_centered_bounds {z : ℚ} (hz : |z| = (1/10 : ℚ)) (r : ℚ) (k : ℕ)
+    (w : Vector) :
     let out := pointTransfer z r k *ᵥ w
-    (171/200 : ℚ)*|w 0| ≤ |out 0-r*w 1| ∧
-    |out 0-r*w 1| ≤ (229/200 : ℚ)*|w 0| ∧
-    (873/1000 : ℚ)*|w 0| ≤ |out 1| ∧ |out 1| ≤ (1127/1000 : ℚ)*|w 0| ∧
-    out 2 = r*w 1 := by
+    (7/8 : ℚ) * |w 0|-(1/100 : ℚ) * |w 2| ≤ |out 0-r*w 1| ∧
+    |out 0-r*w 1| ≤ (9/8 : ℚ) * |w 0|+(1/100 : ℚ) * |w 2| ∧
+    (7/8 : ℚ) * |w 0|-(1/1000 : ℚ) * |w 2| ≤ |out 1| ∧
+    |out 1| ≤ (9/8 : ℚ) * |w 0|+(1/1000 : ℚ) * |w 2| ∧ out 2 = r*w 1 := by
   have hc : |-vLoss z k| ≤ (1/100 : ℚ) := by
     simpa only [vLoss, abs_neg, show radius^2 = (1/100 : ℚ) by norm_num] using
       point_power_bound hz 2 k
@@ -216,17 +216,29 @@ theorem centered_transfer_bounds {z : ℚ} (hz : |z|=(1/10 : ℚ)) (r : ℚ) (k 
       point_power_bound hz 3 k
   obtain ⟨hη₀,hη₁⟩ := eta_bounds hz k
   obtain ⟨hξ₀,hξ₁⟩ := xi_bounds hz k
-  obtain ⟨ha₀,ha₁⟩ := abs_affine_bounds _ _ _ _ _ _ _ (by norm_num) hη₀ hη₁ hc hv
-  obtain ⟨hb₀,hb₁⟩ := abs_affine_bounds _ _ _ _ _ _ _ (by norm_num) hξ₀ hξ₁ hg hv
+  obtain ⟨ha₀,ha₁⟩ := abs_affine_bounds _ _ _ _ _ _ _ (by norm_num) hη₀ hη₁ hc
+  obtain ⟨hb₀,hb₁⟩ := abs_affine_bounds _ _ _ _ _ _ _ (by norm_num) hξ₀ hξ₁ hg
   dsimp only
   rw [transfer_mulVec]
   let a := etaAt z k*w 0+r*w 1-vLoss z k*w 2-r*w 1
   let b := xiAt z k*w 0+vGain z k*w 2
-  change (171/200 : ℚ)*|w 0| ≤ |a| ∧ |a| ≤ (229/200 : ℚ)*|w 0| ∧
-    (873/1000 : ℚ)*|w 0| ≤ |b| ∧ |b| ≤ (1127/1000 : ℚ)*|w 0| ∧ r*w 1 = r*w 1
+  change _ ≤ |a| ∧ |a| ≤ _ ∧ _ ≤ |b| ∧ |b| ≤ _ ∧ r*w 1 = r*w 1
   rw [show a = etaAt z k*w 0+(-vLoss z k)*w 2 by dsimp [a]; ring]
-  exact ⟨by norm_num at ha₀ ⊢; exact ha₀, by norm_num at ha₁ ⊢; exact ha₁,
-    by norm_num at hb₀ ⊢; exact hb₀, by norm_num at hb₁ ⊢; exact hb₁, rfl⟩
+  exact ⟨ha₀,ha₁,hb₀,hb₁,rfl⟩
+
+/-- Bounds for the symmetric cone in which the third absolute coordinate
+is at most twice the first. -/
+theorem centered_transfer_bounds {z : ℚ} (hz : |z|=(1/10 : ℚ)) (r : ℚ) (k : ℕ)
+    (w : Vector) (hv : |w 2| ≤ 2*|w 0|) :
+    let out := pointTransfer z r k *ᵥ w
+    (171/200 : ℚ)*|w 0| ≤ |out 0-r*w 1| ∧
+    |out 0-r*w 1| ≤ (229/200 : ℚ)*|w 0| ∧
+    (873/1000 : ℚ)*|w 0| ≤ |out 1| ∧ |out 1| ≤ (1127/1000 : ℚ)*|w 0| ∧
+    out 2 = r*w 1 := by
+  obtain ⟨ha₀,ha₁,hb₀,hb₁,hh⟩ := pointTransfer_centered_bounds hz r k w
+  dsimp only
+  exact ⟨by linarith only [ha₀,hv], by linarith only [ha₁,hv],
+    by linarith only [hb₀,hv], by linarith only [hb₁,hv], hh⟩
 
 private theorem transfer_preserves {z : ℚ} (hz : |z|=radius) (r : ℚ) (k : ℕ) (hr : -radius ≤ r)
     (w : Vector) (hw : inCone w) :
@@ -384,18 +396,25 @@ theorem PointCertificate.interval (z : ℚˣ) (hz : |(z : ℚ)|=(1/10 : ℚ))
       (pointTransfer z (pointCoupling z previous b k) k) :=
   point_step z hz previous b k
 
-theorem PointCertificate.ne_one_of_coordinate {z : ℚˣ} (hz : |(z : ℚ)|=(1/10 : ℚ))
+/-- A closed certificate for the identity matrix has a scalar transfer. -/
+theorem PointCertificate.eq_smul_of_eq_one {z : ℚˣ} (hz : |(z : ℚ)|=(1/10 : ℚ))
     {b : ℕ} {raw : M} {d : ℕ} {q : QMatrix}
-    (hq : PointCertificate z b b raw d q)
-    (hstrict : (1/10 : ℚ)^d < |(q *ᵥ (![1,0,0] : Vector)) 0|) : raw≠1 := by
-  intro hid
+    (hq : PointCertificate z b b raw d q) (hid : raw=1) :
+    q = ((-(z : ℚ))^d) • (1 : QMatrix) := by
   have heq : pointFrame z b * q = pointFrame z b * (((-(z : ℚ))^d) • (1 : QMatrix)) := by
     unfold PointCertificate at hq
     simpa only [hid, map_one, one_mul, Matrix.mul_smul, mul_one] using hq.symm
   have heq' := congrArg (fun A : QMatrix => (pointFrame z b).adjugate*A) heq
   simp only [← mul_assoc, Matrix.adjugate_mul, Matrix.smul_mul, one_mul] at heq'
   have hqFinal := smul_right_injective QMatrix (pointFrame_det z hz b) heq'
-  rw [hqFinal] at hstrict
+  exact hqFinal
+
+theorem PointCertificate.ne_one_of_coordinate {z : ℚˣ} (hz : |(z : ℚ)|=(1/10 : ℚ))
+    {b : ℕ} {raw : M} {d : ℕ} {q : QMatrix}
+    (hq : PointCertificate z b b raw d q)
+    (hstrict : (1/10 : ℚ)^d < |(q *ᵥ (![1,0,0] : Vector)) 0|) : raw≠1 := by
+  intro hid
+  rw [hq.eq_smul_of_eq_one hz hid] at hstrict
   have habs : |(-(z : ℚ))^d| = (1/10 : ℚ)^d := by rw [abs_pow, abs_neg, hz]
   have hlt : (1/10 : ℚ)^d < |(-(z : ℚ))^d| := by
     simpa only [Matrix.smul_mulVec, Matrix.one_mulVec, Pi.smul_apply, Matrix.cons_val_zero,
