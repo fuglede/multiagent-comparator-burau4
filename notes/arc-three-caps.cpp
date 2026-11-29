@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -73,9 +74,13 @@ bool below(const Face& chord, const Face& mark) {
     return chord.arm == mark.arm && chord.depth < mark.depth;
 }
 
+bool same_face(const Face& a, const Face& b) {
+    return a.depth == b.depth && (a.depth == 0 || a.arm == b.arm);
+}
+
 // The relation at the center is C B A = 1. Eliminate C and
 // freely reduce in the two remaining meridians.
-bool trivial_arm_word(const std::vector<Chord>& chords, std::vector<int>& word) {
+void read_arm_word(const std::vector<Chord>& chords, std::vector<int>& word) {
     word.clear();
     auto append = [&word](int letter) {
         if (!word.empty() && word.back() == -letter)
@@ -94,7 +99,18 @@ bool trivial_arm_word(const std::vector<Chord>& chords, std::vector<int>& word) 
             append(1);
         }
     }
-    return word.empty();
+}
+
+bool peripheral_word(const std::vector<int>& word, int arm) {
+    std::size_t start = 0;
+    std::size_t end = word.size();
+    while (start + 1 < end && word[start] == -word[end - 1]) {
+        ++start;
+        --end;
+    }
+    if (arm < 2)
+        return end - start == 1 && std::abs(word[start]) == arm + 1;
+    return end - start == 2 && word[start] * word[start+1] == 2;
 }
 
 // The first two roles are the endpoints. The remaining roles are the
@@ -102,6 +118,7 @@ bool trivial_arm_word(const std::vector<Chord>& chords, std::vector<int>& word) 
 struct Pairing {
     long long derivative_minus_one;
     bool target;
+    int disjoint_gap;
 };
 
 Pairing pairing(const std::vector<Chord>& chords, const std::vector<int>& signs,
@@ -156,7 +173,12 @@ Pairing pairing(const std::vector<Chord>& chords, const std::vector<int>& signs,
     const int low_sign = target_exponent > 0 ? 1 : -1;
     const bool target = support == 2 && high - low == std::abs(target_exponent)
                         && coefficients[low] == low_sign && coefficients[high] == -low_sign;
-    return {derivative_minus_one, target};
+    int disjoint_gap = 0;
+    if (cap >= 2 && support == 4 && high - low >= 3
+        && coefficients[low] == 1 && coefficients[low+1] == -1
+        && coefficients[high-1] == 1 && coefficients[high] == -1)
+        disjoint_gap = high - low - 1;
+    return {derivative_minus_one, target, disjoint_gap};
 }
 
 int slope(const std::vector<Chord>& chords, const std::vector<int>& signs,
@@ -204,7 +226,7 @@ int orbit_size(int pairs, const std::array<int, 3>& original) {
     return static_cast<int>(std::unique(orbit.begin(), orbit.end()) - orbit.begin());
 }
 
-bool search(int pairs) {
+bool search(int pairs, bool companion) {
     std::vector<Chord> chords(pairs);
     std::vector<int> signs(pairs - 1), degrees(pairs);
     std::vector<int> arm_word;
@@ -214,11 +236,14 @@ bool search(int pairs) {
     long long matchings = 0;
     long long parity_matches = 0;
     long long all_slopes = 0;
+    long long common_endpoint_faces = 0;
     long long trivial_words = 0;
     long long all_leaf_derivatives = 0;
     long long trivial_with_derivatives = 0;
     long long all_leaf_pairings = 0;
     long long all_pairings = 0;
+    long long disjoint_profiles = 0;
+    long long peripheral_profiles = 0;
 
     for (int a = 1; a + 1 < pairs; ++a) {
         for (int b = 1; a + b < pairs; ++b) {
@@ -235,14 +260,50 @@ bool search(int pairs) {
                     tripod.locate_gap(1), tripod.locate_gap(pairs + 1), Face{0, a}, Face{1, b}, Face{2, c}
                 };
                 const int endpoint_parity = (marks[0].depth + marks[1].depth) % 2;
-                if (a % 2 != endpoint_parity || b % 2 != endpoint_parity || c % 2 != endpoint_parity)
+                int matching_parities = 0;
+                int odd_gap_cap = -1;
+                for (int cap = 2; cap <= 4; ++cap) {
+                    if (marks[cap].depth % 2 == endpoint_parity) {
+                        ++matching_parities;
+                        odd_gap_cap = cap;
+                    }
+                }
+                if (matching_parities != (companion ? 1 : 3))
                     continue;
                 parity_matches += multiplicity;
-                if (slope(chords, signs, marks, 2) || slope(chords, signs, marks, 3)
-                    || slope(chords, signs, marks, 4))
+                bool slopes_match = true;
+                for (int cap = 2; cap <= 4 && slopes_match; ++cap) {
+                    const int expected = companion && cap != odd_gap_cap ? 2 : 0;
+                    slopes_match = std::abs(slope(chords, signs, marks, cap)) == expected;
+                }
+                if (!slopes_match)
                     continue;
                 all_slopes += multiplicity;
-                const bool trivial = trivial_arm_word(chords, arm_word);
+                if (companion) {
+                    read_arm_word(chords, arm_word);
+                    const bool peripheral = peripheral_word(arm_word, odd_gap_cap - 2);
+                    peripheral_profiles += peripheral * multiplicity;
+                    bool matches = true;
+                    for (int cap = 2; cap <= 4 && matches; ++cap) {
+                        const int expected = cap == odd_gap_cap ? 3 : 2;
+                        matches = pairing(chords, signs, marks, cap, degrees, coefficients).disjoint_gap
+                                  == expected;
+                    }
+                    if (matches) {
+                        disjoint_profiles += multiplicity;
+                        std::cout << "companion candidate " << a << ' ' << b << ' ' << c << ' ' << start
+                                  << " gap three cap " << odd_gap_cap - 2
+                                  << " peripheral word " << peripheral << '\n';
+                    }
+                    continue;
+                }
+                const Face before_start = tripod.locate_gap(0);
+                const Face before_end = tripod.locate_gap(pairs);
+                const bool shared_face = same_face(marks[0], marks[1]) || same_face(marks[0], before_end)
+                                         || same_face(before_start, marks[1]) || same_face(before_start, before_end);
+                common_endpoint_faces += shared_face * multiplicity;
+                read_arm_word(chords, arm_word);
+                const bool trivial = arm_word.empty();
                 trivial_words += trivial * multiplicity;
 
                 bool leaf_derivatives = true;
@@ -270,25 +331,33 @@ bool search(int pairs) {
             }
         }
     }
+    if (companion) {
+        std::cout << "companion crossings " << pairs - 1 << " matchings " << matchings
+                  << " parity " << parity_matches << " capped " << all_slopes << " profiles "
+                  << disjoint_profiles << " peripheral words " << peripheral_profiles << std::endl;
+        return false;
+    }
     std::cout << "crossings " << pairs - 1 << " matchings " << matchings << " parity " << parity_matches
               << " capped " << all_slopes << " trivial words " << trivial_words
               << " derivative " << all_leaf_derivatives << " both " << trivial_with_derivatives
-              << " leaf axes " << all_leaf_pairings << " five axes " << all_pairings << std::endl;
+              << " leaf axes " << all_leaf_pairings << " five axes " << all_pairings
+              << " common endpoint face " << common_endpoint_faces << std::endl;
     return all_leaf_pairings != 0;
 }
 
 int main(int argc, char** argv) {
-    if (argc != 3) {
-        std::cerr << "Usage: arc-three-caps MINIMUM_CROSSINGS MAXIMUM_CROSSINGS\n";
+    const bool companion = argc == 4 && std::string(argv[1]) == "--companion";
+    if (argc != 3 && !companion) {
+        std::cerr << "Usage: arc-three-caps [--companion] MINIMUM_CROSSINGS MAXIMUM_CROSSINGS\n";
         return 2;
     }
     try {
-        const int minimum = std::stoi(argv[1]);
-        const int maximum = std::stoi(argv[2]);
+        const int minimum = std::stoi(argv[companion ? 2 : 1]);
+        const int maximum = std::stoi(argv[companion ? 3 : 2]);
         if (minimum < 0 || maximum < minimum || maximum > 10000)
             throw std::invalid_argument("Require 0 <= MINIMUM_CROSSINGS <= MAXIMUM_CROSSINGS <= 10000");
         for (int crossings = std::max(2, minimum); crossings <= maximum; ++crossings) {
-            if (search(crossings + 1))
+            if (search(crossings + 1, companion))
                 return 1;
         }
     } catch (const std::exception& error) {

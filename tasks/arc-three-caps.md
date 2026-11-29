@@ -36,11 +36,16 @@ A paper argument excludes the family with arm lengths
 \((u,u,2u)\) and starts zero and one at every size. A second
 argument excludes \((u,u,2ku)\) at start zero when \(2k+2\)
 divides \(u\), together with its reflected and reversed
-diagrams. The exact
-replay through 440 crossings covers 2,057,874,364 connected
-oriented diagrams and finds no simultaneous Laurent match.
+diagrams. The exact replay through 490 crossings covers
+3,165,100,374 connected oriented diagrams and finds no
+simultaneous Laurent match.
 The 32 diagrams meeting both the capped slope and arm-word
 conditions fail the derivative test.
+The cabled stabilizer excludes a face incident to both
+endpoints at every crossing count. The smaller companion
+pair must have three monomial-shifted profiles with gaps
+three, two, and two. The exact replay excludes those
+profiles through 260 companion crossings.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created

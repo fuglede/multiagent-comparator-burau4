@@ -56,6 +56,142 @@ pair meeting one full Laurent axis test yields an integral
 kernel witness by the quotient of its half twists.
 [Single-cap axis criterion and ribbon classification](arc-axis-ribbons.md)
 
+## A face incident to both endpoints
+
+The simultaneous reduction also excludes any diagram in
+which one face is incident to both common endpoints.
+A path through the interior of such a face gives an arc
+\(\delta\) with the same endpoints and with interior disjoint
+from both \(\alpha\) and \(\gamma\). At positive minimal
+intersection, \(\delta\) is isotopic to neither of them.
+
+Orient the three arcs from \(s\) to \(e\). Each of the two
+simple circles \(\alpha\delta^{-1}\) and \(\gamma\delta^{-1}\)
+partitions the three remaining marks into two nonempty sets.
+After filling any one of those marks, \(\alpha\) and \(\gamma\)
+are isotopic. For the two surviving marks the two circles
+therefore have the same difference of their windings.
+The characteristic functions of their oriented partitions
+have equal pairwise differences and are nonconstant, so
+the labelled partitions agree. Map the two disks bounded by
+\(\gamma\cup\delta\) to the corresponding disks bounded by
+\(\alpha\cup\delta\), fixing \(\delta\) and respecting the labels.
+This gives an orientation-preserving mapping class \(h\) with
+\(h(\gamma)=\alpha\) in the stabilizer of \(\delta\).
+
+Choose as cap the sole mark on the one-mark side of that
+partition. The other two finite marks can be joined by an
+arc \(\eta\) disjoint from both \(\delta\) and \(\gamma\).
+The axes of \(\delta\) and \(\gamma\) are independent over
+the Laurent field. In their zero-crossing diagram the
+bounded region has the two remaining finite marks, and
+the endpoint rounding puts exactly one of the common
+endpoints on its side. Their pairing is \(1+t^{\pm3}\), up
+to a unit. This differs from a unit times \(1+t\).
+The axis of \(\eta\) is orthogonal to both and spans the
+orthogonal complement of their two-dimensional span.
+The Squier form is nondegenerate there, as follows by
+evaluating on an open unit arc near one.
+
+By the selected cap equality, \(\rho(h)\) fixes the axis
+of \(\gamma\). It also fixes the axis of \(\delta\), so the
+isometry preserves their orthogonal complement. Therefore
+it commutes with the half-twist matrix of \(\eta\).
+Both \(h\) and the half twist of \(\eta\) lie in the faithful
+cabled stabilizer of \(\delta\). They commute as braids,
+and \(h\) consequently preserves \(\eta\). Now \(\eta\)
+is disjoint from \(\gamma\) and from \(h(\gamma)=\alpha\).
+Both half twists of the purported equal-axis pair lie in
+the faithful stabilizer of \(\eta\). The equality of their
+matrices forces the arcs to coincide.
+[Cabled arc stabilizer](arc-stabilizer.md)
+
+In the token model, the two faces incident to either
+endpoint are the gaps just before and just after its token.
+A tripod can only contribute to the simultaneous search
+if neither initial gap denotes the same face as either
+terminal gap. This is an unbounded paper exclusion.
+The token test agrees with the explicit face cycles on
+3,928 connected diagrams through sixteen crossings.
+
+## A smaller companion pair with prescribed profiles
+
+Let the original equal-axis pair have \(n>0\) crossings.
+Cut along \(\gamma\) and consider the first and last
+chords of \(\alpha\) in the dual tree. The two endpoint
+gaps at either end give the two vertices adjoining the
+corresponding chord. The two chords are different.
+A shortest dual path between these vertex pairs crosses
+\(d\) chords, where \(d+2\) is the distance between the
+opposite, farther vertices. A tripod of \(n+1\) chords
+and smallest arm length \(a\) has diameter \(n+1-a\).
+It follows that \(d\le n-a-1<n\).
+
+An arc \(\delta\) from \(s\) to \(e\) following that
+path has interior disjoint from \(\gamma\) and can be
+drawn with at most \(d\) crossings with \(\alpha\).
+Since \(d<n\), it is distinct from \(\gamma\).
+The previous exclusion makes its minimal intersection
+with \(\alpha\) positive, since otherwise all three
+classes can be realized with \(\delta\) disjoint from
+the other two. For example, choose geodesic representatives
+in a complete hyperbolic metric on the marked sphere.
+
+In the zero-crossing pair \(\delta,\gamma\), their two
+sides contain one and two of the nonendpoint marks.
+At each cap role its pairing is a Laurent unit times
+\(1+t^q\), where \(q\) is one plus the number of finite
+marks on the bounded side. Therefore \(q=3\) when the
+cap is the sole mark on its side and \(q=2\) for each of
+the other choices. The axis equalities imply that the
+pairing of \(\delta,\alpha\) must have the same profile
+up to unit in each of the three cap choices.
+
+Furthermore, deleting any one nonendpoint mark makes
+\(\alpha,\gamma\) isotopic. After each deletion,
+\(\delta,\alpha\) can be made disjoint. If one starts with
+their minimal positive-crossing diagram on the full
+sphere, a first bigon removal must use a face containing
+that deleted mark alone. The smaller companion pair
+therefore also has a tripod as its dual tree, with the
+same three marked roles at its distinct leaves.
+
+In the sphere with the two endpoints filled, the closed
+loop obtained from \(\delta,\alpha\) is freely homotopic
+to the simple circle obtained from \(\delta,\gamma\).
+Indeed the common normal subgroup makes \(\alpha,\gamma\)
+homotopic relative to their endpoints in that surface,
+as shown below. The circle represents a peripheral
+meridian, up to conjugacy and orientation. Its puncture
+is the sole mark on the one-mark side. Thus the cyclic
+reduction of the companion's arm word must represent
+that meridian or its inverse. This also shows that the
+signed arm totals are equal on the two even-gap arms
+and differ by one on the odd-gap arm.
+
+One can test companions without knowing the larger
+diagram. Require one leaf pairing to be a unit times
+\(1+t^3\) and the other two to be units times \(1+t^2\).
+Modulo four at minus one, the unique odd gap forces
+its arm length to match the sum of the two endpoint
+depths modulo two. The two even gaps force the opposite
+parity. Their capped absolute values must be \(0,2,2\).
+The native replay accepts the `--companion` option to
+try these necessary conditions and the full Laurent
+profiles. Excluding companions up to a given crossing
+bound excludes original examples whose endpoint gap
+distance is within that bound, regardless of their total
+intersection count.
+
+Through 260 crossings the replay checks 251,417,720
+connected oriented tripod diagrams for the companion
+condition. There are 40,596 with the required capped
+absolute values. Of these, 864 have the prescribed
+peripheral arm word. Every diagram with the required
+capped values fails the full Laurent profiles.
+The capped and full-profile counts agree with the independent
+dual-tree computation through sixteen crossings.
+
 ## The arm word after forgetting both endpoints
 
 Call the endpoints \(s,e\). Because \(g\in K_e\), an
@@ -303,11 +439,11 @@ preserving the sum. Each count includes the cardinality of
 its orbit. The counts agree to 180 crossings with the
 separate walk that traces every oriented diagram.
 
-Through 440 crossings the computation covers
-2,057,874,364 connected oriented chord matchings.
+Through 490 crossings the computation covers
+3,165,100,374 connected oriented chord matchings.
 Both the arm parity test and all three capped equations
-hold for 4,044 of them. Among these, 32 have trivial arm
-word and 248 pass all three derivative tests. These two
+hold for 5,280 of them. Among these, 32 have trivial arm
+word and 280 pass all three derivative tests. These two
 sets are disjoint in this crossing range. The replay found
 no matching Laurent axis profiles.
 
@@ -338,7 +474,8 @@ arithmetic.
 
 ~~~sh
 c++ -O3 -std=c++17 notes/arc-three-caps.cpp -o /tmp/arc-three-caps
-/tmp/arc-three-caps 2 440
+/tmp/arc-three-caps 2 490
+/tmp/arc-three-caps --companion 2 260
 python3 -B notes/arc-cap-change.py 1 1 1 0
 python3 -B notes/arc-cap-change.py 4 4 8 0
 python3 -B notes/arc-cap-change.py 8 8 16 1
