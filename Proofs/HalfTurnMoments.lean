@@ -1,5 +1,6 @@
 import Proofs.OuterPairingJet
 import Proofs.HalfTurnTrace
+import Mathlib.LinearAlgebra.Vandermonde
 
 /-! Two centered signed-height moments of a half-turn square. -/
 
@@ -155,6 +156,97 @@ theorem of_trace_one (labels : List (ℤ × ℤ)) (e : ℤ)
     (h : (odd (word labels e)).val.trace = 1) :
     moment labels e 1 = 0 ∧ moment labels e 3 = 0 :=
   of_square_kernel labels e ((HalfTurnTrace.trace_iff_kernel _).mp h)
+
+/-- The signed total of pivot exponents weighted by a power of their height. -/
+def rawMoment (labels : List (ℤ × ℤ)) (k : ℕ) : ℤ :=
+  (labels.map fun p => p.2 * p.1^k).sum
+
+private theorem raw_first_entry_sum (labels : List (ℤ × ℤ)) :
+    (labels.map fun p => p.2*(1-6*p.1^2-4*p.1^3)).sum =
+      rawMoment labels 0 - 6*rawMoment labels 2 - 4*rawMoment labels 3 := by
+  induction labels with
+  | nil => simp [rawMoment]
+  | cons p tail ih =>
+    simp only [rawMoment, List.map_cons, List.sum_cons] at ih ⊢
+    rw [ih]
+    ring
+
+/-- A folding kernel word with zero stable exponent has zero signed raw
+height moments in every degree from zero through three. -/
+theorem raw_moments_of_kernel (labels : List (ℤ × ℤ))
+    (h : rho (foldFree (word labels 0)) = 1) :
+    rawMoment labels 0 = 0 ∧ rawMoment labels 1 = 0 ∧
+      rawMoment labels 2 = 0 ∧ rawMoment labels 3 = 0 := by
+  have heis := heisenberg_eq_one_of_rho_eq_one h
+  have h₀ : rawMoment labels 0 = 0 := by
+    have hx := congrArg Heisenberg.x heis
+    change (heisenbergQuotient (pivots labels * b^0)).x = 0 at hx
+    rw [zpow_zero, mul_one, heis_pivots] at hx
+    simpa [rawMoment] using hx
+  have h₁ : rawMoment labels 1 = 0 := by
+    have ha := congrArg Heisenberg.area heis
+    rw [heis_height_zero, Heisenberg.one_area] at ha
+    have hh : -(rawMoment labels 1) = 0 := by
+      simpa [rawMoment, mul_comm] using ha
+    omega
+  have hf := (rho_eq_one_iff _).mp h
+  have h₃ : rawMoment labels 3 = 0 := by
+    have hd := third_axis_jet_height_zero labels
+    rw [hf, Units.val_one, Matrix.one_apply_eq, map_one] at hd
+    change 0 = 8 * rawMoment labels 3 at hd
+    omega
+  have h₂ : rawMoment labels 2 = 0 := by
+    have hd := first_pairing_jet_height_zero labels
+    rw [hf, Units.val_one, Matrix.one_apply_eq, map_one, raw_first_entry_sum, h₀, h₃] at hd
+    change 0 = _ at hd
+    omega
+  exact ⟨h₀, h₁, h₂, h₃⟩
+
+/-- The signed sum of exponents of the pivots at the specified height. -/
+def heightWeight (labels : List (ℤ × ℤ)) (h : ℤ) : ℤ :=
+  (labels.map fun p => if p.1 = h then p.2 else 0).sum
+
+private theorem grouped_moment {n : ℕ} (heights : Fin n → ℤ)
+    (hinj : Function.Injective heights) (labels : List (ℤ × ℤ))
+    (hcover : ∀ p ∈ labels, ∃ i, heights i = p.1) (k : ℕ) :
+    (∑ i, heightWeight labels (heights i) * (heights i)^k) = rawMoment labels k := by
+  classical
+  induction labels with
+  | nil => simp [heightWeight, rawMoment]
+  | cons p tail ih =>
+    have ht := ih (fun q hq => hcover q (by simp [hq]))
+    obtain ⟨i, hi⟩ := hcover p (by simp)
+    have hp : (∑ j : Fin n, (if p.1 = heights j then p.2 else 0) * (heights j)^k) =
+        p.2 * p.1^k := by
+      rw [Finset.sum_eq_single i]
+      · simp [hi]
+      · intro j _ hj
+        have hne : p.1 ≠ heights j := fun hj' => hj (hinj (hj'.symm.trans hi.symm))
+        simp [hne]
+      · simp
+    simp only [heightWeight, rawMoment, List.map_cons, List.sum_cons,
+      add_mul, Finset.sum_add_distrib]
+    rw [hp, show (∑ i, ((tail.map fun q => if q.1 = heights i then q.2 else 0).sum) *
+        (heights i)^k) = (tail.map fun q => q.2 * q.1^k).sum from ht]
+
+/-- If four heights cover a kernel word's pivots, the total exponent vanishes
+at every covered height. The heights and pivot exponents may be unbounded. -/
+theorem height_weights_eq_zero {n : ℕ} (heights : Fin n → ℤ)
+    (hinj : Function.Injective heights) (hn : n ≤ 4) (labels : List (ℤ × ℤ))
+    (hcover : ∀ p ∈ labels, ∃ i, heights i = p.1)
+    (h : rho (foldFree (word labels 0)) = 1) :
+    (fun i => heightWeight labels (heights i)) = 0 := by
+  obtain ⟨h₀,h₁,h₂,h₃⟩ := raw_moments_of_kernel labels h
+  apply Matrix.eq_zero_of_forall_pow_sum_mul_pow_eq_zero hinj
+  intro j
+  rw [grouped_moment heights hinj labels hcover]
+  have hj : (j : ℕ) < 4 := j.isLt.trans_le hn
+  rcases (show (j : ℕ) = 0 ∨ (j : ℕ) = 1 ∨ (j : ℕ) = 2 ∨ (j : ℕ) = 3 by omega) with
+    h' | h' | h' | h'
+  · simpa [h'] using h₀
+  · simpa [h'] using h₁
+  · simpa [h'] using h₂
+  · simpa [h'] using h₃
 
 end
 

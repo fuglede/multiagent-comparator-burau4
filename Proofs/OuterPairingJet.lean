@@ -145,6 +145,28 @@ private theorem heightMatrix_col (h : ℤ) (i : Fin 3) :
   rw [hh] at e
   exact (base_jet_entry _ _ _).trans e
 
+private theorem heightMatrix_col_one (h : ℤ) (i : Fin 3) :
+    heightMatrix h i 1 = heightMatrix (h+1) i 0 := by
+  rw [← heightMatrix_mul]
+  simp [Matrix.mul_apply, Fin.sum_univ_three, heightMatrix_col]
+
+private theorem heightMatrix_col_two (h : ℤ) (i : Fin 3) :
+    2 * heightMatrix h i 2 = heightMatrix (h+2) i 0 + 3 * heightMatrix h i 0 := by
+  rw [← heightMatrix_mul]
+  simp [Matrix.mul_apply, Fin.sum_univ_three, heightMatrix_col]
+  ring
+
+private theorem heightMatrix_eq (h : ℤ) :
+    heightMatrix h = !![1-h^2,-2*h-h^2,-2*h-2*h^2;
+      2*h-h^2,1-h^2,2*h-2*h^2;h^2-h,h^2+h,1+2*h^2] := by
+  apply Matrix.ext
+  intro i j
+  fin_cases j
+  · fin_cases i <;> simp [heightMatrix_col]
+  · fin_cases i <;> simp [heightMatrix_col_one, heightMatrix_col] <;> ring
+  · have he := heightMatrix_col_two h i
+    fin_cases i <;> simp [heightMatrix_col] at he ⊢ <;> nlinarith only [he]
+
 private theorem normalized_row (w : F) (i : Fin 3) :
     (folded w).val 0 i =
       invert ((folded w⁻¹).val i 0) * (![1,1,LaurentNorm.s] : Fin 3 → R) i := by
@@ -242,8 +264,8 @@ private theorem pivot_entry (h m e : ℤ) (he : e = 1 ∨ e = -1) :
     simp [Matrix.mul_apply, Fin.sum_univ_three,
       heightMatrix_row, heightMatrix_col] <;> ring
 
-private theorem sum_mul_entry (L : List Z) (Y : Z) :
-    (L.sum * Y) 0 0 = (L.map fun X => (X * Y) 0 0).sum := by
+private theorem sum_mul_entry (L : List Z) (Y : Z) (i j : Fin 3) :
+    (L.sum * Y) i j = (L.map fun X => (X * Y) i j).sum := by
   induction L with
   | nil => simp
   | cons X L ih => simp [add_mul, ih]
@@ -282,7 +304,7 @@ theorem first_pairing_jet_height_zero (labels : List (ℤ × ℤ)) :
   change tangent (jet (word labels 0)).val 0 0 = _
   rw [hw, (jet_product labels).2]
   have h := sum_mul_entry (labels.map fun p =>
-    heightMatrix p.1 * (p.2 • axisDerivative) * heightMatrix (-p.1)) (1 : Z)
+    heightMatrix p.1 * (p.2 • axisDerivative) * heightMatrix (-p.1)) (1 : Z) 0 0
   simp only [mul_one, List.map_map, Function.comp_def] at h
   rw [h]
   apply congrArg List.sum
@@ -291,6 +313,31 @@ theorem first_pairing_jet_height_zero (labels : List (ℤ × ℤ)) :
   rw [axisDerivative_smul]
   simp [Matrix.mul_apply, Fin.sum_univ_three, heightMatrix_row, heightMatrix_col]
   ring
+
+/-- The third-entry derivative detects the raw cubic moment on a word of
+signed stable exponent zero. -/
+theorem third_axis_jet_height_zero (labels : List (ℤ × ℤ)) :
+    (ev ((folded (word labels 0)).val 2 2)).snd =
+      8 * (labels.map fun p => p.2 * p.1^3).sum := by
+  have hw : jet (word labels 0) = (labels.map fun p => jet (pivot p.1 p.2)).prod := by
+    simp [word, map_list_prod, List.map_map, Function.comp_def]
+  change tangent (jet (word labels 0)).val 2 2 = _
+  rw [hw, (jet_product labels).2]
+  have h := sum_mul_entry (labels.map fun p =>
+    heightMatrix p.1 * (p.2 • axisDerivative) * heightMatrix (-p.1)) (1 : Z) 2 2
+  simp only [mul_one, List.map_map, Function.comp_def] at h
+  rw [h]
+  have hi (p : ℤ × ℤ) :
+      (heightMatrix p.1 * (p.2 • axisDerivative) * heightMatrix (-p.1)) 2 2 =
+        8 * (p.2 * p.1^3) := by
+    rw [axisDerivative_smul, heightMatrix_eq, heightMatrix_eq]
+    simp [Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
+    ring
+  simp only [hi]
+  clear hw h
+  induction labels with
+  | nil => simp
+  | cons p tail ih => simp only [List.map_cons, List.sum_cons, ih, mul_add]
 
 private theorem sum_pos_of_mem {l : List ℤ} (hn : ∀ x ∈ l, 0 ≤ x)
     (hp : ∃ x ∈ l, 0 < x) : 0 < l.sum := by
