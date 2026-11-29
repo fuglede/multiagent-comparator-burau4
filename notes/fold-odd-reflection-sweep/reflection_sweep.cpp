@@ -2,6 +2,8 @@
 #include <array>
 #include <cstdint>
 #include <iostream>
+#include <limits>
+#include <utility>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -386,10 +388,308 @@ struct Sweep {
     std::array<std::uint64_t, maximum_length + 1> tested{}, survived{};
 };
 
+constexpr int index_depth = 16;
+constexpr unsigned code_count = 1u << index_depth;
+constexpr int tail_limit = index_depth / 2;
+using WordCount = std::uint64_t;
+
+// Length at most 63 keeps both signed moments within 32 bits.
+std::uint64_t pack(int linear, std::int64_t cubic) {
+    return (std::uint64_t(std::uint32_t(linear)) << 32) | std::uint32_t(cubic);
+}
+
+int positive_mod3(int n) {
+    const int residue = n % 3;
+    return residue < 0 ? residue + 3 : residue;
+}
+
+struct Tail {
+    Matrix transpose{};
+    int count = 0;
+};
+
+struct Bucket {
+    std::vector<std::pair<std::uint64_t, unsigned>> entries;
+    int min_linear = std::numeric_limits<int>::max();
+    int max_linear = std::numeric_limits<int>::min();
+
+    void insert(int linear, std::int64_t cubic, unsigned code) {
+        entries.emplace_back(pack(linear, cubic), code);
+        min_linear = std::min(linear, min_linear);
+        max_linear = std::max(linear, max_linear);
+    }
+};
+
+template<Residue prime>
+struct MomentIndex {
+    using Arithmetic = Sweep<prime, true>;
+    int length, left_limit;
+    Arithmetic arithmetic;
+    std::vector<Tail> tails;
+    std::vector<Bucket> buckets;
+
+    MomentIndex(int n, Residue parameter)
+        : length(n), left_limit((n - index_depth + 2) / 2), arithmetic(parameter, n),
+          tails(code_count), buckets((2 * left_limit + 1) * 3 * (2 * tail_limit + 1)) {
+        const Matrix identity{1, 0, 0, 0, 1, 0, 0, 0, 1};
+        for (unsigned code = 0; code < code_count; ++code) {
+            const int count = __builtin_popcount(code);
+            const int color = positive_mod3(-index_depth - count);
+            int current = color;
+            auto right = identity;
+            HeightMoments state;
+            for (int shift = index_depth - 1; shift >= 1; --shift) {
+                current = Arithmetic::after_turn(current, (code >> shift) & 1);
+                state.append(current, length - shift);
+                right = arithmetic.product(right, current);
+            }
+            auto& data = tails[code];
+            data.count = count;
+            for (int i = 0; i != 3; ++i) {
+                for (int j = 0; j != 3; ++j) {
+                    data.transpose[3*i+j] = right[3*j+i];
+                }
+            }
+            for (int left = -left_limit; left <= left_limit; ++left) {
+                const int displacement = left - state.height;
+                bucket(left, color, state.height).insert(
+                    2 * state.first + displacement * state.exponent,
+                    state.centered_cubic(displacement), code);
+            }
+        }
+        for (auto& bucket : buckets) {
+            std::sort(bucket.entries.begin(), bucket.entries.end());
+        }
+    }
+
+    int offset(int left, int color, int right) const {
+        return (3 * (left + left_limit) + color) * (2 * tail_limit + 1) + right + tail_limit;
+    }
+
+    Bucket& bucket(int left, int color, int right) {
+        return buckets[offset(left, color, right)];
+    }
+
+    const Bucket& bucket(int left, int color, int right) const {
+        return buckets[offset(left, color, right)];
+    }
+};
+
+struct TailCounts {
+    std::array<std::array<std::array<unsigned, 3>, index_depth + 1>, index_depth> cumulative{};
+
+    // After a strict increase in the suffix, only another increase at
+    // the final turn can give a period dividing the length. Count the
+    // possible next increases by their position and accumulated weight.
+    explicit TailCounts(const std::string& prefix) {
+        std::array<std::array<unsigned, index_depth>, index_depth> counts{};
+        counts[0][0] = 1;
+        for (int length = 1; length < index_depth; ++length) {
+            int ones = 0;
+            for (int raise = 0; raise < length; ++raise) {
+                if (prefix[raise] == '0') {
+                    for (int rest = 0; rest < length - raise; ++rest) {
+                        counts[length][ones + 1 + rest] += counts[length - raise - 1][rest];
+                    }
+                } else {
+                    ++ones;
+                }
+            }
+        }
+        for (int length = 0; length < index_depth; ++length) {
+            for (int count = 0; count <= index_depth; ++count) {
+                if (count > 0) {
+                    cumulative[length][count] = cumulative[length][count - 1];
+                }
+                if (count <= length) {
+                    cumulative[length][count][count % 3] += counts[length][count];
+                }
+            }
+        }
+    }
+
+    WordCount completions(unsigned baseline, bool period_divides, int limit, int residue) const {
+        WordCount count = 0;
+        int ones = 0;
+        for (int remaining = index_depth - 1; remaining >= 0; --remaining) {
+            if ((baseline >> remaining) & 1) {
+                ++ones;
+            } else if (ones < limit) {
+                count += cumulative[remaining][limit - ones - 1][positive_mod3(residue - ones - 1)];
+            }
+        }
+        return count + (period_divides && ones <= limit && ones % 3 == residue);
+    }
+};
+
+template<Residue prime>
+struct IndexedSweep {
+    using Arithmetic = Sweep<prime, true>;
+    const MomentIndex<prime>& index;
+    const std::string& prefix;
+    TailCounts counts;
+    std::array<bool, maximum_length + 1> divides{};
+    std::array<int, maximum_length + 1> turns{};
+    std::array<char, maximum_length + 1> word{};
+    WordCount tested = 0, survived = 0;
+
+    IndexedSweep(const MomentIndex<prime>& input, const std::string& shard)
+        : index(input), prefix(shard), counts(shard) {
+        for (int p = 1; p <= index.length; ++p) {
+            divides[p] = index.length % p == 0;
+        }
+    }
+
+    static unsigned baseline_suffix(std::uint64_t digits, int period) {
+        constexpr unsigned mask = code_count - 1;
+        if (period >= index_depth) {
+            return (digits >> (period - index_depth)) & mask;
+        }
+        const auto repeat = digits & ((1u << period) - 1);
+        unsigned code = repeat;
+        int length = period;
+        while (length < index_depth) {
+            code = (code << period) | repeat;
+            length += period;
+        }
+        return code >> (length - index_depth);
+    }
+
+    bool canonical(std::uint64_t full_turns, int period) const {
+        for (int remaining = index_depth - 1; remaining >= 0; --remaining) {
+            const int bit = (full_turns >> remaining) & 1;
+            const int expected = (full_turns >> (remaining + period)) & 1;
+            if (bit < expected) {
+                return false;
+            }
+            if (bit > expected) {
+                period = index.length - remaining;
+            }
+        }
+        return divides[period];
+    }
+
+    void complete(const Matrix& left, int period, int color, int ones, std::uint64_t digits,
+                  const HeightMoments& height) {
+        const int limit = std::min(index_depth, index.length / 2 - ones);
+        const int residue = positive_mod3(-index.length - ones);
+        tested += counts.completions(baseline_suffix(digits, period), divides[period], limit, residue);
+        // The final height is fixed within each bucket. A lookup then
+        // matches the negated prefix moments against the suffix moments.
+        for (int end = -tail_limit; end <= tail_limit; ++end) {
+            const auto& bucket = index.bucket(height.height, color, end);
+            const int full_height = height.height + end;
+            const int linear = full_height * height.exponent - 2 * height.first;
+            if (linear < bucket.min_linear || linear > bucket.max_linear) {
+                continue;
+            }
+            const auto key = pack(linear, -height.centered_cubic(-full_height));
+            const auto first = std::lower_bound(bucket.entries.begin(), bucket.entries.end(),
+                                                 std::make_pair(key, 0u));
+            for (auto entry = first; entry != bucket.entries.end() && entry->first == key; ++entry) {
+                const auto code = entry->second;
+                const auto& tail = index.tails[code];
+                if (tail.count > limit || !canonical((digits << index_depth) | code, period)) {
+                    continue;
+                }
+                if (Arithmetic::trace_suffix(left, tail.transpose) == 1) {
+                    ++survived;
+                    int current = color;
+                    for (int shift = index_depth - 1; shift > 0; --shift) {
+                        current = Arithmetic::after_turn(current, (code >> shift) & 1);
+                        word[index.length - shift] = char('0' + current);
+                    }
+                    std::cout << "candidate ";
+                    std::cout.write(word.data(), index.length);
+                    std::cout << '\n';
+                }
+            }
+        }
+    }
+
+    void recurse(const Matrix& left, int position, int period, int color, int ones,
+                 std::uint64_t digits, HeightMoments height) {
+        if (index.length - position + 1 == index_depth) {
+            complete(left, period, color, ones, digits, height);
+            return;
+        }
+        const auto expected = turns[position - period];
+        for (int bit = expected; bit <= 1; ++bit) {
+            if (std::size_t(position) <= prefix.size() && bit != prefix[position - 1] - '0') {
+                continue;
+            }
+            const int new_ones = ones + bit;
+            if (new_ones > index.length / 2) {
+                continue;
+            }
+            const int period_after = bit == expected ? period : position;
+            const int next = Arithmetic::after_turn(color, bit);
+            turns[position] = bit;
+            word[position] = char('0' + next);
+            auto extended = height;
+            extended.append(next, position);
+            recurse(index.arithmetic.product(left, next), position + 1, period_after, next, new_ones,
+                    (digits << 1) | bit, extended);
+        }
+    }
+
+    void run() {
+        const Matrix identity{1, 0, 0, 0, 1, 0, 0, 0, 1};
+        word[0] = '0';
+        recurse(index.arithmetic.product(identity, 0), 1, 1, 0, 0, 0, HeightMoments{});
+    }
+};
+
+bool admissible_prefix(const std::string& prefix, int length) {
+    int period = 1;
+    int ones = 0;
+    for (int i = 1; i <= int(prefix.size()); ++i) {
+        const char bit = prefix[i-1];
+        const char inherited = i == period ? '0' : prefix[i-period-1];
+        if (bit < inherited) {
+            return false;
+        }
+        if (bit > inherited) {
+            period = i;
+        }
+        ones += bit - '0';
+    }
+    return ones <= length / 2;
+}
+
+template<Residue prime>
+void run_indexed(Residue parameter, int length, const std::string& prefix) {
+    if (length < 2 * index_depth - 1 ||
+        prefix.size() > std::size_t(length - index_depth) ||
+        prefix.find_first_not_of("01") != std::string::npos) {
+        throw std::runtime_error("--indexed requires odd length at least 31 and a prefix before its suffix");
+    }
+    WordCount tested = 0;
+    WordCount survived = 0;
+    if (admissible_prefix(prefix, length)) {
+        const MomentIndex<prime> index(length, parameter);
+        const int padding = std::max(0, index_depth - 1 - int(prefix.size()));
+        std::string shard = prefix + std::string(padding, '0');
+        for (unsigned mask = 0; mask < (1u << padding); ++mask) {
+            for (int bit = 0; bit < padding; ++bit) {
+                shard[shard.size()-1-bit] = char('0' + ((mask >> bit) & 1));
+            }
+            if (admissible_prefix(shard, length)) {
+                IndexedSweep<prime> sweep(index, shard);
+                sweep.run();
+                tested += sweep.tested;
+                survived += sweep.survived;
+            }
+        }
+    }
+    std::cout << "necklace length " << length << " tested " << tested
+        << " survived " << survived << '\n';
+}
+
 template<Residue prime, bool filter>
-void sweep(int argc, char** argv) {
+void sweep(int argc, char** argv, bool indexed) {
     if (argc < 3 || argc > 5) {
-        throw std::runtime_error("usage: reflection_sweep parameter maximum-odd-length [prefix | --necklaces [turn-prefix]] [--prime31] [--moments]");
+        throw std::runtime_error("usage: reflection_sweep parameter maximum-odd-length [prefix | --necklaces [turn-prefix]] [--prime31] [--moments] [--indexed]");
     }
     const auto parameter = std::stoull(argv[1]);
     const auto radius = std::stoi(argv[2]);
@@ -399,7 +699,12 @@ void sweep(int argc, char** argv) {
     }
     const std::string mode = argc >= 4 ? argv[3] : "0";
     if (mode == "--necklaces") {
-        Sweep<prime, filter>(parameter, radius).run_necklaces(argc == 5 ? argv[4] : "");
+        const std::string prefix = argc == 5 ? argv[4] : "";
+        if (indexed) {
+            run_indexed<prime>(parameter, radius, prefix);
+        } else {
+            Sweep<prime, filter>(parameter, radius).run_necklaces(prefix);
+        }
     } else {
         if (argc == 5) {
             throw std::runtime_error("a fifth argument requires --necklaces");
@@ -415,19 +720,26 @@ void sweep(int argc, char** argv) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    const bool indexed = argc > 1 && std::string(argv[argc-1]) == "--indexed";
+    if (indexed) {
+        --argc;
+    }
     const bool filter = argc > 1 && std::string(argv[argc-1]) == "--moments";
     if (filter) {
         --argc;
     }
+    if (indexed && !filter) {
+        throw std::runtime_error("--indexed requires --moments");
+    }
     if (argc > 1 && std::string(argv[argc-1]) == "--prime31") {
         if (filter) {
-            sweep<mersenne_prime, true>(argc-1, argv);
+            sweep<mersenne_prime, true>(argc-1, argv, indexed);
         } else {
-            sweep<mersenne_prime, false>(argc-1, argv);
+            sweep<mersenne_prime, false>(argc-1, argv, indexed);
         }
     } else if (filter) {
-        sweep<default_prime, true>(argc, argv);
+        sweep<default_prime, true>(argc, argv, indexed);
     } else {
-        sweep<default_prime, false>(argc, argv);
+        sweep<default_prime, false>(argc, argv, indexed);
     }
 }

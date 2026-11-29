@@ -30,6 +30,7 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--parameter", type=int, default=37)
     parser.add_argument("--prime", type=int, choices=(998244353, 2147483647), default=998244353)
+    parser.add_argument("--indexed", action="store_true", help="join suffixes by both centered moments")
     parser.add_argument("--moments", action="store_true", help="screen the centered height moments")
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--prefix-depth", type=int, default=10)
@@ -41,6 +42,8 @@ def main():
         parser.error("require an odd length of at least three")
     if not 0 <= args.prefix_depth < args.length or args.jobs < 1:
         parser.error("require a prefix depth smaller than the length and at least one job")
+    if args.indexed and (not args.moments or args.length < 31 or args.prefix_depth > args.length - 16):
+        parser.error("--indexed requires moments, length at least 31, and a prefix depth at most length minus 16")
     if args.limit is not None and args.limit < 1:
         parser.error("require a positive prefix limit")
 
@@ -60,6 +63,9 @@ def main():
     if args.moments:
         parameters["moments"] = True
         field_args.append("--moments")
+    if args.indexed:
+        parameters["indexed"] = True
+        field_args.append("--indexed")
     if manifest.exists():
         if json.loads(manifest.read_text()) != parameters:
             raise SystemExit("Use the original sweep executable and arguments to resume this directory.")

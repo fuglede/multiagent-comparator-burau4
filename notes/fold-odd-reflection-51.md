@@ -26,9 +26,41 @@ satisfied the first centered condition and zero satisfied both.
 In a length-39 benchmark the screen preserved the word count
 and reduced CPU time from 0.86 seconds to 0.37 seconds.
 
+## Indexed suffix join
+
+The indexed version uses the final sixteen turns as a suffix.
+For each suffix it records the stable-height change, both
+raw moment sums after centering, and the product of the last
+fifteen reflection matrices. The starting color is fixed
+by the number of ones and the required final color. For a
+fixed prefix and a fixed suffix height change, the full
+height is known. The two necessary equations then ask for
+the suffix with centered moments equal to the negated
+prefix moments. Searching these keys avoids evaluating all
+suffix completions individually.
+
+The index considers every suffix satisfying those equations.
+It then verifies the regular necklace period and weight
+conditions on each match. A separate integer recurrence counts
+all canonical completions, including those excluded by the
+moment conditions. Once a suffix increases the inherited bit,
+its period is greater than half the word length. The only way
+for that period to divide the completed length is to increase
+at the final turn as well. Between increases, the inherited
+bits come from the fixed head. Counting possible increases
+by position and number of ones gives the total without
+evaluating a field trace on the excluded suffixes.
+
+The indexed and unindexed runs matched at length 31 for both
+finite fields, including the complete accepted sets at \(t=1\).
+They also matched the counts and accepted words on two
+explicit length-51 shards. The run preserves the first
+190 completed unindexed shards and uses the index for the
+remaining prefixes.
+
 ```sh
 src=notes/fold-odd-reflection-sweep
 c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic "$src/reflection_sweep.cpp" -o /tmp/reflection-sweep
-python3 -B "$src/run_necklace_batches.py" /tmp/reflection-sweep 51 /tmp/reflection-length51 --prefix-depth 14 --jobs 20 --parameter 2147483645 --prime 2147483647 --moments
-python3 -B "$src/verify_sweep.py" /tmp/reflection-sweep --necklaces --prefix-depth 14 --parameter 2147483645 --prime 2147483647 --moments /tmp/reflection-length51/necklace-*.txt
+python3 -B "$src/run_necklace_batches.py" /tmp/reflection-sweep 51 /tmp/reflection-length51 --prefix-depth 14 --jobs 20 --parameter 2147483645 --prime 2147483647 --moments --indexed
+python3 -B "$src/verify_sweep.py" /tmp/reflection-sweep --necklaces --prefix-depth 14 --parameter 2147483645 --prime 2147483647 --moments --indexed /tmp/reflection-length51/necklace-*.txt
 ```

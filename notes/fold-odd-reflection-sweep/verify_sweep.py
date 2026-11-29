@@ -13,6 +13,7 @@ PARSER = ArgumentParser(description=__doc__)
 PARSER.add_argument("sweep", type=Path, help="compiled native replay")
 PARSER.add_argument("logs", type=Path, nargs="*", help="completed output files from one sweep")
 PARSER.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
+PARSER.add_argument("--indexed", action="store_true", help="calibrate indexed suffix joins")
 PARSER.add_argument("--moments", action="store_true", help="verify the logged height-moment screen")
 PARSER.add_argument("--necklaces", action="store_true", help="validate the rotational quotient")
 PARSER.add_argument("--prefix-depth", type=int, help="require all binary prefix shards at this depth")
@@ -22,6 +23,8 @@ PARSER.add_argument("--prime", type=int, choices=(998244353, 2147483647), defaul
 ARGS = PARSER.parse_intermixed_args()
 if ARGS.prefix_depth is not None and (not ARGS.necklaces or ARGS.prefix_depth < 0):
     PARSER.error("--prefix-depth requires necklace logs and a nonnegative depth")
+if ARGS.indexed and not ARGS.moments:
+    PARSER.error("--indexed requires --moments")
 if ARGS.moments and not ARGS.necklaces:
     PARSER.error("--moments requires necklace logs")
 SWEEP = ARGS.sweep.resolve()
@@ -168,6 +171,18 @@ def necklace_count(length):
     return total // length
 
 
+def calibrate_indexed():
+    for field_args in ([], ["--prime31"]):
+        arguments = [str(SWEEP), "1", "31", "--necklaces", *field_args, "--moments"]
+        recursive, recursive_counts = parse_output(check_output(arguments, text=True))
+        indexed, indexed_counts = parse_output(check_output([*arguments, "--indexed"], text=True))
+        assert recursive_counts == indexed_counts
+        assert indexed_counts[31][0] == necklace_count(31)
+        assert set(indexed) == set(recursive)
+        assert indexed
+    print("Matched indexed suffix joins against the full length-31 recursion in both fields.")
+
+
 def color_word(turns):
     color = 0
     colors = [str(color)]
@@ -265,6 +280,8 @@ if __name__ == "__main__":
         calibrate_necklaces(ARGS.parameter, ARGS.prime)
     if ARGS.moments:
         calibrate_moments()
+    if ARGS.indexed:
+        calibrate_indexed()
     if ARGS.logs:
         verify_files(ARGS.logs, necklaces=ARGS.necklaces,
                      prefix_depth=ARGS.prefix_depth, parameter=ARGS.parameter, prime=ARGS.prime,
