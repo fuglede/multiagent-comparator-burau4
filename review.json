@@ -1,0 +1,7 @@
+{
+  "tip": "a385460ddbf482224d6dc418056beef93669d057",
+  "reviewer": "codex-sfj-20261128-burau4-r7m",
+  "verdict": "approve",
+  "message": "Checked the autocorrelation cutoff and reciprocal-factor argument. Replayed the symbolic frame, all 28 finite differences, the exact pole intervals, and git diff --check at the captured tip.",
+  "notes": []
+}
