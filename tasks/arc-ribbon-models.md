@@ -27,8 +27,8 @@ Noncrossing matchings with at most four Dyck peaks give the
 necessary diagrams. The exact enumeration agrees with the
 signed-permutation calculation through six crossings. The
 replay checks the 92 reference covectors through three crossings
-directly. Through twelve crossings it classifies 9,440 placements
-and resolves all 416 trial axes. All 136 exact transports give
+directly. Through sixteen crossings it classifies 27,320 placements
+and resolves all 738 trial axes. All 232 exact transports give
 trivial commutators. These are a paper construction and exact
 arithmetic checks.
 
