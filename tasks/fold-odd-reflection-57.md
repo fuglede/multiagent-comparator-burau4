@@ -31,7 +31,10 @@ The Taylor conditions are paper deductions from the checked
 half-turn criterion. Exact replay checks the first derivative on
 1,023 products and the second on the 285 passing the first.
 The packed index matched direct shard recursions in both fields.
-Full length-57 coverage and exact replays are in progress.
+The 13,199 nonempty shards account for all 421,389,438,827,491
+canonical words at length 57. The nine field survivors all have
+nonconstant Laurent trace and nonidentity original Artin square.
+This is a complete finite exclusion at length 57.
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

@@ -6,6 +6,14 @@ The screen uses the centered height moments, the Taylor
 conditions below, and trace one at \(t=-2\) in
 \(\mathbb F_{2147483647}\).
 
+The 13,199 nonempty shards sum to the independent
+count. Nine words passed the screen. Their integral
+Laurent traces have 38 to 52 terms, and original
+Artin multiplication gives a nonidentity square for
+each. This excludes trace-one words at cyclic
+length 57.
+[Nonempty shards and survivors](fold-odd-reflection-sweep/length57.tsv)
+
 ## A derivative condition at one
 
 Write \(R_0=S\), \(R_1=AS\), and \(R_2=E\) in
@@ -144,7 +152,6 @@ shard, the two centered moments leave 4,023 words.
 Of these, 724 pass the first Taylor test and 79 pass
 both. The Taylor tests retain one of the 50 length-55
 survivors, whose exact Laurent trace is nonconstant.
-The width-24 length-57 run is in progress.
 
 ```sh
 src=notes/fold-odd-reflection-sweep
@@ -152,3 +159,12 @@ c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=24
 python3 -B "$src/verify_sweep.py" /tmp/reflection-sweep --wide-index 24 --necklaces --moments --indexed --parameter 2147483645 --prime 2147483647
 python3 -B "$src/run_necklace_batches.py" /tmp/reflection-sweep 57 /tmp/reflection-length57 --prefix-depth 17 --jobs 16 --parameter 2147483645 --prime 2147483647 --moments --indexed --shared-index
 ```
+
+The archive records one row per nonempty shard and a
+dash for an empty survivor list. Each candidate was
+checked for canonical rotation, its shard prefix, the
+height and Taylor tests, its field trace, and agreement
+between the exact trace and the original Artin square.
+The shard prefixes are disjoint. Their reaching the
+Burnside total also certifies that no word belongs to
+any remaining prefix shard.
