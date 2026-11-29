@@ -143,6 +143,52 @@ private theorem point_power_bound {z : ℚ} (hz : |z|=radius) (p k : ℕ) :
 def pointTransfer (z r : ℚ) (k : ℕ) : QMatrix :=
   !![etaAt z k,r,-vLoss z k; xiAt z k,0,vGain z k; 0,r,0]
 
+private theorem point_denominator_ne_zero (z : ℚ) : 1+z+z^2 ≠ 0 := by
+  have h : 0 < 1+z+z^2 := by nlinarith [sq_nonneg (z+1/2)]
+  exact h.ne'
+
+private theorem xi_add_z_eta {z : ℚ} (hz : 1+z ≠ 0) (k : ℕ) :
+    xiAt z k+z*etaAt z k = 1 := by
+  have h := congrArg (atPoint z) (xi_add_X_eta k).1
+  simp only [map_one,map_add,map_mul,atPoint_X] at h
+  rw [xiAt,etaAt,normalized,normalized,← mul_div_assoc,← add_div,h,div_self hz]
+
+private theorem etaAt_exact {z : ℚ} (hz : 1+z ≠ 0) (k : ℕ) :
+    etaAt z k = 1/(1+z+z^2)+(1+z^2)/(1+z+z^2)*vLoss z k := by
+  have h := congrArg (atPoint z) (eta_closed_form k)
+  simp only [runPower,map_one,map_add,map_mul,map_pow,atPoint_X] at h
+  have hd := point_denominator_ne_zero z
+  rw [etaAt,normalized,div_eq_iff hz,vLoss]
+  field_simp [hd]
+  linear_combination h
+
+private theorem xiAt_exact {z : ℚ} (hz : 1+z ≠ 0) (k : ℕ) :
+    xiAt z k = (1+z^2)/(1+z+z^2)-z*((1+z^2)/(1+z+z^2))*vLoss z k := by
+  rw [show xiAt z k = 1-z*etaAt z k by linarith only [xi_add_z_eta hz k],etaAt_exact hz k]
+  field_simp [point_denominator_ne_zero z]
+  ring
+
+/-- One involutory coordinate change puts every transfer at a fixed
+rational parameter into the same matrix times a diagonal matrix. -/
+theorem pointTransfer_common_matrix {z : ℚ} (hz : 1+z ≠ 0) (r : ℚ) (k : ℕ) :
+    let a := 1/(1+z+z^2)
+    let b := (1+z^2)/(1+z+z^2)
+    let gauge : QMatrix := !![1,0,0; 0,1,0; b,0,-1]
+    let common : QMatrix := !![a,1,1; b,0,-z; b*a,b-1,b]
+    gauge*gauge = 1 ∧
+      gauge*pointTransfer z r k*gauge = common*Matrix.diagonal ![1,r,z^(3*k+2)] := by
+  have hvg : vGain z k = z*vLoss z k := by simp only [vGain,vLoss]; ring
+  have hvl : vLoss z k = z^(3*k+2) := by rw [vLoss,pow_add,mul_comm]
+  dsimp only
+  constructor
+  · ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply,Fin.sum_univ_three]
+  · ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [pointTransfer,etaAt_exact hz,xiAt_exact hz,hvg,hvl,
+        Matrix.mul_apply,Matrix.diagonal,Fin.sum_univ_three] <;> ring
+
 private def inCone (w : Vector) : Prop :=
   0 < w 0 ∧ 0 ≤ w 1 ∧ w 1 ≤ 2*w 0 ∧ |w 2| ≤ w 0
 
@@ -152,6 +198,21 @@ private theorem transfer_mulVec (z r : ℚ) (k : ℕ) (w : Vector) :
   ext i
   fin_cases i <;> simp [pointTransfer, Matrix.mulVec, dotProduct, Fin.sum_univ_three, sub_eq_add_neg,
     neg_mul]
+
+/-- The output coordinates recover the previous first coordinate by a
+linear form independent of the incoming cost and run index. -/
+theorem pointTransfer_previous_first {z : ℚ} (hz : 1+z ≠ 0) (r : ℚ) (k : ℕ)
+    (w : Vector) :
+    let out := pointTransfer z r k *ᵥ w
+    out 1+z*(out 0-out 2) = w 0 := by
+  have hvg : vGain z k = z*vLoss z k := by simp only [vGain,vLoss]; ring
+  dsimp only
+  rw [transfer_mulVec,hvg]
+  change xiAt z k*w 0+(z*vLoss z k)*w 2+
+    z*(etaAt z k*w 0+r*w 1-vLoss z k*w 2-r*w 1) = w 0
+  calc
+    _ = (xiAt z k+z*etaAt z k)*w 0 := by ring
+    _ = _ := by rw [xi_add_z_eta hz,one_mul]
 
 /-- Sharper signed first-coordinate bounds at the negative point. They
 remain valid when the absolute third coordinate exceeds the first. -/

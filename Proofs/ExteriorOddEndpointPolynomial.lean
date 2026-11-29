@@ -47,6 +47,40 @@ theorem eta_sub (k : ℕ) : (eta k).2-(eta k).1 = -(X^2*runPower k*(1+X)) := by
   rw [eta, row_sub]
   ring
 
+/-- The two evolving rows have a constant polynomial combination. -/
+theorem xi_add_X_eta (k : ℕ) :
+    (xi k).1+X*(eta k).1 = 1+X ∧ (xi k).2+X*(eta k).2 = 1+X := by
+  induction k with
+  | zero => constructor <;> simp only [xi,eta,row] <;> ring
+  | succ k ih =>
+    have h (a : Pol) :
+        ((xi k).2+((xi k).1-(xi k).2)*a)+X*((eta k).2+((eta k).1-(eta k).2)*a) =
+          1+X := by
+      calc
+        _ = ((xi k).2+X*(eta k).2)+
+            (((xi k).1+X*(eta k).1)-((xi k).2+X*(eta k).2))*a := by ring
+        _ = _ := by rw [ih.1,ih.2,sub_self,zero_mul,add_zero]
+    exact ⟨h (X-X^2+X^3),h (X-X^2)⟩
+
+/-- All dependence of the first eta entry on the run index is carried
+by the single power of `X`. -/
+theorem eta_closed_form (k : ℕ) :
+    (1+X+X^2)*(eta k).1 = (1+X)*(1+(1+X^2)*(X^2*runPower k)) := by
+  induction k with
+  | zero => simp only [eta,row,runPower,Nat.mul_zero,pow_zero]; ring
+  | succ k ih =>
+    have hstep : (eta (k+1)).1 =
+        (eta k).1+(X-X^2+X^3-1)*(X^2*runPower k*(1+X)) := by
+      calc
+        _ = (eta k).1-(X-X^2+X^3-1)*((eta k).2-(eta k).1) := by
+          simp only [eta,row]
+          ring
+        _ = _ := by rw [eta_sub]; ring
+    have hpow : runPower (k+1) = X^3*runPower k := by
+      rw [runPower,Nat.mul_succ,pow_add,mul_comm,runPower]
+    rw [hstep,mul_add,ih,hpow]
+    ring
+
 private theorem row_regular (base : Pol × Pol)
     (h : ∃ a b : Pol, base = (1+X^2*a, 1+X^2*b)) (k : ℕ) :
     ∃ a b : Pol, row base k = (1+X^2*a, 1+X^2*b) := by
