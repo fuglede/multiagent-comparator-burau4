@@ -18,6 +18,8 @@ magnitude is greater than two.
 ## Context
 [The second-order clearing argument](../notes/exterior-bare-turns.md)
 
+[Exterior-square bounds with positive padding](../notes/exterior-padded-turns.md)
+
 ## Done when
 - Account for the reachable state with vanishing first constant and derivative.
 - Prove recovery between clearing blocks and identify the supported turn lists.
@@ -30,6 +32,12 @@ turns on its two sides. With the two negative-unit clearing blocks
 omitted, the bare magnitude has no upper bound. The exact replay
 reproduces the two-loss example, checks 99 higher-weight quadratic
 coefficients, and tests 1,440 clearing intervals.
+
+A second paper argument handles arbitrary positive turns interleaved
+with the listed padded negative blocks. It gives explicit bounds on
+the first-pair loss and the third-coordinate pole, including two
+families with unbounded negative-unit runs. The exact replay checks
+the row minors, the sharp losses, and 1,440 mixed padded factors.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created
