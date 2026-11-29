@@ -49,46 +49,51 @@ private theorem interpolate (z : ℚ) (a b c : Polynomial ℤ) :
   simp only [normalized, map_add, map_mul, map_sub, div_eq_mul_inv]
   ring
 
-private def rowDeviation (z : ℚ) (p : Polynomial ℤ × Polynomial ℤ) : ℚ :=
-  |normalized z p.2-1|+|normalized z p.1-normalized z p.2|
+private def rowDeviation (z center : ℚ) (p : Polynomial ℤ × Polynomial ℤ) : ℚ :=
+  |normalized z p.2-center|+|normalized z p.1-normalized z p.2|
 
-private theorem row_deviation {z : ℚ} (hz : |z|=radius)
+private theorem row_deviation_step {z : ℚ} (hz : |z|=radius) (center : ℚ)
     (base : Polynomial ℤ × Polynomial ℤ) (k : ℕ) :
-    rowDeviation z (row base k) ≤ rowDeviation z base := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    apply le_trans _ ih
-    let a := normalized z (row base k).1
-    let b := normalized z (row base k).2
-    have hd : rowDeviation z (row base (k+1)) =
-        |(b-1)+(a-b)*(z-z^2)|+|(a-b)*z^3| := by
-      simp only [rowDeviation, row, interpolate, map_add, map_sub, map_pow, atPoint_X]
-      change |b+(a-b)*(z-z^2)-1|+
-        |b+(a-b)*(z-z^2+z^3)-(b+(a-b)*(z-z^2))| = _
-      rw [show b+(a-b)*(z-z^2)-1=(b-1)+(a-b)*(z-z^2) by ring,
-        show b+(a-b)*(z-z^2+z^3)-(b+(a-b)*(z-z^2))=(a-b)*z^3 by ring]
-    have hc : |z-z^2|+|z^3| ≤ 1 := by
-      rcases point_cases hz with rfl | rfl <;> norm_num
-    rw [hd, rowDeviation]
-    change |(b-1)+(a-b)*(z-z^2)|+|(a-b)*z^3| ≤ |b-1|+|a-b|
-    calc
-      _ ≤ |b-1|+|(a-b)*(z-z^2)|+|(a-b)*z^3| :=
-        add_le_add_left (abs_add_le (b-1) ((a-b)*(z-z^2))) _
-      _ = |b-1|+|a-b| * (|z-z^2|+|z^3|) := by rw [abs_mul, abs_mul]; ring
-      _ ≤ _ := add_le_add_right (mul_le_of_le_one_right (abs_nonneg _) hc) _
+    rowDeviation z center (row base (k+1)) ≤ rowDeviation z center (row base k) := by
+  let a := normalized z (row base k).1
+  let b := normalized z (row base k).2
+  have hd : rowDeviation z center (row base (k+1)) =
+      |(b-center)+(a-b)*(z-z^2)|+|(a-b)*z^3| := by
+    simp only [rowDeviation, row, interpolate, map_add, map_sub, map_pow, atPoint_X]
+    change |b+(a-b)*(z-z^2)-center|+
+      |b+(a-b)*(z-z^2+z^3)-(b+(a-b)*(z-z^2))| = _
+    rw [show b+(a-b)*(z-z^2)-center=(b-center)+(a-b)*(z-z^2) by ring,
+      show b+(a-b)*(z-z^2+z^3)-(b+(a-b)*(z-z^2))=(a-b)*z^3 by ring]
+  have hc : |z-z^2|+|z^3| ≤ 1 := by
+    rcases point_cases hz with rfl | rfl <;> norm_num
+  rw [hd, rowDeviation]
+  change |(b-center)+(a-b)*(z-z^2)|+|(a-b)*z^3| ≤ |b-center|+|a-b|
+  calc
+    _ ≤ |b-center|+|(a-b)*(z-z^2)|+|(a-b)*z^3| :=
+      add_le_add_left (abs_add_le (b-center) ((a-b)*(z-z^2))) _
+    _ = |b-center|+|a-b| * (|z-z^2|+|z^3|) := by rw [abs_mul, abs_mul]; ring
+    _ ≤ _ := add_le_add_right (mul_le_of_le_one_right (abs_nonneg _) hc) _
+
+private theorem row_deviation {z : ℚ} (hz : |z|=radius) (center : ℚ)
+    (base : Polynomial ℤ × Polynomial ℤ) (start steps : ℕ) :
+    rowDeviation z center (row base (start+steps)) ≤ rowDeviation z center (row base start) := by
+  induction steps with
+  | zero => exact le_rfl
+  | succ k ih => exact (row_deviation_step hz center base (start+k)).trans ih
+
+private theorem abs_first_deviation (z center : ℚ) (p : Polynomial ℤ × Polynomial ℤ) :
+    |normalized z p.1-center| ≤ rowDeviation z center p := by
+  unfold rowDeviation
+  exact (abs_sub_le (normalized z p.1) (normalized z p.2) center).trans_eq (add_comm _ _)
 
 private def bounded (y : ℚ) : Prop := (7/8 : ℚ) ≤ y ∧ y ≤ 9/8
 
 private theorem row_bounds {z : ℚ} (hz : |z|=radius) (base : Polynomial ℤ × Polynomial ℤ)
-    (h : rowDeviation z base ≤ 1/8) (k : ℕ) :
+    (h : rowDeviation z 1 base ≤ 1/8) (k : ℕ) :
     bounded (normalized z (row base k).1) := by
-  have h' := (row_deviation hz base k).trans h
-  have hdev : |normalized z (row base k).1-1| ≤ 1/8 := by
-    refine le_trans ?_ h'
-    unfold rowDeviation
-    exact (abs_sub_le (normalized z (row base k).1) (normalized z (row base k).2) 1).trans_eq
-      (add_comm _ _)
+  have h' : rowDeviation z 1 (row base k) ≤ rowDeviation z 1 base := by
+    simpa only [zero_add, row] using row_deviation hz 1 base 0 k
+  have hdev := (abs_first_deviation z 1 (row base k)).trans (h'.trans h)
   obtain ⟨hl,hu⟩ := abs_le.mp hdev
   exact ⟨by linarith, by linarith⟩
 
@@ -102,6 +107,30 @@ private theorem xi_bounds {z : ℚ} (hz : |z|=radius) (k : ℕ) : bounded (xiAt 
 private theorem eta_bounds {z : ℚ} (hz : |z|=radius) (k : ℕ) : bounded (etaAt z k) := by
   apply row_bounds hz (1+X^3,1-X^2) _ k
   rcases point_cases hz with rfl | rfl <;> norm_num [rowDeviation, normalized, atPoint]
+
+private def negativeBounded (v : ℚ) : Prop := (1098/1000 : ℚ) ≤ v ∧ v ≤ 1112/1000
+
+private theorem negative_row_bounds (base : Polynomial ℤ × Polynomial ℤ)
+    (h₀ : negativeBounded (normalized (-radius) base.1))
+    (h₁ : rowDeviation (-radius) (221/200) (row base 1) ≤ 7/1000) (k : ℕ) :
+    negativeBounded (normalized (-radius) (row base k).1) := by
+  cases k with
+  | zero => exact h₀
+  | succ k =>
+    rw [add_comm k 1]
+    have h := row_deviation (z := -radius) (by norm_num) (221/200) base 1 k
+    obtain ⟨hl,hu⟩ := abs_le.mp ((abs_first_deviation _ _ _).trans (h.trans h₁))
+    exact ⟨by linarith, by linarith⟩
+
+private theorem negative_xi_bounds (k : ℕ) : negativeBounded (xiAt (-radius) k) := by
+  apply negative_row_bounds (1-X^4,1+X^3) _ _ k
+  · norm_num [negativeBounded, normalized, atPoint]
+  · norm_num [rowDeviation, row, normalized, atPoint]
+
+private theorem negative_eta_bounds (k : ℕ) : negativeBounded (etaAt (-radius) k) := by
+  apply negative_row_bounds (1+X^3,1-X^2) _ _ k
+  · norm_num [negativeBounded, normalized, atPoint]
+  · norm_num [rowDeviation, row, normalized, atPoint]
 
 private def vLoss (z : ℚ) (k : ℕ) : ℚ := z^2*z^(3*k)
 private def vGain (z : ℚ) (k : ℕ) : ℚ := z^3*z^(3*k)
@@ -123,6 +152,38 @@ private theorem transfer_mulVec (z r : ℚ) (k : ℕ) (w : Vector) :
   ext i
   fin_cases i <;> simp [pointTransfer, Matrix.mulVec, dotProduct, Fin.sum_univ_three, sub_eq_add_neg,
     neg_mul]
+
+/-- Sharper signed first-coordinate bounds at the negative point. They
+remain valid when the absolute third coordinate exceeds the first. -/
+theorem negative_transfer_bounds (r : ℚ) (k : ℕ) (w : Vector) (hu : 0 ≤ w 0) :
+    let out := pointTransfer (-(1/10 : ℚ)) r k *ᵥ w
+    (1098/1000 : ℚ)*w 0-(1/100 : ℚ)*|w 2| ≤ out 0-r*w 1 ∧
+    out 0-r*w 1 ≤ (1112/1000 : ℚ)*w 0+(1/100 : ℚ)*|w 2| ∧
+    |out 1| ≤ (1112/1000 : ℚ)*w 0+(1/1000 : ℚ)*|w 2| ∧ out 2 = r*w 1 := by
+  have hz : |-radius|=radius := abs_neg _ |>.trans (abs_of_pos radius_pos)
+  have hcross (p : ℕ) : |(-radius)^p*(-radius)^(3*k)*w 2| ≤ radius^p*|w 2| := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_right (point_power_bound hz p k) (abs_nonneg _)
+  have hc : |vLoss (-radius) k*w 2| ≤ (1/100 : ℚ)*|w 2| := by
+    simpa only [vLoss, show radius^2 = (1/100 : ℚ) by norm_num] using hcross 2
+  have hg : |vGain (-radius) k*w 2| ≤ (1/1000 : ℚ)*|w 2| := by
+    simpa only [vGain, show radius^3 = (1/1000 : ℚ) by norm_num] using hcross 3
+  obtain ⟨hl,hh⟩ := negative_eta_bounds k
+  obtain ⟨hξl,hξh⟩ := negative_xi_bounds k
+  have hηl := mul_le_mul_of_nonneg_right hl hu
+  have hηh := mul_le_mul_of_nonneg_right hh hu
+  have hξh' := mul_le_mul_of_nonneg_right hξh hu
+  have hξ0 : 0 ≤ xiAt (-radius) k := by linarith
+  obtain ⟨hc₀,hc₁⟩ := abs_le.mp hc
+  have hb := abs_add_le (xiAt (-radius) k*w 0) (vGain (-radius) k*w 2)
+  rw [abs_of_nonneg (mul_nonneg hξ0 hu)] at hb
+  dsimp only
+  rw [transfer_mulVec]
+  change _ ≤ etaAt (-radius) k*w 0+r*w 1-vLoss (-radius) k*w 2-r*w 1 ∧
+    etaAt (-radius) k*w 0+r*w 1-vLoss (-radius) k*w 2-r*w 1 ≤ _ ∧
+    |xiAt (-radius) k*w 0+vGain (-radius) k*w 2| ≤ _ ∧ r*w 1 = r*w 1
+  exact ⟨by linarith only [hηl,hc₁], by linarith only [hηh,hc₀],
+    by linarith only [hb,hg,hξh'], rfl⟩
 
 private theorem abs_affine_bounds (a c u v lower upper cap : ℚ)
     (hl : 0 ≤ lower) (ha₀ : lower ≤ a) (ha₁ : a ≤ upper)

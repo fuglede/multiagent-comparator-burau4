@@ -18,7 +18,7 @@ private abbrev Vector := Fin 3 → ℚ
 private theorem radius_pos : 0 < radius := by norm_num
 private theorem radius_le_one : radius ≤ 1 := by norm_num
 
-private def symmetricCone (w : Vector) : Prop :=
+def symmetricCone (w : Vector) : Prop :=
   0 < |w 0| ∧ |w 1| ≤ 2 * |w 0| ∧ |w 2| ≤ 2 * |w 0|
 
 private theorem interval_scale_le_radius (k : ℕ) : radius^(2 * k+1) ≤ radius := by
@@ -77,7 +77,7 @@ private theorem large_coupling_step {z : ℚ} (hz : |z|=radius) (r : ℚ) (k : �
   exact ⟨⟨by linarith only [hu,hu₀], by linarith only [hu,hu₀,hβ₁],
     by linarith only [hu,hu₀,hα₁,hbound]⟩, by linarith only [hu,hu₀,hscale]⟩
 
-private theorem coupling_abs {z : ℚ} (hz : |z|=radius) (previous b k : ℕ) :
+theorem coupling_abs {z : ℚ} (hz : |z|=radius) (previous b k : ℕ) :
     |pointCoupling z previous b k| = radius^(incomingCost previous b k) := by
   rw [pointCoupling, abs_mul, abs_zpow, hz]
   simp only [Int.cast_mul, magnitudeSign, Int.cast_pow, Int.cast_neg, Int.cast_one, abs_mul,
@@ -107,6 +107,58 @@ inductive IsolatedNegativeProfile : ℕ → List (ℕ × ℕ) → ℕ → Prop w
       (hsmall : 1 ≤ incomingCost previous middle j) (hlarge : incomingCost middle b k ≤ -1) :
       IsolatedNegativeProfile start ((b,k)::(middle,j)::rest) b
 
+/-- The normalized product preserves the symmetric cone and grows faster
+than the Laurent scale whenever the interval list is nonempty. -/
+def ConeCertificate (z : ℚˣ) (start finish : ℕ) (intervals : List (ℕ × ℕ)) : Prop :=
+  ∃ q : QMatrix,
+    PointCertificate z start finish ((intervals.map (fun p => run p.1 p.2)).prod)
+      (intervals.map intervalOrder).sum q ∧
+    ∀ w, symmetricCone w →
+      let out := q *ᵥ w
+      let scale := radius^(intervals.map intervalOrder).sum * |w 0|
+      symmetricCone out ∧ scale ≤ |out 0| ∧ (intervals ≠ [] → scale < |out 0|)
+
+theorem ConeCertificate.of_growth {z : ℚˣ} {start finish : ℕ} {intervals : List (ℕ × ℕ)}
+    {q : QMatrix}
+    (hq : PointCertificate z start finish ((intervals.map (fun p => run p.1 p.2)).prod)
+      (intervals.map intervalOrder).sum q)
+    (hg : ∀ w, symmetricCone w → symmetricCone (q *ᵥ w) ∧
+      radius^(intervals.map intervalOrder).sum * |w 0| < |(q *ᵥ w) 0|) :
+    ConeCertificate z start finish intervals := by
+  refine ⟨q,hq,?_⟩
+  intro w hw
+  obtain ⟨hc,hlt⟩ := hg w hw
+  exact ⟨hc,hlt.le,fun _ => hlt⟩
+
+theorem ConeCertificate.append {z : ℚˣ} {start middle finish : ℕ}
+    {outer inner : List (ℕ × ℕ)} (ha : ConeCertificate z middle finish outer)
+    (hb : ConeCertificate z start middle inner) : ConeCertificate z start finish (outer++inner) := by
+  obtain ⟨q,hq,hu⟩ := ha
+  obtain ⟨p,hp,hv⟩ := hb
+  refine ⟨q * p, ?_, ?_⟩
+  · simpa only [List.map_append, List.prod_append, List.sum_append] using hq.mul hp
+  · intro w hw
+    obtain ⟨h1,hL,hL'⟩ := hv w hw
+    obtain ⟨h2,hU,hU'⟩ := hu (p *ᵥ w) h1
+    simp only [← Matrix.mulVec_mulVec, List.map_append, List.sum_append, pow_add, mul_assoc]
+    have hpos : 0 < radius^(outer.map intervalOrder).sum := pow_pos radius_pos _
+    have hweak := mul_le_mul_of_nonneg_left hL hpos.le
+    refine ⟨h2,hweak.trans hU,?_⟩
+    intro hne
+    by_cases ho : outer = []
+    · have hi : inner ≠ [] := by simpa only [ho,List.nil_append] using hne
+      exact (mul_lt_mul_of_pos_left (hL' hi) hpos).trans_le hU
+    · exact hweak.trans_lt (hU' ho)
+
+theorem ConeCertificate.ne_one {z : ℚˣ} {b : ℕ} {intervals : List (ℕ × ℕ)}
+    (h : ConeCertificate z b b intervals) (hz : |(z : ℚ)| = radius) (hne : intervals ≠ []) :
+    ((intervals.map (fun p => run p.1 p.2)).prod) ≠ 1 := by
+  obtain ⟨q,hq,hv⟩ := h
+  have hseed : symmetricCone (![1,0,0] : Vector) := by norm_num [symmetricCone]
+  have hlt := (hv _ hseed).2.2 hne
+  apply hq.ne_one_of_coordinate hz
+  simpa only [Matrix.cons_val_zero, abs_one, mul_one] using hlt
+
 private theorem prepend_growth {q p : QMatrix} {e d : ℕ}
     (hq : ∀ w, symmetricCone w → symmetricCone (q *ᵥ w) ∧
       radius^e * |w 0| < |(q *ᵥ w) 0|)
@@ -118,16 +170,9 @@ private theorem prepend_growth {q p : QMatrix} {e d : ℕ}
   obtain ⟨hout,houter⟩ := hq (p *ᵥ w) hc
   exact ⟨hout, (mul_le_mul_of_nonneg_left hinner (pow_nonneg radius_pos.le _)).trans_lt houter⟩
 
-private theorem isolated_profile_at_point (z : ℚˣ) (hz : |(z : ℚ)|=radius)
+theorem isolated_profile_at_point (z : ℚˣ) (hz : |(z : ℚ)|=radius)
     {start finish : ℕ} {intervals : List (ℕ × ℕ)}
-    (h : IsolatedNegativeProfile start intervals finish) :
-    ∃ q : QMatrix,
-      PointCertificate z start finish ((intervals.map (fun p => run p.1 p.2)).prod)
-        (intervals.map intervalOrder).sum q ∧
-      ∀ w, symmetricCone w →
-        let out := q *ᵥ w
-        let scale := radius^(intervals.map intervalOrder).sum * |w 0|
-        symmetricCone out ∧ scale ≤ |out 0| ∧ (intervals ≠ [] → scale < |out 0|) := by
+    (h : IsolatedNegativeProfile start intervals finish) : ConeCertificate z start finish intervals := by
   induction h with
   | nil =>
     refine ⟨1,by simp [PointCertificate],?_⟩
@@ -172,12 +217,8 @@ positive-cost intervals is detected at either rational point. -/
 theorem isolatedNegative_raw_ne_one (z : ℚˣ) (hz : |(z : ℚ)|=(1 / 10 : ℚ))
     (b : ℕ) (intervals : List (ℕ × ℕ)) (hne : intervals ≠ [])
     (h : IsolatedNegativeProfile b intervals b) :
-    ((intervals.map (fun p => run p.1 p.2)).prod) ≠ 1 := by
-  obtain ⟨q,hq,hv⟩ := isolated_profile_at_point z hz h
-  have hseed : symmetricCone (![1,0,0] : Vector) := by norm_num [symmetricCone]
-  have hlt := (hv _ hseed).2.2 hne
-  apply hq.ne_one_of_coordinate hz
-  simpa only [Matrix.cons_val_zero, abs_one, mul_one] using hlt
+    ((intervals.map (fun p => run p.1 p.2)).prod) ≠ 1 :=
+  (isolated_profile_at_point z hz h).ne_one hz hne
 
 theorem isolatedNegative_fold_ne_one_of_rotation (z : ℚˣ) (hz : |(z : ℚ)|=(1 / 10 : ℚ))
     (x : SignedSyllable) (xs : List SignedSyllable)

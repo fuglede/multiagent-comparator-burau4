@@ -39,7 +39,8 @@ abbrev NegativePointProfile := RationalProfile NegativePointAdmissible
 
 private abbrev radius : ℚ := 1/10
 private theorem radius_pos : 0 < radius := by norm_num
-private def negativePoint : ℚˣ := Units.mk0 (-radius) (by norm_num)
+/-- The inverse parameter for specialization at `t = -10`. -/
+def negativePoint : ℚˣ := Units.mk0 (-radius) (by norm_num)
 
 private theorem negative_point_step (previous b k : ℕ) (h : NegativePointAdmissible previous b k) :
     -radius ≤ pointCoupling negativePoint previous b k := by
