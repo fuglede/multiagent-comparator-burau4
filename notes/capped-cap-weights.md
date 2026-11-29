@@ -154,3 +154,51 @@ lake build +Proofs.CapWeightQuartic
 ulimit -s unlimited
 lake env leanchecker Proofs.CapWeightQuartic
 ~~~
+
+## Exact replay at twenty-three syllables
+
+The circulation enumerator gives 5,027 lattices from 30,724
+canonical twenty-three-syllable color templates. Apply the full
+cubic and quartic conditions above and restrict to the locus
+where all syllable exponents are nonzero. There the first signed
+exponent can be used as a projective scale for the homogeneous
+constraints. With the lower coefficients zero, the fifth matrix
+and deletion coefficients only use the linear substitution maps.
+Thus their exact constraints come from the fifth term of the
+noncommutative exponential product.
+
+The replay multiplies the truncated series over the rational
+polynomial ring, verifies the coefficients against direct symbolic
+expansion, and saturates by the product of the normalized exponents.
+For the sixth-order tests it restores the actual signed first
+exponent using a reciprocal variable. The degree-six fourth-deletion
+Magnus series and the original-cap Laurent series provide the
+final exclusions.
+
+| Test that excluded the lattice | Lattices |
+| --- | ---: |
+| Cubic | 2,970 |
+| Quartic substitution | 1,824 |
+| Quartic saturation | 202 |
+| Fifth order with all caps | 27 |
+| Sixth order of the fourth deletion | 2 |
+| Sixth order of the original Laurent matrices | 2 |
+
+The two final patterns are `01010101020201010101202` for the
+deletion and `01010102020201010120202` for the Laurent test.
+Each has two nine-dimensional lattices, with the same spans in
+the independent deletion solver. All four exclusions also follow
+from that solver followed by its original-cap sixth-order tests.
+There is no surviving lattice at this syllable count.
+[Circulation input format](capped-boundary-deletions.md#circulation-bases-for-the-first-three-deletions)
+
+~~~sh
+c++ -O3 -std=c++17 notes/capped-boundary-colors.cpp -o /tmp/capped-boundary-colors
+c++ -O3 -std=c++20 notes/capped-boundary-circulations.cpp -o /tmp/capped-boundary-circulations
+/tmp/capped-boundary-colors 23 | /tmp/capped-boundary-circulations > /tmp/capped-boundary-lattices-23.txt
+python3 -B notes/capped-cap-weight-jets.py
+python3 -B notes/capped-cap-weight-jets.py /tmp/capped-boundary-lattices-23.txt
+~~~
+
+The final command can also run in disjoint shards by passing
+`--shard INDEX COUNT`, with indices beginning at zero.

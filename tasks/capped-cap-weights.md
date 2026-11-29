@@ -35,5 +35,12 @@ four. The Lean certificate checks the quartic minor and a
 scaled left inverse. It passes the independent kernel checker
 with the permitted axioms.
 
+The exact twenty-three-syllable replay excludes all 5,027
+circulation lattices from 30,724 templates. Twenty-seven lattices
+fail the simultaneous fifth-order conditions and four more fail
+the direct sixth-order deletion and Laurent tests. The four
+sixth-order exclusions were also reproduced from the independent
+deletion solver's exponent bases.
+
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created
