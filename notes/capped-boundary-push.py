@@ -262,11 +262,17 @@ def solve(terms, origin, basis, seen, counts):
 
 
 def color_patterns(size):
-    for tail in product(range(3), repeat=size - 2):
-        word = (0, 1) + tail
+    def reduced_words(word):
+        if len(word) == size:
+            if word[-1] != word[0]:
+                yield word
+            return
+        for color in range(3):
+            if color != word[-1]:
+                yield from reduced_words(word + (color,))
+
+    for word in reduced_words((0, 1)):
         if any(word.count(i) == 1 for i in set(word)):
-            continue
-        if any(a == b for a, b in zip(word, word[1:] + word[:1])):
             continue
         if word != min(canonical(w[i:] + w[:i]) for w in (word, word[::-1]) for i in range(size)):
             continue
