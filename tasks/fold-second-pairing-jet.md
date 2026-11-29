@@ -37,5 +37,12 @@ also exclude arbitrary signed exponents at up to four pivots
 on the two outside heights. The quartic check reduces to two
 exact Artin evaluations.
 
+Additional paper deductions exclude six outside pivots if the
+total at either height is zero. They also exclude arbitrary
+signed three-height paths when the remaining exponents share
+a divisor larger than the outside-pivot count minus two.
+The expanded replay checks the determining quintic values,
+the reversed-height symmetry, and 75 common-divisor cases.
+
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

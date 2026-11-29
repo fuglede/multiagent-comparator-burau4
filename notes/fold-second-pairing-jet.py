@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 from functools import reduce
-from itertools import combinations
+from itertools import combinations, product
 from math import factorial
 from pathlib import Path
 from random import Random
@@ -85,6 +85,15 @@ def x_coefficient(poly, order):
                     factorial(order))
 
 
+def normalized_coefficients(poly, order):
+    coefficients = []
+    for j in range(order + 1):
+        corrections = sum(previous / factorial(j + 1 - i)
+                          for i, previous in enumerate(coefficients))
+        coefficients.append(x_coefficient(poly, j + 1) - corrections)
+    return coefficients
+
+
 def cubic_numerator(a, b, c, d):
     return (a*b*(a-b) + a*d*(a-d) + c*d*(c-d)
             + 2*(-a*b*c - a*b*d + a*c*d + b*c*d))
@@ -124,3 +133,52 @@ for a, b in ((1,1), (1,2), (2,1), (-1,2), (2,-1), (3,1)):
     assert all(x_coefficient(exact, order) == 0 for order in range(5))
     assert x_coefficient(exact, 5) == 3456*a*a*b*(a+b)
 print("Verified the cubic interaction and the two determining quartic evaluations.")
+
+
+def outside_labels(exponents):
+    return [(1 if i % 2 == 0 else -1, m) for i, m in enumerate(exponents)]
+
+
+def outside_cubic(labels):
+    running = [0]
+    for _, m in labels:
+        running.append(running[-1] + m)
+    return 36 * sum(m*n*(m - n + 2*running[i] - 2*(running[-1] - running[j + 1]))
+                    for (i, (h, m)), (j, (k, n)) in combinations(enumerate(labels), 2)
+                    if (h, k) == (1, -1))
+
+
+for _ in range(100):
+    labels = outside_labels([rng.choice(signs) for _ in range(6)])
+    _, exact = check(labels, 1)
+    assert normalized_coefficients(exact, 3)[3] == outside_cubic(labels)
+
+for a, b, f in product(range(-2, 3), repeat=3):
+    labels = outside_labels((a, b, -a-b, a, b, f))
+    _, exact = check(labels, 1)
+    coefficients = normalized_coefficients(exact, 5)
+    assert coefficients[:4] == [0]*4
+    assert coefficients[4] == 3456*a*b*(a+b)*(a+f)
+    if f == -a:
+        assert coefficients[5] == -12096*a*a*b*b*(a+b)
+    swapped = [(-h, -m) for h, m in reversed(labels)]
+    _, swapped_exact = check(swapped, 1)
+    assert swapped_exact == exact
+print("Checked the six-pivot cubic, quartic, quintic, and reverse-swap identities.")
+
+for iteration in range(75):
+    exponent = (-1, 1)[iteration % 2]
+    count = rng.randint(2, 6)
+    divisor = count - 1
+    arms = [1, *[rng.choice((-1, 1)) for _ in range(count - 2)], -1]
+    heights = [arms[0]]
+    for left, right in zip(arms, arms[1:]):
+        if left == right or rng.choice((False, True)):
+            heights.append(0)
+        heights.append(right)
+    labels = [(h, divisor*rng.choice((-2, -1, 1, 2))) for h in heights]
+    if exponent == -1:
+        labels = [(-h - 1, -m) for h, m in labels]
+    word, exact = check(labels, exponent)
+    assert stable_length(word) > 1 and exact
+print("Verified 75 three-height cases with a large common divisor.")

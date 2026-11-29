@@ -143,12 +143,129 @@ Conjugation by the plane reflection exchanges
 \(a_{-h-1}^{-1}\), giving the same classification
 at \(e=-1\).
 
+## Six outside pivots with a vanishing total
+
+For an alternating list of outside pivots with exponents
+\(m_i\), the cubic calculation gives
+\[
+\frac{[x^3]W_{00}}{36}
+=\sum_{i<j:\,h_i=1,\ h_j=-1}
+ m_i m_j\left(m_i-m_j+2\sum_{k<i}m_k-2\sum_{k>j}m_k\right).
+\]
+The \(m_i-m_j\) terms come from repeated factors in the
+ordered triple products. The earlier and later sums come
+from the triples with distinct factors.
+
+Consider six pivots in order \(1,-1,1,-1,1,-1\) with
+nonzero exponents \(a,b,c,d,g,f\). Suppose the total
+at height one is zero, so \(a+c+g=0\). The quadratic
+coefficient divided by 72 is \(Q=ab+(a+c)d\).
+On \(Q=0\), the contributions to the cubic coefficient
+from pairs ending at \(f\) vanish. Their factor involving
+\(f^2\) is proportional to \(a+c+g\). Their factor involving
+\(f\) is \((a+c+g)^2-2Q\). The other pairs acquire the
+additional factor \(-2(g+f)Q\), which also vanishes.
+The cubic condition therefore reduces to the preceding
+four-pivot condition. It gives \(d=a\), \(c=-a-b\),
+and \(g=b\).
+
+On this locus \(W_{00}\) vanishes identically on each of
+\(a=0\), \(b=0\), and \(a+b=0\), by collecting powers at
+the same height. Its quartic coefficient is even and has
+degree at most four, so it is \(ab(a+b)\) times a homogeneous
+linear form in \(a,b,f\). At \(f=0\) the last pivot is absent
+and the preceding pivot multiplies the four-pivot pairing
+by a unit with constant term one. The previous quartic
+therefore determines the coefficients of \(a,b\) in
+the linear form. The exact Artin value 13,824 at
+\((a,b,f)=(1,1,1)\) determines the remaining coefficient.
+The quartic is \(3456ab(a+b)(a+f)\). A zero forces \(f=-a\).
+
+On that final locus the quintic coefficient is odd and
+has degree at most five. Its quotient by \(ab(a+b)\)
+lies in the span of \(1,a^2,ab,b^2\). Exact Artin evaluation
+at \((1,1),(1,2),(2,1),(2,2)\) gives quotient values
+\(-12096,-24192,-24192,-48384\), respectively. The evaluation
+matrix is invertible, so the quintic is
+\(-12096a^2b^2(a+b)\). It is nonzero at the required exponents.
+
+For the other height total, remove the terminal \(B\)
+and use entry \((0,1)\). In the active plane at height
+\(-1\) or \(1\) the matrices have off-diagonal ratio
+\(\ell/q\), with the same \(\ell,q\) at both heights.
+Transposition therefore conjugates each factor by
+\(\operatorname{diag}(1,1,\ell/q)\). Swapping the first
+two coordinates exchanges the heights and negates the
+exponents. It follows that reversing the list, swapping
+its heights, and negating its exponents preserves
+entry \((0,1)\). Thus a zero total at height minus one
+also excludes a zero pairing. Plane reflection again
+gives the \(e=-1\) case.
+[Active-plane matrices](fold-alternating-pivots.md)
+
+## An exclusion from a common exponent divisor
+
+For \(e=1\), restrict to heights \(-1,0,1\).
+Strip the initial factors in heights \(-1,0\) and
+terminal factors in heights \(0,1\). They belong to
+the corresponding axial stabilizers and multiply the
+pairing by units. In a nontrivial case the remaining
+list starts at height one and ends at height minus one.
+Collect adjacent equal heights and drop zero exponents.
+Let \(k\) count the remaining pivots at the two outside
+heights, including the endpoints. If all remaining
+exponents are divisible by a positive integer \(d>k-2\),
+the pairing is nonzero.
+
+To see this, put \(\lambda=-t\) and
+\(P=(1+\lambda+\lambda^{-1})^2=p^2\). In the active-plane
+matrices, conjugation by \(\operatorname{diag}(1,1,\ell/p)\)
+makes the nonconstant projector on coordinates \(i,2\)
+take the form
+\[
+\begin{pmatrix}P&P\\1-P&1-P\end{pmatrix}.
+\]
+The active factor is the identity plus \(\alpha-1\)
+times this projector, with \(\alpha=\lambda^{m}\) at
+height one and \(\alpha=\lambda^{-m}\) at height minus
+one. The other axial coordinate has scalar
+\(\alpha^{-1}\). The height-zero factors are diagonal
+with entries \(\lambda^{-m},\lambda^m,1\).
+
+With \(z=\lambda^d\), compute the \((0,1)\) entry
+of the product over \(\mathbb C(z)[P]\), treating
+\(P\) as an indeterminate. The degree-\(k\) coefficient
+uses the linear term of every outside pivot. That
+term is \((\alpha-1)(e_i-e_2)(e_i^\mathsf{T}+e_2^\mathsf{T})\).
+Between distinct arms its contraction, including any
+height-zero factor, is \(-1\). Between equal arms
+there must be a nonzero height-zero pivot and the
+contraction is its axial scalar minus one. The two
+boundary coefficients are one, so the degree-\(k\)
+coefficient is nonzero. At \(P=0\) and \(P=1\) one
+of the two required transitions between distinct
+axes through coordinate two is absent. Thus the
+polynomial has a factor \(P(1-P)\), and the nonzero
+quotient has degree \(k-2\).
+
+The minimal polynomial of \(P(\lambda)\) over
+\(\mathbb C(z)\) has degree \(d\).
+The polynomial \(X^d-z\) is irreducible by Eisenstein,
+and the \(d\) values \(P(\omega\lambda)\) for \(d\)-th
+roots \(\omega\) are distinct because their Laurent
+coefficients at \(\lambda\) are \(2\omega\).
+The quotient of degree \(k-2<d\) cannot vanish at
+\(P(\lambda)\), and neither can \(P(\lambda)(1-P(\lambda))\).
+The reflection used above transports the conclusion
+to heights \(-2,-1,0\) at \(e=-1\).
+
 The formulas and the exclusions are paper deductions.
 The replay checks 360 arbitrary signed-height pairings
 and 250 same-sign cases by multiplying the original
 Artin matrices. It also checks the mixed-sign fixture,
-the four-pivot cubic formula on 80 instances, and
-the determining quartic evaluations.
+the four-pivot cubic formula on 80 instances, the
+determining quartic and quintic evaluations, and
+75 instances of the common-divisor exclusion.
 
 ```sh
 python3 -B notes/fold-second-pairing-jet.py
