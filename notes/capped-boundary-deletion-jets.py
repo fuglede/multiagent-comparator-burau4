@@ -1,9 +1,9 @@
-"""Explore necessary cubic and quartic conditions on the deletion lattices."""
+"""Explore necessary conditions through degree five on the deletion lattices."""
 
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from functools import cache
-from itertools import combinations_with_replacement, groupby
+from itertools import combinations_with_replacement, groupby, product
 from math import factorial
 from pathlib import Path
 from runpy import run_path
@@ -14,8 +14,9 @@ search = run_path(str(Path(__file__).with_name('capped-boundary-deletions.py')))
 slopes = (Matrix([[-2, 1, 1], [0, 1, 0], [0, 0, 1]]),
           Matrix([[1, 0, 0], [1, -2, 1], [0, 0, 1]]),
           Matrix([[1, 0, 0], [0, 1, 0], [1, 1, -2]]))
-parameters = symbols('a b c d e f g h i j k')
-certificate = symbols('inv')
+certificate, scale, reciprocal = symbols('inv scale reciprocal')
+peripheral_linear = ((((0,), 1),), (((1,), 1),), (((0,), -1), ((1,), -1)))
+peripheral_quadratic = (((0, 1), Rational(-1, 2)), ((1, 0), Rational(1, 2)))
 
 
 @cache
@@ -24,6 +25,23 @@ def slope_word(word):
     for letter in word:
         matrix *= slopes[letter]
     return tuple(matrix)
+
+
+@cache
+def quadratic_slopes():
+    return tuple(Matrix(3, 3, laurent_jet(search['push']['normalized_power'](i, 1), 2))
+                 - slope**2/2 for i, slope in enumerate(slopes))
+
+
+@cache
+def one_quadratic_slope(word):
+    result = Matrix.zeros(3)
+    for changed in range(len(word)):
+        matrix = Matrix.eye(3)
+        for i, letter in enumerate(word):
+            matrix *= (quadratic_slopes() if i == changed else slopes)[letter]
+        result += matrix
+    return tuple(result)
 
 
 def mixed_coefficients(colors, exponents, degree):
@@ -42,29 +60,40 @@ def mixed_coefficients(colors, exponents, degree):
     return {word: result for word, value in coefficients.items() if (result := expand(value)) != 0}
 
 
-def fourth_coefficients(coefficients):
+def peripheral_coefficients(coefficients, one_quadratic=False):
     words = defaultdict(lambda: 0)
     for word, value in coefficients.items():
-        count = word.count(2)
-        for i in range(1 << count):
-            ones = {j for j in range(count) if i >> j & 1}
-            current = 0
-            target = []
-            for letter in word:
-                if letter == 2:
-                    target.append(int(current in ones))
-                    current += 1
-                else:
-                    target.append(letter)
-            words[tuple(target)] += (-1)**count * value
-    return tuple(words.values())
+        positions = [i for i, letter in enumerate(word) if letter == 2] if one_quadratic else [None]
+        for changed in positions:
+            options = [peripheral_quadratic if i == changed else peripheral_linear[letter]
+                       for i, letter in enumerate(word)]
+            for choice in product(*options):
+                target = ()
+                coefficient = value
+                for letters, factor in choice:
+                    target += letters
+                    coefficient *= factor
+                words[target] += coefficient
+    return words
 
 
-def matrix_coefficients(coefficients):
+def matrix_coefficients(coefficients, evaluate=slope_word):
     terms = [0] * 9
     for word, value in coefficients.items():
-        terms = [a + b * value for a, b in zip(terms, slope_word(word))]
-    return terms
+        terms = [a + b * value for a, b in zip(terms, evaluate(word))]
+    return tuple(terms)
+
+
+def fifth_coefficients(colors, exponents, first_exponent):
+    fourth = mixed_coefficients(colors, exponents, 4)
+    fifth = mixed_coefficients(colors, exponents, 5)
+    linear = matrix_coefficients(fifth)
+    quadratic = matrix_coefficients(fourth, one_quadratic_slope)
+    matrix = tuple(first_exponent*a + b for a, b in zip(linear, quadratic))
+    deletion = peripheral_coefficients({w: first_exponent*c for w, c in fifth.items()})
+    for word, value in peripheral_coefficients(fourth, one_quadratic=True).items():
+        deletion[word] += value
+    return (*matrix, *deletion.values())
 
 
 def normalized_linear(expr):
@@ -103,7 +132,7 @@ def reduce_constraints(equations, exponents, variables):
 
 
 def test(colors, basis):
-    variables = parameters[:len(basis)]
+    variables = symbols(f'e:{len(basis)}')
     exps = tuple(sum(c*v for c, v in zip(row, variables)) for row in zip(*basis))
     cubic = mixed_coefficients(colors, exps, 3)
     c = reduce_constraints(tuple(cubic.values()), exps, variables)
@@ -111,13 +140,11 @@ def test(colors, basis):
         return 'cubic'
     equations, exps, variables = c
     fourth = mixed_coefficients(colors, exps, 4)
-    c = reduce_constraints((*equations, *fourth_coefficients(fourth), *matrix_coefficients(fourth)),
-                           exps, variables)
+    c = reduce_constraints((*equations, *peripheral_coefficients(fourth).values(),
+                            *matrix_coefficients(fourth)), exps, variables)
     if c is None:
         return 'quartic'
     equations, exps, variables = c
-    if not equations:
-        return 'needs additional jets'
     first = exps[0]
     pivot = next(p for p in variables if first.diff(p) != 0)
     substitution = (1-first.subs(pivot, 0))/first.diff(pivot)
@@ -127,9 +154,24 @@ def test(colors, basis):
     denominator = 1
     for p in dict.fromkeys(exps):
         denominator *= p
-    basis = groebner([*equations, certificate * denominator - 1], certificate, *variables,
-                     order='grevlex', domain=QQ)
-    return 'saturated quartic' if list(basis) == [1] else ('retained', tuple(basis))
+    quartic_ideal = groebner([*equations, certificate * denominator - 1], certificate, *variables,
+                            order='grevlex', domain=QQ)
+    if list(quartic_ideal) == [1]:
+        return 'saturated quartic'
+
+    # Keep the original first exponent. Once divided by its fourth power,
+    # the degree-five coefficient is scale times F_5 plus a contribution from F_4.
+    quintic = fifth_coefficients(colors, exps, scale)
+    residues = []
+    for equation in quintic:
+        equation = expand(equation)
+        constant = quartic_ideal.reduce(equation.coeff(scale, 0))[1]
+        linear = quartic_ideal.reduce(equation.coeff(scale, 1))[1]
+        if constant or linear:
+            residues.append(constant + scale*linear)
+    quintic_ideal = groebner([*quartic_ideal, *residues, reciprocal*scale - 1],
+                            reciprocal, certificate, scale, *variables, order='grevlex', domain=QQ)
+    return 'saturated quintic' if list(quintic_ideal) == [1] else ('retained', tuple(quintic_ideal))
 
 
 def laurent_jet(matrix, degree):
@@ -161,7 +203,21 @@ def calibrate():
         coefficients = mixed_coefficients(colors, exponents, degree)
         direct = search['push']['exact_matrix'](colors, exponents)
         assert tuple(matrix_coefficients(coefficients)) == laurent_jet(direct, degree)
-    print('Checked cubic and quartic coefficients on three exact deletion controls.', flush=True)
+    for spelling in (second, inverse(second), commutator(second, (1, 1))):
+        spelling = artin['reduce_word'](spelling)
+        assert not search['fourth_spelling'](spelling)
+        runs = tuple((abs(l)-1, (1 if l > 0 else -1) * len(tuple(letters)))
+                     for l, letters in groupby(spelling))
+        colors, exponents = tuple(zip(*runs))
+        assert not mixed_coefficients(colors, exponents, 3)
+        direct = search['push']['exact_matrix'](colors, exponents)
+        for multiplier in (1, -2):
+            normalized = tuple(Rational(n, multiplier) for n in exponents)
+            fifth = fifth_coefficients(colors, normalized, multiplier)
+            assert not any(fifth[9:])
+            assert tuple(multiplier**4*m for m in fifth[:9]) == laurent_jet(direct, 5)
+    print('Checked cubic, quartic, and scaled quintic coefficients on exact deletion controls.',
+          flush=True)
 
 
 def main():

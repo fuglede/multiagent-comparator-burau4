@@ -36,6 +36,8 @@ def deleted_word_identities(runs, origin, basis, seen):
         yield origin, basis
         return
     for i, (_, exponent) in enumerate(runs):
+        if sum(bool(c) for c in exponent) == 1:
+            continue
         narrowed = push['impose'](origin, basis, exponent, 0)
         if narrowed is None or push['has_zero_position'](*narrowed):
             continue
