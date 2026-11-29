@@ -388,7 +388,11 @@ struct Sweep {
     std::array<std::uint64_t, maximum_length + 1> tested{}, survived{};
 };
 
-constexpr int index_depth = 16;
+#ifndef REFLECTION_INDEX_DEPTH
+#define REFLECTION_INDEX_DEPTH 16
+#endif
+constexpr int index_depth = REFLECTION_INDEX_DEPTH;
+static_assert(index_depth == 16 || index_depth == 18);
 constexpr unsigned code_count = 1u << index_depth;
 constexpr int tail_limit = index_depth / 2;
 using WordCount = std::uint64_t;
@@ -662,7 +666,8 @@ void run_indexed(Residue parameter, int length, const std::string& prefix) {
     if (length < 2 * index_depth - 1 ||
         prefix.size() > std::size_t(length - index_depth) ||
         prefix.find_first_not_of("01") != std::string::npos) {
-        throw std::runtime_error("--indexed requires odd length at least 31 and a prefix before its suffix");
+        throw std::runtime_error("--indexed requires odd length at least " +
+            std::to_string(2 * index_depth - 1) + " and a prefix before its suffix");
     }
     WordCount tested = 0;
     WordCount survived = 0;

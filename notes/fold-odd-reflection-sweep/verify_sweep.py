@@ -173,14 +173,14 @@ def necklace_count(length):
 
 def calibrate_indexed():
     for field_args in ([], ["--prime31"]):
-        arguments = [str(SWEEP), "1", "31", "--necklaces", *field_args, "--moments"]
+        arguments = [str(SWEEP), "1", "35", "--necklaces", *field_args, "--moments"]
         recursive, recursive_counts = parse_output(check_output(arguments, text=True))
         indexed, indexed_counts = parse_output(check_output([*arguments, "--indexed"], text=True))
         assert recursive_counts == indexed_counts
-        assert indexed_counts[31][0] == necklace_count(31)
+        assert indexed_counts[35][0] == necklace_count(35)
         assert set(indexed) == set(recursive)
         assert indexed
-    print("Matched indexed suffix joins against the full length-31 recursion in both fields.")
+    print("Matched indexed suffix joins against the full length-35 recursion in both fields.")
 
 
 def color_word(turns):
