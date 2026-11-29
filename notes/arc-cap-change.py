@@ -59,7 +59,7 @@ def weighted_pairing(routes, marks, weights, signs):
                mul(mul(start_factor, end_factor), dict(interiors)))
 
 
-def weighted_artin(word, weights):
+def fox_columns(word, weights):
     """Use the twisted Fox matrices, transporting the weights at each step."""
     columns = [tuple(dict(one) if i == j else {} for i in range(4)) for j in range(4)]
     original = tuple(weights)
@@ -78,6 +78,11 @@ def weighted_artin(word, weights):
                                      for x, y in zip(left, right))
         weights[index:index+2] = (b, a)
     assert tuple(weights) == original
+    return tuple(columns)
+
+
+def weighted_artin(word, weights):
+    columns = fox_columns(word, weights)
     a, b = weights[1:3]
     left, right = columns[1:3]
     def coordinate(i):
