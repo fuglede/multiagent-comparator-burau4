@@ -204,6 +204,175 @@ and coefficient against 380 original Artin paths.
 python3 -B notes/fold-alternating-isolated-power.py
 ```
 
+## Up to eight outside pivots
+
+The next coefficients exclude all alternating outside paths
+with at most eight pivots, with unrestricted signed exponents.
+The calculation also gives necessary conditions at arbitrary
+length when there are two interior entries \(u_j\ge2\).
+
+Use the active block \(I+g_u\left(\begin{smallmatrix}
+P&P\\1-P&1-P\end{smallmatrix}\right)\) in the frame above.
+Write its entries as \(r_j,a_j,b_j,s_j\) in row order.
+Divide the pairing by the all-active term, and let
+\(\eta_j\) be the ratio for selecting only the inactive
+position \(j\). For an independent set of inactive
+positions, multiply their \(\eta_j\). The only corrections
+occur when an active position has both neighbors inactive.
+At that position the exact correction factor is
+\[
+\frac{r_j s_j}{a_j b_j}
+=1+\frac{z^{u_j}}{a_j b_j}.
+\]
+This follows from the determinant \(z^{u_j}\) of the
+active block. Each correction begins in order at least
+five in \(z\), since \(P\) and \(1-P\) have poles of
+order two and \(u_j\ne0\). After shifting by the maximal
+weight \(M\), such corrections cannot affect coefficients
+through order four. An inactive position with \(u_j<0\)
+contributes order at least four. The other factors are
+\[
+\eta_j=-z^{2-u_j}(1-2z+O(z^2))\quad (u_j\ge2),
+\qquad
+\eta_j=-z+O(z^2)\quad(u_j=1).
+\]
+The neighboring entry ratios differ from their leading
+signs only from order two onward.
+
+Suppose exactly two interior entries are at least two.
+If they are adjacent, or if both exceed two, the signed
+leading count is nonzero. For adjacent entries both
+equal to two, the count is \(1-2=-1\).
+If the entries are nonadjacent and exactly one exceeds
+two, the maximizing sets choose the larger entry and
+optionally the entry equal to two. Their first correction
+has coefficient \(-2\). An interior unit entry contributes
+\(+1\) at that order precisely when it is adjacent to the
+entry equal to two and can be selected with the larger
+entry. Dropping the larger entry when its weight is one
+has zero net contribution because the entry equal to two
+then remains optional. A zero therefore requires two
+eligible unit neighbors in this case.
+
+If both entries equal two and are nonadjacent, a unit
+entry adjacent to both gives a nonzero coefficient at
+order one. In the absence of such an entry, let \(n_1,n_2\)
+count the interior unit neighbors of each entry equal to
+two. The two neighbor sets are disjoint. Let \(b\) count
+pairs, one from each set, whose positions are adjacent.
+The coefficient at order two is
+\[
+4-2(n_1+n_2)+n_1n_2-b=(2-n_1)(2-n_2)-b.
+\]
+The four comes from choosing among the two entries equal
+to two. Selecting one unit neighbor blocks one of them
+and contributes minus two. Selecting two compatible unit
+neighbors of different entries contributes one. A choice
+that leaves both entries optional contributes at higher
+order. For two eligible exponents, at most one interior
+unit entry therefore forces the pairing to be nonzero.
+
+There is also an exclusion when at most four interior
+entries are at least two and no interior entry is one.
+To third order, the sum over inactive choices factors by
+the consecutive components of the eligible positions.
+An isolated position loses at most one degree, and a
+consecutive pair has nonzero leading coefficient. For a
+consecutive triple, a vanishing leading coefficient
+requires exactly two maximizing sets, a singleton and
+the pair of endpoints. This occurs when the positive
+endpoint weights sum to the middle weight, or when a zero
+endpoint weight can be added to a strictly dominating
+other endpoint. At weight \(M-1\) the signed count is
+nonpositive in both situations. The first correction
+from the two maximizing sets contributes minus two.
+
+A consecutive block of four zero weights has leading
+count \(1-4+3=0\) and first correction minus four.
+For maximum weight \(M>0\), a leading cancellation
+equates the numbers of maximizing singletons and pairs.
+If at least two pairs maximize, their first correction
+has magnitude at least four with negative sign. There
+are too few positive contributions at weight \(M-1\)
+to cancel it. If one pair and one singleton maximize,
+the maximizing singleton must be at one of the two
+inner positions, since an endpoint with maximal single
+weight belongs to two pairs. Its sole compatible endpoint
+has weight zero. When \(M>1\), both other pairs can have
+weight \(M-1\) only if the remaining endpoint itself has
+that weight and contributes a negative singleton. When
+\(M=1\), the other three weights are zero and the signed
+count at weight zero is \(1-3+2=0\). Hence the first
+correction cannot vanish in either case.
+
+The only factored case reaching order four is four
+isolated entries equal to two. Their coefficient is
+\(2^4\). A negative entry could have order four only
+if it equals minus one. Selecting it leaves at least
+two of the four entries optional, since it blocks only
+its two neighbors, so its order-four contribution
+cancels. The active-entry correction factors still have
+order at least five. This closes the no-unit case.
+
+For at most eight pivots there are at most six interior
+positions. The isolated-exponent result requires at
+least two entries of each eligible sign. If both signs
+have exactly two, at least one sign has at most one
+matching unit entry. If one sign has two and the other
+has more, there is at most one unit entry in total.
+The remaining case has three of each sign and no unit
+entries. These are all excluded by the preceding
+conditions, with Laurent inversion for the negative sign.
+
+The replay also checks 5,760 two-by-two profiles,
+1,280 three-by-three profiles, and 600 longer cases
+with no positive unit pivot by original Artin multiplication.
+
+## Three eligible exponents and one unit exponent
+
+Three interior entries at least two and at most one
+interior entry equal to one also give a nonzero pairing.
+Through the third correction, use the partition sum
+in the \(\eta_j\) above. Choosing the unit position
+removes its neighbors from the eligible support, and
+adds one to the order from its own \(\eta_j\).
+
+If the three eligible positions are independent, let
+\(r\) be the number of zero weights among them. The
+coefficient of the first contribution has magnitude
+\(2^r\) at relative order \(r\). Choosing the unit
+position removes at most two eligible positions.
+If it removes \(n\) zero weights and positive
+weights summing to \(m\), its contribution has
+order \(1+m+r-n\) and magnitude \(2^{r-n}\).
+An equal order requires \(n=1,m=0\) or \(n=2,m=1\).
+The first has unequal coefficient magnitudes. The
+second would remove three eligible positions and
+is impossible.
+
+If the eligible support is a consecutive pair and
+an isolated entry, a vanishing top requires the
+isolated weight to be zero. The first correction
+from the eligible support is then twice the nonzero
+leading count of the pair. A unit choice can
+contribute at that order only by removing the
+isolated entry while preserving a maximizing pair
+choice. It removes at most one member of the pair,
+and restricting an adjacent pair this way cannot
+increase the magnitude of its most significant
+signed count at the original weight. Thus it cannot
+cancel twice that count.
+
+For three consecutive eligible positions, a vanishing
+top has first correction at most minus two by the
+preceding calculation. A unit position can remove
+only an endpoint. At the original maximum weight,
+the remaining pair then has at most one maximizing
+choice, under either of the two leading cancellation
+patterns for the triple. The unit contributes at
+most one to the first correction. This excludes
+the final arrangement.
+
 ## Quadratic coefficient and simultaneous cancellation
 
 Use \(t=-e^x\) and conjugate the matrices to the basis whose

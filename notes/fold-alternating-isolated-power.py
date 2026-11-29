@@ -1,5 +1,6 @@
 """Replay the first nonzero Laurent term for one interior exponent two."""
 
+from itertools import combinations, product
 from pathlib import Path
 from random import Random
 from runpy import run_path
@@ -57,6 +58,44 @@ def check(powers, position):
     assert abs(exact[max(exact)]) == multiplicity
 
 
+def highest_coefficients(powers, exact, weight):
+    degree = sum(2+max(-u,0) for u in powers) + weight
+    sign = (-1)**(len(powers)-1+sum(u > 0 for u in powers))
+    coefficients = []
+    previous = 0
+    for offset in range(3):
+        k = degree-offset
+        previous = -exact.get(k+1,0)-previous
+        coefficients.append(previous*sign*(-1)**(k % 2))
+    return coefficients
+
+
+def check_two(powers, exact):
+    interior = range(1,len(powers)-1)
+    first, second = [i for i in interior if powers[i] >= 2]
+    w, v = powers[first]-2, powers[second]-2
+    if second-first == 1:
+        assert highest_coefficients(powers, exact, max(w,v))[0]
+        return
+    top, next_term, third = highest_coefficients(powers, exact, w+v)
+    if w and v:
+        assert top
+        return
+    assert top == 0
+    interior_ones = {i for i in interior if powers[i] == 1}
+    adjacent = [{i for i in interior_ones if abs(i-j) == 1} for j in (first,second)]
+    if w or v:
+        zero, large = (1,first) if w else (0,second)
+        choices = sum(abs(i-large) != 1 for i in adjacent[zero])
+        assert next_term == choices-2
+        return
+    bridges = adjacent[0] & adjacent[1]
+    assert next_term == -len(bridges)
+    if not bridges:
+        blocked = sum(abs(i-j) == 1 for i,j in product(*adjacent))
+        assert third == (2-len(adjacent[0]))*(2-len(adjacent[1]))-blocked
+
+
 if __name__ == "__main__":
     check_eigenvectors()
     rng = Random(695)
@@ -75,3 +114,47 @@ if __name__ == "__main__":
         powers[position] = 2
         check(powers, position)
     print("Verified the two eigenvectors and the predicted Laurent term on 380 original Artin paths.")
+
+    checked = 0
+    for positive in combinations(range(6),2):
+        for negative in combinations(sorted(set(range(6))-set(positive)),2):
+            for p,q,r,s in product((2,3),repeat=4):
+                for remaining in product((-1,1),repeat=2):
+                    small = iter(remaining)
+                    assignments = dict(zip(positive+negative, (p,q,-r,-s)))
+                    powers = [3, *[assignments[i] if i in assignments else next(small)
+                                   for i in range(6)], -2]
+                    exact = pairing(original_word(powers), 1)
+                    assert exact
+                    check_two(powers, exact)
+                    checked += 1
+    print(f"Checked the two-large-exponent coefficients on all {checked} eight-pivot profiles.")
+
+    for count in (2,3,4):
+        for _ in range(200):
+            length = rng.randrange(8,26,2)
+            positions = set(rng.sample(range(1,length-1),count))
+            powers = [rng.randrange(2,7) if i in positions else rng.randrange(-5,0)
+                      for i in range(length)]
+            exact = pairing(original_word(powers), 1)
+            weight = max(sum(powers[i]-2 for i in chosen)
+                         for size in range(count+1)
+                         for chosen in combinations(sorted(positions),size)
+                         if all(j-i > 1 for i,j in zip(chosen,chosen[1:])))
+            bound = sum(2+max(-u,0) for u in powers)+weight
+            assert max(exact) >= bound-count+1
+    for positive in combinations(range(6),3):
+        for magnitudes in product((2,3),repeat=6):
+            powers = [2, *[u if i in positive else -u for i,u in enumerate(magnitudes)], -3]
+            assert pairing(original_word(powers), 1)
+    print("Checked 600 paths with no positive unit pivots and 1,280 three-by-three profiles.")
+
+    for _ in range(180):
+        length = rng.randrange(8,26,2)
+        positions = rng.sample(range(1,length-1),4)
+        powers = [rng.randrange(-5,0) for _ in range(length)]
+        for index in positions[:3]:
+            powers[index] = rng.randrange(2,8)
+        powers[positions[3]] = 1
+        assert pairing(original_word(powers), 1)
+    print("Checked 180 paths with exactly three eligible pivots and one positive unit pivot.")

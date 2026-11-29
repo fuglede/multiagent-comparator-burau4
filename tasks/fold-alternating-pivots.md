@@ -41,5 +41,16 @@ any zero requires at least two interior exponents of each
 eligible sign. Exact Laurent arithmetic checked the two
 eigenvectors and 380 original Artin paths.
 
+The subleading terms now exclude every alternating outside
+path with at most eight pivots and unrestricted signed
+exponents. There is also an arbitrary-length exclusion for
+at most four eligible exponents with no matching unit
+exponent. The exact replay checks another 7,640 profiles
+and longer paths.
+
+Three eligible positions and at most one matching unit
+position also force a nonzero pairing at arbitrary length.
+The replay includes 180 instances of this case.
+
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created
