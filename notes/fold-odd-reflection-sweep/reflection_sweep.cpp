@@ -1,8 +1,12 @@
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <iostream>
 #include <limits>
+#include <mutex>
+#include <sstream>
+#include <thread>
 #include <utility>
 #include <stdexcept>
 #include <string>
@@ -392,7 +396,7 @@ struct Sweep {
 #define REFLECTION_INDEX_DEPTH 16
 #endif
 constexpr int index_depth = REFLECTION_INDEX_DEPTH;
-static_assert(index_depth == 16 || index_depth == 18);
+static_assert(index_depth == 16 || index_depth == 18 || index_depth == 20);
 constexpr unsigned code_count = 1u << index_depth;
 constexpr int tail_limit = index_depth / 2;
 using WordCount = std::uint64_t;
@@ -536,9 +540,10 @@ struct IndexedSweep {
     std::array<int, maximum_length + 1> turns{};
     std::array<char, maximum_length + 1> word{};
     WordCount tested = 0, survived = 0;
+    std::ostream& output;
 
-    IndexedSweep(const MomentIndex<prime>& input, const std::string& shard)
-        : index(input), prefix(shard), counts(shard) {
+    IndexedSweep(const MomentIndex<prime>& input, const std::string& shard, std::ostream& out)
+        : index(input), prefix(shard), counts(shard), output(out) {
         for (int p = 1; p <= index.length; ++p) {
             divides[p] = index.length % p == 0;
         }
@@ -603,9 +608,9 @@ struct IndexedSweep {
                         current = Arithmetic::after_turn(current, (code >> shift) & 1);
                         word[index.length - shift] = char('0' + current);
                     }
-                    std::cout << "candidate ";
-                    std::cout.write(word.data(), index.length);
-                    std::cout << '\n';
+                    output << "candidate ";
+                    output.write(word.data(), index.length);
+                    output << '\n';
                 }
             }
         }
@@ -661,18 +666,22 @@ bool admissible_prefix(const std::string& prefix, int length) {
     return ones <= length / 2;
 }
 
-template<Residue prime>
-void run_indexed(Residue parameter, int length, const std::string& prefix) {
+void validate_indexed_prefix(int length, const std::string& prefix) {
     if (length < 2 * index_depth - 1 ||
         prefix.size() > std::size_t(length - index_depth) ||
         prefix.find_first_not_of("01") != std::string::npos) {
         throw std::runtime_error("--indexed requires odd length at least " +
             std::to_string(2 * index_depth - 1) + " and a prefix before its suffix");
     }
+}
+
+template<Residue prime>
+void solve_indexed_prefix(const MomentIndex<prime>& index, const std::string& prefix,
+                          std::ostream& output) {
+    const int length = index.length;
     WordCount tested = 0;
     WordCount survived = 0;
     if (admissible_prefix(prefix, length)) {
-        const MomentIndex<prime> index(length, parameter);
         const int padding = std::max(0, index_depth - 1 - int(prefix.size()));
         std::string shard = prefix + std::string(padding, '0');
         for (unsigned mask = 0; mask < (1u << padding); ++mask) {
@@ -680,15 +689,81 @@ void run_indexed(Residue parameter, int length, const std::string& prefix) {
                 shard[shard.size()-1-bit] = char('0' + ((mask >> bit) & 1));
             }
             if (admissible_prefix(shard, length)) {
-                IndexedSweep<prime> sweep(index, shard);
+                IndexedSweep<prime> sweep(index, shard, output);
                 sweep.run();
                 tested += sweep.tested;
                 survived += sweep.survived;
             }
         }
     }
-    std::cout << "necklace length " << length << " tested " << tested
-        << " survived " << survived << '\n';
+    output << "necklace length " << length << " tested " << tested
+           << " survived " << survived << '\n';
+}
+
+template<Residue prime>
+void run_indexed(Residue parameter, int length, const std::string& prefix) {
+    validate_indexed_prefix(length, prefix);
+    if (!admissible_prefix(prefix, length)) {
+        std::cout << "necklace length " << length << " tested 0 survived 0\n";
+        return;
+    }
+    const MomentIndex<prime> index(length, parameter);
+    solve_indexed_prefix(index, prefix, std::cout);
+}
+
+// Work is independent by prefix. All workers read the same suffix index,
+// and each complete result is written to stdout as one framed block.
+template<Residue prime>
+void run_indexed_batch(Residue parameter, int length, int jobs) {
+    if (jobs < 1) {
+        throw std::runtime_error("require at least one worker");
+    }
+    std::vector<std::string> prefixes;
+    for (std::string prefix; std::getline(std::cin, prefix);) {
+        validate_indexed_prefix(length, prefix);
+        prefixes.push_back(prefix);
+    }
+    const MomentIndex<prime> index(length, parameter);
+    std::atomic<std::size_t> cursor{0};
+    std::mutex output_mutex;
+    std::exception_ptr failure;
+
+    auto work = [&] {
+        try {
+            for (auto i = cursor++; i < prefixes.size(); i = cursor++) {
+                const auto& prefix = prefixes[i];
+                std::ostringstream result;
+                solve_indexed_prefix(index, prefix, result);
+                std::lock_guard guard(output_mutex);
+                std::cout << "shard " << prefix << '\n' << result.str() << std::flush;
+            }
+        } catch (...) {
+            std::lock_guard guard(output_mutex);
+            if (!failure) {
+                failure = std::current_exception();
+            }
+            cursor = prefixes.size();
+        }
+    };
+
+    std::vector<std::thread> workers;
+    try {
+        for (int job = 0; job < jobs; ++job) {
+            workers.emplace_back(work);
+        }
+    } catch (...) {
+        cursor = prefixes.size();
+        for (auto& worker : workers) {
+            worker.join();
+        }
+        throw;
+    }
+    for (auto& worker : workers) {
+        worker.join();
+    }
+    if (failure) {
+        std::rethrow_exception(failure);
+    }
 }
 
 template<Residue prime, bool filter>
@@ -703,7 +778,12 @@ void sweep(int argc, char** argv, bool indexed) {
                                  std::to_string(maximum_length));
     }
     const std::string mode = argc >= 4 ? argv[3] : "0";
-    if (mode == "--necklaces") {
+    if (mode == "--indexed-batch") {
+        if (!indexed || argc != 5) {
+            throw std::runtime_error("--indexed-batch takes a worker count and requires --moments --indexed");
+        }
+        run_indexed_batch<prime>(parameter, radius, std::stoi(argv[4]));
+    } else if (mode == "--necklaces") {
         const std::string prefix = argc == 5 ? argv[4] : "";
         if (indexed) {
             run_indexed<prime>(parameter, radius, prefix);
