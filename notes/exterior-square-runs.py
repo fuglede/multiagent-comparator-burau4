@@ -40,6 +40,9 @@ def check_projective_limit():
     opposite = tuple(({degree: -value for degree, value in row[0].items()},) for row in median)
     assert product(h, median) == median
     assert product(turn, turn, median) == opposite
+    assert product(form, inverse_turn, m, median) == mat(({-1: 1, 3: -1},))
+    plane_form = mat((0, -1, {0: 1, 1: 1}))
+    assert product(plane_form, inverse_turn, h, inverse_turn, median) == mat(({-1: -1, 3: 1},))
 
 
 def check():

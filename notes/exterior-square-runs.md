@@ -167,6 +167,21 @@ two closed domains intersect. The argument applies to
 archimedean and nonarchimedean specializations for any other
 power \(n_i\).
 
+Keeping the attracting planes distinguishes the two limits just
+constructed. The attracting plane in frame zero is
+\(\Pi=\langle e_1,m\rangle\). The transformed \(e_1\) in
+\(H^{n_i}T^{-1}M\Pi\) lies in \(\ell=0\) with nonzero
+middle eigenline component, and
+\(\ell(T^{-1}Mm)=t^{-1}-t^3\ne0\).
+The plane therefore has nonzero \(e_1\wedge m\) coefficient.
+Under iteration of \(H^{n_i}\) it converges to \(\Pi\).
+The limit flags in frames \(i\) and \(i+2\) have common
+line \([T^im]\) and distinct planes \(T^i\Pi\) and
+\(T^{i+2}\Pi\). At a unit step the two flags with the same
+line also have distinct planes. In the target frame, the
+plane test \((1+t)z-y\) on \(T^{-1}HT^{-1}m\) is
+\(t^3-t^{-1}\ne0\).
+
 ## Exact replay
 
 The passage from the weighted exterior matrices to the valuation
