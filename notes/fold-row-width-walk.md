@@ -83,8 +83,9 @@ occurs.
 | 14 | 336,213,500 | 1,597 |
 | 15 | 1,482,652,428 | 2,584 |
 | 16 | 6,571,625,796 | 4,181 |
+| 17 | 29,259,882,420 | 6,765 |
 
-All eight components exhausted without a collision.
+All nine components exhausted without a collision.
 The Python implementation independently reproduced widths
 six and eight. These are finite exact computations for
 the stated width condition.
@@ -133,6 +134,12 @@ component. It exhausted 8,162,568 outside branches,
 the largest containing 213,247 states. Width 16 used
 the 17,615,788-state width-12 component and exhausted
 35,231,576 branches, the largest containing 487,110 states.
+Width 17 used the 76,689,860-state width-13 component and
+exhausted 153,379,720 branches. Its largest branch contained
+1,089,432 states. All 74,893 checkpoint batches are present.
+Summing their states and adding the base reproduces the total.
+Sorting the records by batch index and retaining their header
+gives SHA-256 `2ac369078081c9530f70ba7db44e991ec2b9b43c195deca7c8a4cc569c6e1082`.
 
 The branch walk can write one checkpoint record for every
 completed batch of 1,024 base states. Resuming builds the

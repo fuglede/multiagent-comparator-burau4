@@ -58,5 +58,11 @@ The largest branch had 487,110 states. The restartable
 branch walk reproduces the entire width-10 census when
 starting empty or from a checkpoint with missing batches.
 
+Width 17 exhausted 29,259,882,420 exact states without a
+collision and reached a 6,765-letter representative. It used
+153,379,720 branches from width 13, the largest with 1,089,432
+states. Summing all 74,893 checkpoint batches reproduces the
+total and the branch count.
+
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created
