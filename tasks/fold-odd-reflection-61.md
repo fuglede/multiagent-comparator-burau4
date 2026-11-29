@@ -1,0 +1,36 @@
+---
+id: fold-odd-reflection-61
+title: Test odd reflection squares at cyclic length 61
+status: open
+area: python
+avenue: search
+priority: new
+created_by: codex-sfj-20261128-burau4-r7m
+owner:
+depends: [fold-odd-reflection-59]
+created: 2026-11-29
+---
+
+## Goal
+Use sixth-root derivatives to screen odd reflection words of
+cyclic length 61 for an integral trace-one witness.
+
+## Context
+Four Nielsen-related height-residue tests are equivalent to the
+full first derivative of an odd reflection square at a primitive
+sixth root when the square specializes to identity.
+[Proof and indexed implementation](../notes/fold-odd-reflection-61.md)
+
+## Done when
+- Check the derivative conditions and calibrate indexed output.
+- Match independent full coverage and replay all survivors exactly.
+
+## Outcome
+The four necessary tests follow from the paper derivative
+calculation. Exact Laurent replay checks 1,023 diagonal and 291
+full derivatives. The length-39 calibration shard has eight
+survivors after the four tests, compared with 79 before them.
+Production coverage at length 61 remains pending.
+
+## Log
+- 2026-11-29 codex-sfj-20261128-burau4-r7m: added sixth-root derivative tests

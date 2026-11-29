@@ -23,6 +23,38 @@ using Suffix = std::uint16_t;
 using Residue = std::uint32_t;
 using Matrix = std::array<Residue, 9>;
 
+int positive_mod3(int n) {
+    const int residue = n % 3;
+    return residue < 0 ? residue + 3 : residue;
+}
+
+struct HeightResidues {
+    using Totals = std::array<std::int8_t, 3>;
+    Totals vertical{}, sum{}, difference{}, horizontal{};
+
+    static int paired(const Totals& totals, int end, int start) {
+        const int fixed_sum = positive_mod3(end);
+        const int r = fixed_sum == 0 ? 1 : 0;
+        const int s = fixed_sum == 0 ? 2 : fixed_sum;
+        return totals[positive_mod3(r - start)] - totals[positive_mod3(s - start)];
+    }
+
+    void append_horizontal(int x, int y, int sign) {
+        const int right = x - (sign < 0);
+        vertical[positive_mod3(y)] += sign;
+        sum[positive_mod3(y + right)] += sign;
+        difference[positive_mod3(y - right)] += sign;
+    }
+
+    bool other_directions_zero(const HeightResidues& tail, int x, int y, int end_x, int end_y) const {
+        return paired(sum, end_y + end_x - 1, 0)
+                + paired(tail.sum, end_y + end_x - 1, y + x) == 0
+            && paired(difference, end_y - end_x + 1, 0)
+                + paired(tail.difference, end_y - end_x + 1, y - x) == 0
+            && paired(horizontal, end_x, 0) + paired(tail.horizontal, end_x, x) == 0;
+    }
+};
+
 struct UnitJet {
     std::array<std::int8_t, 3> pair_sums{};
     // Area of the two pair sums other than the indicated one.
@@ -76,6 +108,11 @@ struct UnitJet {
     }
 };
 
+std::int64_t shifted_cubic(int displacement, int exponent, int first, int second, int cubic) {
+    const std::int64_t d = displacement;
+    return 8 * cubic + 12 * d * second + 6 * d * d * first + d * d * d * exponent;
+}
+
 struct HeightMoments {
     int height = 0;
     int exponent = 0;
@@ -83,23 +120,25 @@ struct HeightMoments {
     int second = 0;
     int cubic = 0;
     UnitJet unit_jet;
+    HeightResidues residues;
 
     void append(int color, int index) {
         unit_jet.append(color);
         const int sign = (index & 1) == 0 ? 1 : -1;
         if (color == 1) {
+            residues.append_horizontal(exponent, height, sign);
             exponent += sign;
             first += sign * height;
             second += sign * height * height;
             cubic += sign * height * height * height;
         } else if (color == 2) {
+            residues.horizontal[positive_mod3(exponent)] -= sign;
             height -= sign;
         }
     }
 
     std::int64_t centered_cubic(int displacement) const {
-        const std::int64_t d = displacement;
-        return 8 * cubic + 12 * d * second + 6 * d * d * first + d * d * d * exponent;
+        return shifted_cubic(displacement, exponent, first, second, cubic);
     }
 
     bool zero_with(const HeightMoments& tail) const {
@@ -107,7 +146,11 @@ struct HeightMoments {
         const int combined_first = first + tail.first + height * tail.exponent;
         return 2 * combined_first == end * (exponent + tail.exponent)
             && centered_cubic(-end) + tail.centered_cubic(2 * height - end) == 0
-            && unit_jet.zero_with(tail.unit_jet);
+            && HeightResidues::paired(residues.vertical, end, 0)
+                + HeightResidues::paired(tail.residues.vertical, end, height) == 0
+            && unit_jet.zero_with(tail.unit_jet)
+            && residues.other_directions_zero(tail.residues, exponent, height,
+                                               exponent + tail.exponent, end);
     }
 };
 
@@ -454,41 +497,46 @@ struct Sweep {
 #define REFLECTION_INDEX_DEPTH 16
 #endif
 constexpr int index_depth = REFLECTION_INDEX_DEPTH;
-static_assert(index_depth >= 16 && index_depth <= 24 && index_depth % 2 == 0);
+static_assert(index_depth >= 16 && index_depth <= 26 && index_depth % 2 == 0);
 constexpr unsigned code_count = 1u << index_depth;
 constexpr int tail_limit = index_depth / 2;
+static_assert(tail_limit * tail_limit * tail_limit * tail_limit <= std::numeric_limits<std::int16_t>::max());
+static_assert(3 * (2 * tail_limit + 1) - 1 <= std::numeric_limits<std::uint8_t>::max());
 using WordCount = std::uint64_t;
 
-constexpr int linear_bits = 11;
-constexpr int cubic_bits = 23;
+constexpr int linear_bits = 10;
+constexpr int cubic_bits = 20;
 constexpr int pair_bits = 5;
 constexpr int tag_bits = 1;
+constexpr int residue_bits = std::min(5, 64 - linear_bits - cubic_bits - pair_bits - tag_bits - index_depth);
 constexpr int linear_bias = 1 << (linear_bits - 1);
 constexpr std::int64_t cubic_bound = std::int64_t{1} << (cubic_bits - 1);
-static_assert(linear_bits + cubic_bits + pair_bits + tag_bits + index_depth <= 64);
+static_assert(residue_bits >= 2);
 
 std::uint64_t packed_field(std::int64_t value, unsigned bits) {
     return std::uint64_t(value) & ((std::uint64_t{1} << bits) - 1);
 }
 
-// The suffix has at most twelve labels of any one color, and its
-// centered height has magnitude at most 56 even at maximum length.
-std::uint64_t pack(int linear, std::int64_t cubic, int pair_sum, int odd_color) {
+// Twice the local height minus the final local height is the difference
+// of the signed steps before and after the pivot. After adding the left
+// height its magnitude is at most (length+1)/2, hence at most 32.
+// At most thirteen labels of any one color occur in the suffix.
+std::uint64_t pack(int linear, std::int64_t cubic, int pair_sum, int odd_color, int residue) {
     auto key = (std::uint64_t(linear + linear_bias) << cubic_bits)
         | packed_field(cubic, cubic_bits);
     key = (key << pair_bits) | packed_field(pair_sum, pair_bits);
-    return (key << tag_bits) | (odd_color == 1);
-}
-
-int positive_mod3(int n) {
-    const int residue = n % 3;
-    return residue < 0 ? residue + 3 : residue;
+    key = (key << tag_bits) | (odd_color == 1);
+    return (key << residue_bits) | packed_field(residue, residue_bits);
 }
 
 struct Tail {
     Matrix transpose{};
-    int count = 0;
     UnitJet unit_jet;
+    HeightResidues residues;
+    std::uint8_t count = 0;
+    std::int8_t exponent = 0;
+    std::int8_t height = 0;
+    std::uint8_t bucket_offset = 0;
 };
 
 struct Bucket {
@@ -497,8 +545,8 @@ struct Bucket {
     int min_linear = std::numeric_limits<int>::max();
     int max_linear = std::numeric_limits<int>::min();
 
-    void insert(int linear, std::int64_t cubic, int pair_sum, int odd_color, unsigned code) {
-        entries.push_back((pack(linear, cubic, pair_sum, odd_color) << index_depth) | code);
+    void insert(int linear, std::int64_t cubic, int pair_sum, int odd_color, int residue, unsigned code) {
+        entries.push_back((pack(linear, cubic, pair_sum, odd_color, residue) << index_depth) | code);
         min_linear = std::min(linear, min_linear);
         max_linear = std::max(linear, max_linear);
     }
@@ -510,7 +558,7 @@ struct Bucket {
         std::sort(entries.begin(), entries.end());
         starts.resize(max_linear - min_linear + 2, entries.size());
         int linear = min_linear;
-        constexpr int lower_bits = cubic_bits + pair_bits + tag_bits + index_depth;
+        constexpr int lower_bits = cubic_bits + pair_bits + tag_bits + residue_bits + index_depth;
         for (unsigned index = 0; index < entries.size(); ++index) {
             const int current = static_cast<int>(entries[index] >> lower_bits) - linear_bias;
             while (linear <= current) {
@@ -522,21 +570,40 @@ struct Bucket {
 };
 
 struct TailMoments {
-    HeightMoments moments;
-    int offset;
+    // At most thirteen steps of each color give |cubic| <= 13^4.
+    std::int16_t first = 0;
+    std::int16_t second = 0;
+    std::int16_t cubic = 0;
 };
+
+struct HeightRange {
+    int lower = -maximum_length;
+    int upper = maximum_length;
+};
+
+HeightRange bounded_heights(int length, HeightRange requested) {
+    const int limit = (length - index_depth + 2) / 2;
+    requested.lower = std::max(requested.lower, -limit);
+    requested.upper = std::min(requested.upper, limit);
+    if (requested.lower > requested.upper) {
+        throw std::runtime_error("The requested left height range contains no possible height.");
+    }
+    return requested;
+}
 
 template<Residue prime>
 struct MomentIndex {
     using Arithmetic = Sweep<prime, true>;
-    int length, left_limit;
+    int length;
+    HeightRange left_heights;
     Arithmetic arithmetic;
     std::vector<Tail> tails;
     std::vector<Bucket> buckets;
 
-    MomentIndex(int n, Residue parameter)
-        : length(n), left_limit((n - index_depth + 2) / 2), arithmetic(parameter, n),
-          tails(code_count), buckets((2 * left_limit + 1) * 3 * (2 * tail_limit + 1)) {
+    MomentIndex(int n, Residue parameter, HeightRange requested)
+        : length(n), left_heights(bounded_heights(n, requested)), arithmetic(parameter, n),
+          tails(code_count),
+          buckets((left_heights.upper - left_heights.lower + 1) * 3 * (2 * tail_limit + 1)) {
         const Matrix identity{1, 0, 0, 0, 1, 0, 0, 0, 1};
         std::vector<TailMoments> states(code_count);
         std::array<unsigned, 3 * (2 * tail_limit + 1)> sizes{};
@@ -550,24 +617,26 @@ struct MomentIndex {
         if (total != code_count) {
             throw std::logic_error("The suffix traversal did not fill the index.");
         }
-        for (int left = -left_limit; left <= left_limit; ++left) {
+        for (int left = left_heights.lower; left <= left_heights.upper; ++left) {
             const int start = offset(left, 0, -tail_limit);
             for (std::size_t i = 0; i < sizes.size(); ++i) {
                 const int right = static_cast<int>(i % (2 * tail_limit + 1)) - tail_limit;
                 buckets[start + i].entries.reserve(sizes[i] * ((left + right) % 2 == 0 ? 2 : 1));
             }
             for (unsigned code = 0; code < code_count; ++code) {
-                const auto& data = states[code];
-                const auto& state = data.moments;
-                const int displacement = left - state.height;
-                const int linear = 2 * state.first + displacement * state.exponent;
-                const auto cubic = state.centered_cubic(displacement);
-                auto& bucket = buckets[start + data.offset];
-                if ((left + state.height) % 2 == 0) {
-                    bucket.insert(linear, cubic, state.unit_jet.pair_sums[0], 0, code);
-                    bucket.insert(linear, cubic, state.unit_jet.pair_sums[1], 1, code);
+                const auto& state = states[code];
+                const auto& tail = tails[code];
+                const int displacement = left - tail.height;
+                const int linear = 2 * state.first + displacement * tail.exponent;
+                const auto cubic = shifted_cubic(displacement, tail.exponent,
+                                                 state.first, state.second, state.cubic);
+                auto& bucket = buckets[start + tail.bucket_offset];
+                const int residue = HeightResidues::paired(tail.residues.vertical, left + tail.height, left);
+                if ((left + tail.height) % 2 == 0) {
+                    bucket.insert(linear, cubic, tail.unit_jet.pair_sums[0], 0, residue, code);
+                    bucket.insert(linear, cubic, tail.unit_jet.pair_sums[1], 1, residue, code);
                 } else {
-                    bucket.insert(linear, cubic, state.unit_jet.pair_sums[2], 2, code);
+                    bucket.insert(linear, cubic, tail.unit_jet.pair_sums[2], 2, residue, code);
                 }
             }
             for (std::size_t i = 0; i < sizes.size(); ++i) {
@@ -588,10 +657,16 @@ struct MomentIndex {
             code = (code << 1) | (2 - current);
             const int slot = initial * (2 * tail_limit + 1) + state.height + tail_limit;
             ++sizes[slot];
-            states[code] = {state, slot};
+            states[code] = {static_cast<std::int16_t>(state.first),
+                            static_cast<std::int16_t>(state.second),
+                            static_cast<std::int16_t>(state.cubic)};
             auto& data = tails[code];
             data.count = __builtin_popcount(code);
             data.unit_jet = state.unit_jet;
+            data.residues = state.residues;
+            data.exponent = state.exponent;
+            data.height = state.height;
+            data.bucket_offset = slot;
             for (int i = 0; i < 3; ++i) {
                 for (int j = 0; j < 3; ++j) {
                     data.transpose[3*i+j] = right[3*j+i];
@@ -609,7 +684,7 @@ struct MomentIndex {
     }
 
     int offset(int left, int color, int right) const {
-        return (3 * (left + left_limit) + color) * (2 * tail_limit + 1) + right + tail_limit;
+        return (3 * (left - left_heights.lower) + color) * (2 * tail_limit + 1) + right + tail_limit;
     }
 
     const Bucket& bucket(int left, int color, int right) const {
@@ -735,6 +810,7 @@ struct IndexedSweep {
             if (cubic < -cubic_bound || cubic >= cubic_bound) {
                 continue;
             }
+            const int residue_difference = -HeightResidues::paired(height.residues.vertical, full_height, 0);
             // Color two has odd parity exactly when the signed height is odd.
             const bool odd_height = full_height % 2 != 0;
             const int first_odd_color = odd_height ? 2 : 0;
@@ -744,14 +820,18 @@ struct IndexedSweep {
                 if (pair_sum < -tail_limit || pair_sum > tail_limit) {
                     continue;
                 }
-                const auto key = pack(linear, cubic, pair_sum, odd_color);
+                const auto key = pack(linear, cubic, pair_sum, odd_color, residue_difference);
                 const auto first = std::lower_bound(begin, last, key << index_depth);
                 for (auto entry = first; entry != last && (*entry >> index_depth) == key; ++entry) {
                     const auto code = static_cast<unsigned>(*entry) & (code_count - 1);
                     const auto& tail = index.tails[code];
                     const int parity = height.unit_jet.parity ^ tail.unit_jet.parity;
                     if (parity != (1 << odd_color) || tail.count > limit
+                            || HeightResidues::paired(tail.residues.vertical, full_height, height.height)
+                                != residue_difference
                             || !height.unit_jet.area_zero_with(tail.unit_jet, odd_color)
+                            || !height.residues.other_directions_zero(tail.residues, height.exponent,
+                                height.height, height.exponent + tail.exponent, full_height)
                             || !canonical((digits << index_depth) | code, period)) {
                         continue;
                     }
@@ -773,7 +853,13 @@ struct IndexedSweep {
 
     void recurse(const Matrix& left, int position, int period, int color, int ones,
                  std::uint64_t digits, HeightMoments height) {
-        if (index.length - position + 1 == index_depth) {
+        const int remaining = index.length - position + 1 - index_depth;
+        const int reach = (remaining + (color != 2)) / 2;
+        if (height.height + reach < index.left_heights.lower
+                || height.height - reach > index.left_heights.upper) {
+            return;
+        }
+        if (remaining == 0) {
             complete(left, period, color, ones, digits, height);
             return;
         }
@@ -858,20 +944,20 @@ void solve_indexed_prefix(const MomentIndex<prime>& index, const std::string& pr
 }
 
 template<Residue prime>
-void run_indexed(Residue parameter, int length, const std::string& prefix) {
+void run_indexed(Residue parameter, int length, const std::string& prefix, HeightRange heights) {
     validate_indexed_prefix(length, prefix);
     if (!admissible_prefix(prefix, length)) {
         std::cout << "necklace length " << length << " tested 0 survived 0\n";
         return;
     }
-    const MomentIndex<prime> index(length, parameter);
+    const MomentIndex<prime> index(length, parameter, heights);
     solve_indexed_prefix(index, prefix, std::cout);
 }
 
 // Work is independent by prefix. All workers read the same suffix index,
 // and each complete result is written to stdout as one framed block.
 template<Residue prime>
-void run_indexed_batch(Residue parameter, int length, int jobs) {
+void run_indexed_batch(Residue parameter, int length, int jobs, HeightRange heights) {
     if (jobs < 1) {
         throw std::runtime_error("require at least one worker");
     }
@@ -880,7 +966,7 @@ void run_indexed_batch(Residue parameter, int length, int jobs) {
         validate_indexed_prefix(length, prefix);
         prefixes.push_back(prefix);
     }
-    const MomentIndex<prime> index(length, parameter);
+    const MomentIndex<prime> index(length, parameter, heights);
     std::atomic<std::size_t> cursor{0};
     std::mutex output_mutex;
     std::exception_ptr failure;
@@ -924,7 +1010,7 @@ void run_indexed_batch(Residue parameter, int length, int jobs) {
 }
 
 template<Residue prime, bool filter>
-void sweep(int argc, char** argv, bool indexed) {
+void sweep(int argc, char** argv, bool indexed, HeightRange heights) {
     if (argc < 3 || argc > 5) {
         throw std::runtime_error("usage: reflection_sweep parameter maximum-odd-length [prefix | --necklaces [turn-prefix]] [--prime31] [--moments] [--indexed]");
     }
@@ -939,11 +1025,11 @@ void sweep(int argc, char** argv, bool indexed) {
         if (!indexed || argc != 5) {
             throw std::runtime_error("--indexed-batch takes a worker count and requires --moments --indexed");
         }
-        run_indexed_batch<prime>(parameter, radius, std::stoi(argv[4]));
+        run_indexed_batch<prime>(parameter, radius, std::stoi(argv[4]), heights);
     } else if (mode == "--necklaces") {
         const std::string prefix = argc == 5 ? argv[4] : "";
         if (indexed) {
-            run_indexed<prime>(parameter, radius, prefix);
+            run_indexed<prime>(parameter, radius, prefix, heights);
         } else {
             Sweep<prime, filter>(parameter, radius).run_necklaces(prefix);
         }
@@ -973,15 +1059,27 @@ int main(int argc, char** argv) {
     if (indexed && !filter) {
         throw std::runtime_error("--indexed requires --moments");
     }
-    if (argc > 1 && std::string(argv[argc-1]) == "--prime31") {
+    const bool prime31 = argc > 1 && std::string(argv[argc-1]) == "--prime31";
+    if (prime31) {
+        --argc;
+    }
+    HeightRange heights;
+    if (argc >= 6 && std::string(argv[argc-3]) == "--left-height") {
+        if (!indexed) {
+            throw std::runtime_error("--left-height requires --indexed");
+        }
+        heights = {std::stoi(argv[argc-2]), std::stoi(argv[argc-1])};
+        argc -= 3;
+    }
+    if (prime31) {
         if (filter) {
-            sweep<mersenne_prime, true>(argc-1, argv, indexed);
+            sweep<mersenne_prime, true>(argc, argv, indexed, heights);
         } else {
-            sweep<mersenne_prime, false>(argc-1, argv, indexed);
+            sweep<mersenne_prime, false>(argc, argv, indexed, heights);
         }
     } else if (filter) {
-        sweep<default_prime, true>(argc, argv, indexed);
+        sweep<default_prime, true>(argc, argv, indexed, heights);
     } else {
-        sweep<default_prime, false>(argc, argv, indexed);
+        sweep<default_prime, false>(argc, argv, indexed, heights);
     }
 }

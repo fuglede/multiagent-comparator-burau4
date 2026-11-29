@@ -34,6 +34,8 @@ def main():
     parser.add_argument("--indexed", action="store_true", help="join suffixes by both centered moments")
     parser.add_argument("--moments", action="store_true", help="screen the centered height moments")
     parser.add_argument("--shared-index", action="store_true", help="share the index across workers")
+    parser.add_argument("--left-height", type=int, nargs=2, metavar=("LOW", "HIGH"),
+                        help="restrict the height at the indexed suffix cutoff")
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--prefix-depth", type=int, default=10)
     parser.add_argument("--limit", type=int, help="maximum number of unfinished prefixes to run")
@@ -48,6 +50,8 @@ def main():
         parser.error("--indexed requires moments, length at least 31, and a prefix depth at most length minus 16")
     if args.shared_index and not args.indexed:
         parser.error("--shared-index requires --indexed")
+    if args.left_height is not None and (not args.indexed or args.left_height[0] > args.left_height[1]):
+        parser.error("--left-height requires an ordered interval and --indexed")
     if args.limit is not None and args.limit < 1:
         parser.error("require a positive prefix limit")
 
@@ -61,6 +65,9 @@ def main():
         "executable_sha256": sha256(sweep.read_bytes()).hexdigest(),
     }
     field_args = []
+    if args.left_height is not None:
+        parameters["left_height"] = args.left_height
+        field_args.extend(["--left-height", *map(str, args.left_height)])
     if args.prime == 2147483647:
         parameters["prime"] = args.prime
         field_args.append("--prime31")

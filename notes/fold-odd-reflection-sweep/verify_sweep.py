@@ -16,7 +16,10 @@ PARSER.add_argument("--repository", type=Path, default=Path(__file__).resolve().
 PARSER.add_argument("--indexed", action="store_true", help="calibrate indexed suffix joins")
 PARSER.add_argument("--wide-index", type=int, choices=(22, 24),
                     help="calibrate the specified wide index on archived survivor shards")
+PARSER.add_argument("--height-split", action="store_true",
+                    help="compare the same shards with three separate cutoff height ranges")
 PARSER.add_argument("--moments", action="store_true", help="verify the logged height-moment screen")
+PARSER.add_argument("--height-residue", action="store_true", help="verify the logged sixth-root screen")
 PARSER.add_argument("--necklaces", action="store_true", help="validate the rotational quotient")
 PARSER.add_argument("--prefix-depth", type=int, help="require all binary prefix shards at this depth")
 PARSER.add_argument("--parameter", type=int, help="check the logged survivor residue at this value")
@@ -29,8 +32,12 @@ if ARGS.indexed and not ARGS.moments:
     PARSER.error("--indexed requires --moments")
 if ARGS.wide_index is not None and not ARGS.indexed:
     PARSER.error("--wide-index requires --indexed")
+if ARGS.height_split and ARGS.wide_index is None:
+    PARSER.error("--height-split requires --wide-index")
 if ARGS.moments and not ARGS.necklaces:
     PARSER.error("--moments requires necklace logs")
+if ARGS.height_residue and not ARGS.moments:
+    PARSER.error("--height-residue requires --moments")
 SWEEP = ARGS.sweep.resolve()
 PRIME = 998244353
 ARITH = run_path(str(ARGS.repository / "notes" / "modular-witnesses.py"))
@@ -91,6 +98,24 @@ def height_moments(word):
         else:
             height += 1 if letter > 0 else -1
     return tuple(sum(m * (2*h - height)**k for h, m in labels) for k in (1, 3))
+
+
+def height_residues(word):
+    exponent = height = 0
+    totals = [[0, 0, 0] for _ in range(4)]
+    for letter in half_word(word):
+        if abs(letter) == 1:
+            right = exponent - (letter < 0)
+            for index, label in enumerate((height, height + right, height - right)):
+                totals[index][label % 3] += letter
+            exponent += letter
+        else:
+            step = letter // 2
+            totals[3][exponent % 3] += step
+            height += step
+    ends = (height, height + exponent - 1, height - exponent + 1, exponent)
+    return tuple(row[0] - row[r] if r else row[1] - row[2]
+                 for row, r in zip(totals, (end % 3 for end in ends)))
 
 
 def unit_pair_sum(word):
@@ -158,6 +183,43 @@ def calibrate_unit_jet():
           " exact reflection products.")
 
 
+def calibrate_sixth_root():
+    powers = ((1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1))
+
+    def contains_identity(matrix):
+        return all(sum(c*powers[d % 6][j] for d, c in entry.items()) == int(i == k and j == 0)
+                   for i, row in enumerate(matrix) for k, entry in enumerate(row)
+                   for j in range(2))
+
+    def derivative_zero(entry):
+        return all(sum(d*c*powers[d % 6][j] for d, c in entry.items()) == 0
+                   for j in range(2))
+
+    checked = specialized_identity = 0
+    for length in (1, 3, 5, 7, 9):
+        for word in product("012", repeat=length):
+            if any(a == b for a, b in zip(word, word[1:])):
+                continue
+            matrix = reduce(multiply, (generators[int(c)] for c in word), identity)
+            square = multiply(matrix, matrix)
+            residues = height_residues(word)
+            assert all(derivative_zero(square[i][i]) for i in range(3)) == (residues[0] == 0)
+            if contains_identity(square):
+                assert all(derivative_zero(entry) for row in square for entry in row) == (not any(residues))
+                specialized_identity += 1
+            checked += 1
+    fixture = "012012012012012010102010202021020201201"
+    assert height_moments(fixture) == (0, 0)
+    assert unit_pair_sum(fixture) == unit_pair_area(fixture) == 0
+    assert height_residues(fixture)[0] == -9 and laurent_trace(fixture) != {0: 1}
+    fixture = "012012012012012010120102102102101010201"
+    assert height_moments(fixture) == (0, 0)
+    assert unit_pair_sum(fixture) == unit_pair_area(fixture) == 0
+    assert height_residues(fixture) == (0, 6, -3, 3) and laurent_trace(fixture) != {0: 1}
+    print(f"Checked the diagonal sixth-root derivative on {checked} exact reflection products "
+          f"and the full derivative on the {specialized_identity} specializing to identity.")
+
+
 def calibrate_moments():
     cases = [(n, "") for n in range(3, 14, 2)]
     cases += [(23, prefix) for prefix in
@@ -173,8 +235,9 @@ def calibrate_moments():
                 word for word in before
                 if height_moments(word) == (0, 0)
                 and unit_pair_sum(word) == 0 and unit_pair_area(word) == 0
+                and not any(height_residues(word))
             }
-    print("Checked the centered height moments and both derivative screens at one in both fields.")
+    print("Checked the moments, the two derivative screens at one, and the sixth-root screen in both fields.")
 
 
 def exact_original_identity(word):
@@ -255,7 +318,7 @@ def calibrate_indexed():
     print("Matched indexed suffix joins against the recursive length-39 calibration shard in both fields.")
 
 
-def calibrate_wide_index(width):
+def calibrate_wide_index(width, height_split=False):
     length = 2 * width - 1
     archive = Path(__file__).with_name(f"length{length}.tsv")
     prefixes = set()
@@ -277,15 +340,37 @@ def calibrate_wide_index(width):
             for prefix in selected
         }
         assert any(candidates for candidates, _ in direct.values())
-        output = check_output(
-            [*core, "--indexed-batch", "4", *flags, "--moments", "--indexed"],
-            input="\n".join(selected) + "\n", text=True,
-        )
-        index = {}
-        for block in output.split("shard ")[1:]:
-            prefix, records = block.split("\n", 1)
-            assert prefix not in index
-            index[prefix] = parse_output(records)
+        def run_index(extra):
+            output = check_output(
+                [*core, "--indexed-batch", "4", *extra, *flags, "--moments", "--indexed"],
+                input="\n".join(selected) + "\n", text=True,
+            )
+            result = {}
+            for block in output.split("shard ")[1:]:
+                prefix, records = block.split("\n", 1)
+                assert prefix not in result
+                result[prefix] = parse_output(records)
+            assert result.keys() == direct.keys()
+            return result
+
+        if height_split:
+            combined = {prefix: (set(), 0) for prefix in selected}
+            for lower, upper in [(-width, -1), (0, 0), (1, width)]:
+                batch = run_index(["--left-height", str(lower), str(upper)])
+                for prefix, (candidates, tested) in batch.items():
+                    words, count = combined[prefix]
+                    assert not words.intersection(candidates)
+                    for word in candidates:
+                        left = word[:length-width+1]
+                        height = sum((-1 if i % 2 == 0 else 1)
+                                     for i, color in enumerate(left) if color == "2")
+                        assert lower <= height <= upper
+                    words.update(candidates)
+                    combined[prefix] = (words, count + tested[length][0])
+            index = {prefix: (words, {length: (count, len(words))})
+                     for prefix, (words, count) in combined.items()}
+        else:
+            index = run_index([])
         assert index == direct
     print(f"Matched the packed width-{width} index with four direct length-{length} shards in both fields.")
 
@@ -336,7 +421,7 @@ def check_shard(path, candidates, depth):
 
 
 def verify_files(paths, necklaces=False, prefix_depth=None, parameter=None, prime=PRIME,
-                 moments=False):
+                 moments=False, residue=False):
     per_length, survivors, prefixes = Counter(), set(), set()
     for path in paths:
         candidates, tested = parse_output(path.read_text())
@@ -366,6 +451,8 @@ def verify_files(paths, necklaces=False, prefix_depth=None, parameter=None, prim
             assert height_moments(word) == (0, 0)
             assert unit_pair_sum(word) == 0
             assert unit_pair_area(word) == 0
+        if residue:
+            assert not any(height_residues(word))
         exact = laurent_trace(word)
         if parameter is not None:
             assert sum(c * pow(parameter, degree, prime) for degree, c in exact.items()) % prime == 1
@@ -389,12 +476,13 @@ if __name__ == "__main__":
         calibrate_necklaces(ARGS.parameter, ARGS.prime)
     if ARGS.moments:
         calibrate_unit_jet()
+        calibrate_sixth_root()
         calibrate_moments()
     if ARGS.wide_index is not None:
-        calibrate_wide_index(ARGS.wide_index)
+        calibrate_wide_index(ARGS.wide_index, ARGS.height_split)
     elif ARGS.indexed:
         calibrate_indexed()
     if ARGS.logs:
         verify_files(ARGS.logs, necklaces=ARGS.necklaces,
                      prefix_depth=ARGS.prefix_depth, parameter=ARGS.parameter, prime=ARGS.prime,
-                     moments=ARGS.moments)
+                     moments=ARGS.moments, residue=ARGS.height_residue)
