@@ -195,4 +195,14 @@ theorem unfaithful_of_reflection_square (L : List Color)
   intro e
   exact hn (foldFree_injective (e.trans (map_one foldFree).symm))
 
+/-- For an odd reflection list, a checked Laurent trace of one certifies
+that the integral matrix of its square is the identity. -/
+theorem square_eq_one_of_odd_trace (L : List Color) (hodd : L.length % 2 = 1)
+    (ht : (eval L).val.trace = 1) : eval L ^ 2 = 1 := by
+  have he : eval L = odd (mk (translate true L)) := by
+    simp [eval_decode, hodd, odd]
+  rw [he] at ht ⊢
+  rw [← folded_half_turn, ← rho_eq_one_iff]
+  exact (HalfTurnTrace.trace_iff_kernel _).mp ht
+
 end Burau4.ReflectionWords
