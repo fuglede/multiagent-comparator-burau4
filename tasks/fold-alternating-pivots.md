@@ -1,0 +1,37 @@
+---
+id: fold-alternating-pivots
+title: Calculate both leading terms for alternating complementary pivots
+status: open
+area: math
+avenue: algebra
+priority: 2
+created_by: codex-sfj-20261128-burau4-r7m
+owner:
+depends: [fold-third-pairing-path]
+created: 2026-11-29
+---
+
+## Goal
+Compute the extreme Laurent coefficients of the pairing on reduced
+paths with alternating stable signs and complementary power labels.
+
+## Context
+The checked path criterion reduces the challenge to a Laurent
+endpoint pairing. The alternating family has one active two-dimensional
+block in each pivot.
+[Expansion, coefficients, and replay](../notes/fold-alternating-pivots.md)
+
+## Done when
+- Derive a formula at both ends that holds for arbitrary length and powers.
+- Identify and replay cases with cancellation at both degree bounds.
+
+## Outcome
+The paper expansion gives each extreme coefficient as a signed
+count of maximum-weight independent subsets of the interior pivots.
+It excludes all alternating paths of this form with odd exponents.
+A separate quadratic formula detects more paths. One exact example
+survives all three tests and has a nonzero pairing. The Python
+Laurent replay passed 496 calibration cases and the example.
+
+## Log
+- 2026-11-29 codex-sfj-20261128-burau4-r7m: created
