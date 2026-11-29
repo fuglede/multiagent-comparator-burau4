@@ -57,8 +57,14 @@ At width 28 the cutoff-height-zero shard
 `000001000101110111010011110` at cyclic length 55 has 14,119,758
 words in each field. At the calibration value \(t=1\) 176 words
 pass the earlier indexed screens and exact specialization retains
-84, all of which the Gaussian join emits. The length-61 cutoff
-height one run uses \(t=-2\) modulo 2147483647 and is in progress.
+84, all of which the Gaussian join emits.
+
+At length 61 and cutoff height one, the first 128 depth-17
+shards contain 31,942,967,893,632 words and give zero
+survivors at \(t=-2\) modulo 2147483647. This cutoff height is
+disjoint from the width-28 height-zero pilot on the same
+prefixes. The shard archive records the coverage of the
+height-one run. [Height-one shard counts](fold-odd-reflection-sweep/length61-height-one-gaussian28.tsv)
 
 ```sh
 src=notes/fold-odd-reflection-sweep
@@ -68,6 +74,9 @@ python3 -B notes/fold-reflection-gaussian-join.py /tmp/reflection-baseline22 /tm
 c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=28 "$src/reflection_sweep.cpp" -o /tmp/reflection-baseline28
 c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=28 -DREFLECTION_GAUSSIAN_JOIN=1 "$src/reflection_sweep.cpp" -o /tmp/reflection-gaussian28
 python3 -B notes/fold-reflection-gaussian-join.py /tmp/reflection-baseline28 /tmp/reflection-gaussian28 --width 28
+python3 -B "$src/run_necklace_batches.py" /tmp/reflection-gaussian28 61 /tmp/reflection-61-gaussian1 \
+  --indexed --moments --shared-index --jobs 6 --prefix-depth 17 --limit 128 \
+  --left-height 1 1 --parameter 2147483645 --prime 2147483647
 ```
 
 The join condition is a paper deduction checked against exact
