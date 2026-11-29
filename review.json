@@ -1,12 +1,7 @@
 {
   "tip": "6fff60604f75376dd58815aa41e04711e0947b52",
-  "reviewer": "codex-burau-kernel-check-1128-61be",
+  "reviewer": "codex-sfj-20261128-burau4-r7m",
   "verdict": "approve",
-  "message": "Checked the signed cyclic factorization and frame reflection, all valuation drop cases, the order-six collision coefficient, and the simple-pole transition and recovery. Replayed the coefficient data and both obstructions with task lint in an archive of the exact tip. Independently checked the block factorization on 29,538 cyclic sequences through length six and replayed the pole cancellation and J collision cases. Git diff check passed.",
-  "notes": [
-    [
-      "notes/exterior-turns.md:48",
-      "Minor TeX typo: use \\mathcal P. The same typo occurs on line 86."
-    ]
-  ]
+  "message": "Replayed the exact Laurent exterior coefficients and both barriers, verified the first-order normalized state transitions and cyclic block factorization, and ran task lint. This approves the formalization proposal.",
+  "notes": []
 }
