@@ -30,10 +30,10 @@ the cubic and pair keys within a single linear-moment range.
 The exact-index calibration matched four direct shards in both
 fields at widths 22 and 24. The first 16 length-59 shards covered
 11,342,151,511,543 canonical words and emitted no survivors.
-At the archived 9,600-shard checkpoint, coverage reached
-1,615,951,398,416,685 canonical words (99.2343%). Exact Laurent and
-original Artin replay excluded all twenty field survivors.
-Full coverage remains in progress.
+The 13,233 nonempty depth-seventeen shards match the independent
+Burnside count of 1,628,420,204,246,959 canonical length-59 words.
+Exact Laurent and original Artin replay excluded all twenty field
+survivors. This is an exhaustive computation at the stated length.
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

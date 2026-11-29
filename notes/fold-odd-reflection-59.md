@@ -23,12 +23,15 @@ shards at width 24 covered 11,342,151,511,543 words
 with no modular survivors. The complete run uses the
 same manifest and extends that pilot.
 
-The full run is in progress.
-At the archived checkpoint, 9,600 prefix shards covered
-1,615,951,398,416,685 words, or 99.2343% of the Burnside count.
-The twenty field survivors
-all had nonconstant integral traces and nonidentity original
-Artin squares. [Checkpoint counts and survivors](fold-odd-reflection-sweep/length59-checkpoint.tsv)
+The completed counts match all 1,628,420,204,246,959 canonical
+length-59 words. The archive contains the 13,233 nonempty
+prefix shards. They already exhaust the independent Burnside
+count, so every omitted prefix is empty. The verification
+checked the depth-seventeen prefixes, the binary hash from the
+run manifest, and the centered moment and signed area conditions
+of all twenty candidates. All twenty had nonconstant integral
+traces and nonidentity squares in the original Artin matrices.
+[Complete nonempty shard counts and survivors](fold-odd-reflection-sweep/length59.tsv)
 
 ```sh
 src=notes/fold-odd-reflection-sweep
