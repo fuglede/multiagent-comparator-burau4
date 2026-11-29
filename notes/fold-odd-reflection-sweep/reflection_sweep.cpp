@@ -396,14 +396,20 @@ struct Sweep {
 #define REFLECTION_INDEX_DEPTH 16
 #endif
 constexpr int index_depth = REFLECTION_INDEX_DEPTH;
-static_assert(index_depth == 16 || index_depth == 18 || index_depth == 20);
+static_assert(index_depth >= 16 && index_depth <= 24 && index_depth % 2 == 0);
 constexpr unsigned code_count = 1u << index_depth;
 constexpr int tail_limit = index_depth / 2;
 using WordCount = std::uint64_t;
 
-// Length at most 63 keeps both signed moments within 32 bits.
+constexpr int cubic_bits = 24;
+constexpr std::int64_t cubic_bound = std::int64_t{1} << (cubic_bits - 1);
+constexpr std::uint64_t cubic_mask = (std::uint64_t{1} << cubic_bits) - 1;
+static_assert(16 + cubic_bits + index_depth <= 64);
+
+// The signed linear and cubic tail moments fit in 16 and 24 bits.
 std::uint64_t pack(int linear, std::int64_t cubic) {
-    return (std::uint64_t(std::uint32_t(linear)) << 32) | std::uint32_t(cubic);
+    return (std::uint64_t(std::uint16_t(linear)) << cubic_bits)
+        | (std::uint64_t(cubic) & cubic_mask);
 }
 
 int positive_mod3(int n) {
@@ -417,15 +423,20 @@ struct Tail {
 };
 
 struct Bucket {
-    std::vector<std::pair<std::uint64_t, unsigned>> entries;
+    std::vector<std::uint64_t> entries;
     int min_linear = std::numeric_limits<int>::max();
     int max_linear = std::numeric_limits<int>::min();
 
     void insert(int linear, std::int64_t cubic, unsigned code) {
-        entries.emplace_back(pack(linear, cubic), code);
+        entries.push_back((pack(linear, cubic) << index_depth) | code);
         min_linear = std::min(linear, min_linear);
         max_linear = std::max(linear, max_linear);
     }
+};
+
+struct TailMoments {
+    HeightMoments moments;
+    int offset;
 };
 
 template<Residue prime>
@@ -440,42 +451,71 @@ struct MomentIndex {
         : length(n), left_limit((n - index_depth + 2) / 2), arithmetic(parameter, n),
           tails(code_count), buckets((2 * left_limit + 1) * 3 * (2 * tail_limit + 1)) {
         const Matrix identity{1, 0, 0, 0, 1, 0, 0, 0, 1};
-        for (unsigned code = 0; code < code_count; ++code) {
-            const int count = __builtin_popcount(code);
-            const int color = positive_mod3(-index_depth - count);
-            int current = color;
-            auto right = identity;
-            HeightMoments state;
-            for (int shift = index_depth - 1; shift >= 1; --shift) {
-                current = Arithmetic::after_turn(current, (code >> shift) & 1);
-                state.append(current, length - shift);
-                right = arithmetic.product(right, current);
+        std::vector<TailMoments> states(code_count);
+        std::array<unsigned, 3 * (2 * tail_limit + 1)> sizes{};
+        for (int color = 0; color < 3; ++color) {
+            fill_tails(color, color, index_depth - 1, 0, identity, {}, states, sizes);
+        }
+        unsigned total = 0;
+        for (auto size : sizes) {
+            total += size;
+        }
+        if (total != code_count) {
+            throw std::logic_error("The suffix traversal did not fill the index.");
+        }
+        for (int left = -left_limit; left <= left_limit; ++left) {
+            const int start = offset(left, 0, -tail_limit);
+            for (std::size_t i = 0; i < sizes.size(); ++i) {
+                buckets[start + i].entries.reserve(sizes[i]);
             }
-            auto& data = tails[code];
-            data.count = count;
-            for (int i = 0; i != 3; ++i) {
-                for (int j = 0; j != 3; ++j) {
-                    data.transpose[3*i+j] = right[3*j+i];
-                }
-            }
-            for (int left = -left_limit; left <= left_limit; ++left) {
+            for (unsigned code = 0; code < code_count; ++code) {
+                const auto& data = states[code];
+                const auto& state = data.moments;
                 const int displacement = left - state.height;
-                bucket(left, color, state.height).insert(
+                buckets[start + data.offset].insert(
                     2 * state.first + displacement * state.exponent,
                     state.centered_cubic(displacement), code);
             }
+            for (std::size_t i = 0; i < sizes.size(); ++i) {
+                auto& entries = buckets[start + i].entries;
+                std::sort(entries.begin(), entries.end());
+            }
         }
-        for (auto& bucket : buckets) {
-            std::sort(bucket.entries.begin(), bucket.entries.end());
+    }
+
+    // Each sequence of the first width-minus-one turns admits two initial
+    // colors. The two options have different closing bits.
+    void fill_tails(int initial, int current, int shift, unsigned code, const Matrix& right,
+                    const HeightMoments& state, std::vector<TailMoments>& states,
+                    std::array<unsigned, 3 * (2 * tail_limit + 1)>& sizes) {
+        if (shift == 0) {
+            if (current == 0) {
+                return;
+            }
+            code = (code << 1) | (2 - current);
+            const int slot = initial * (2 * tail_limit + 1) + state.height + tail_limit;
+            ++sizes[slot];
+            states[code] = {state, slot};
+            auto& data = tails[code];
+            data.count = __builtin_popcount(code);
+            for (int i = 0; i < 3; ++i) {
+                for (int j = 0; j < 3; ++j) {
+                    data.transpose[3*i+j] = right[3*j+i];
+                }
+            }
+            return;
+        }
+        for (int bit = 0; bit < 2; ++bit) {
+            const int next = Arithmetic::after_turn(current, bit);
+            auto moments = state;
+            moments.append(next, length - shift);
+            fill_tails(initial, next, shift - 1, (code << 1) | bit,
+                       arithmetic.product(right, next), moments, states, sizes);
         }
     }
 
     int offset(int left, int color, int right) const {
         return (3 * (left + left_limit) + color) * (2 * tail_limit + 1) + right + tail_limit;
-    }
-
-    Bucket& bucket(int left, int color, int right) {
-        return buckets[offset(left, color, right)];
     }
 
     const Bucket& bucket(int left, int color, int right) const {
@@ -592,11 +632,16 @@ struct IndexedSweep {
             if (linear < bucket.min_linear || linear > bucket.max_linear) {
                 continue;
             }
-            const auto key = pack(linear, -height.centered_cubic(-full_height));
+            const auto cubic = -height.centered_cubic(-full_height);
+            if (cubic < -cubic_bound || cubic >= cubic_bound) {
+                continue;
+            }
+            const auto key = pack(linear, cubic);
             const auto first = std::lower_bound(bucket.entries.begin(), bucket.entries.end(),
-                                                 std::make_pair(key, 0u));
-            for (auto entry = first; entry != bucket.entries.end() && entry->first == key; ++entry) {
-                const auto code = entry->second;
+                                                 key << index_depth);
+            for (auto entry = first; entry != bucket.entries.end() && (*entry >> index_depth) == key;
+                 ++entry) {
+                const auto code = static_cast<unsigned>(*entry) & (code_count - 1);
                 const auto& tail = index.tails[code];
                 if (tail.count > limit || !canonical((digits << index_depth) | code, period)) {
                     continue;

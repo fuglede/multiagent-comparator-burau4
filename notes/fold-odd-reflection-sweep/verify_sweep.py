@@ -14,6 +14,8 @@ PARSER.add_argument("sweep", type=Path, help="compiled native replay")
 PARSER.add_argument("logs", type=Path, nargs="*", help="completed output files from one sweep")
 PARSER.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
 PARSER.add_argument("--indexed", action="store_true", help="calibrate indexed suffix joins")
+PARSER.add_argument("--wide-index", type=int, choices=(22, 24),
+                    help="calibrate the specified wide index on archived survivor shards")
 PARSER.add_argument("--moments", action="store_true", help="verify the logged height-moment screen")
 PARSER.add_argument("--necklaces", action="store_true", help="validate the rotational quotient")
 PARSER.add_argument("--prefix-depth", type=int, help="require all binary prefix shards at this depth")
@@ -25,6 +27,8 @@ if ARGS.prefix_depth is not None and (not ARGS.necklaces or ARGS.prefix_depth < 
     PARSER.error("--prefix-depth requires necklace logs and a nonnegative depth")
 if ARGS.indexed and not ARGS.moments:
     PARSER.error("--indexed requires --moments")
+if ARGS.wide_index is not None and not ARGS.indexed:
+    PARSER.error("--wide-index requires --indexed")
 if ARGS.moments and not ARGS.necklaces:
     PARSER.error("--moments requires necklace logs")
 SWEEP = ARGS.sweep.resolve()
@@ -182,6 +186,41 @@ def calibrate_indexed():
     print("Matched indexed suffix joins against the recursive length-39 calibration shard in both fields.")
 
 
+def calibrate_wide_index(width):
+    length = 2 * width - 1
+    archive = Path(__file__).with_name(f"length{length}.tsv")
+    prefixes = set()
+    for row in archive.read_text().splitlines()[1:]:
+        fields = row.split("\t")
+        if len(fields) < 3 or fields[2] in {"", "-"}:
+            continue
+        for word in fields[2].split(","):
+            colors = tuple(map(int, word))
+            turns = tuple((b - a) % 3 - 1 for a, b in zip(colors, colors[1:] + colors[:1]))
+            prefixes.add("".join(map(str, turns[:width - 1])))
+    ordered = sorted(prefixes)
+    selected = [ordered[i * (len(ordered) - 1) // 3] for i in range(4)]
+    for flags in ([], ["--prime31"]):
+        core = [str(SWEEP), "1", str(length)]
+        direct = {
+            prefix: parse_output(check_output(
+                [*core, "--necklaces", prefix, *flags, "--moments"], text=True))
+            for prefix in selected
+        }
+        assert any(candidates for candidates, _ in direct.values())
+        output = check_output(
+            [*core, "--indexed-batch", "4", *flags, "--moments", "--indexed"],
+            input="\n".join(selected) + "\n", text=True,
+        )
+        index = {}
+        for block in output.split("shard ")[1:]:
+            prefix, records = block.split("\n", 1)
+            assert prefix not in index
+            index[prefix] = parse_output(records)
+        assert index == direct
+    print(f"Matched the packed width-{width} index with four direct length-{length} shards in both fields.")
+
+
 def color_word(turns):
     color = 0
     colors = [str(color)]
@@ -279,7 +318,9 @@ if __name__ == "__main__":
         calibrate_necklaces(ARGS.parameter, ARGS.prime)
     if ARGS.moments:
         calibrate_moments()
-    if ARGS.indexed:
+    if ARGS.wide_index is not None:
+        calibrate_wide_index(ARGS.wide_index)
+    elif ARGS.indexed:
         calibrate_indexed()
     if ARGS.logs:
         verify_files(ARGS.logs, necklaces=ARGS.necklaces,
