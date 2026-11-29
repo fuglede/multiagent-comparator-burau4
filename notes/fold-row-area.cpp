@@ -80,31 +80,117 @@ std::array<Matrix, 4> generators(std::uint64_t t) {
 using Packed = std::uint64_t;
 using WordCode = std::uint64_t;
 using Offset = std::int32_t;
-constexpr int maxCodeRadius = 22;
+constexpr int maxCodeRadius = 24;
 constexpr std::size_t bufferRecords = 32768;
 constexpr std::array<Offset, 4> xStep{1, -1, 0, 0};
 constexpr std::array<Offset, 4> yStep{0, 0, 1, -1};
 constexpr char alphabet[] = "aAbB";
 
+constexpr int moment_modulus = 4;
+constexpr int moment_keys = moment_modulus*moment_modulus;
+using MomentCounts = std::array<WordCode, moment_keys>;
+
+int translate_moments(int key, int x, int y) {
+    const int a = static_cast<unsigned>(key / moment_modulus+x) % moment_modulus;
+    const int b = static_cast<unsigned>(key % moment_modulus+y) % moment_modulus;
+    return a*moment_modulus+b;
+}
+
+std::pair<int, int> moment_step(int x, int y, int letter) {
+    return {x*(x-1)/2*yStep[letter], y*(y+1)/2*xStep[letter]};
+}
+
 struct Prefix {
     int depth = 0, previous = -1, x = 0, y = 0;
     WordCode rank = 0;
+    int moment = 0;
 
     Prefix extend(int letter) const {
         const auto nextRank = depth == 0 ? letter
             : 3 * rank + (letter - (letter > (previous ^ 1)));
-        return {depth + 1, letter, x + xStep[letter], y + yStep[letter], nextRank};
+        const auto [dx, dy] = moment_step(x, y, letter);
+        return {depth+1, letter, x+xStep[letter], y+yStep[letter], nextRank,
+                translate_moments(moment, dx, dy)};
     }
 };
+
+class MomentSuffixes {
+public:
+    MomentSuffixes(int radius, int target_x, int target_y)
+        : radius_(radius), width_(2*radius+1),
+          totals_(std::size_t(radius+1)*width_*width_*5) {
+        for (int remaining = 0; remaining <= radius_; ++remaining) {
+            const int depth = radius_-remaining;
+            for (int x = -depth; x <= depth; ++x) {
+                const int yBound = depth-std::abs(x);
+                for (int y = -yBound; y <= yBound; ++y) {
+                    if (std::abs(target_x-x)+std::abs(target_y-y) > remaining) {
+                        continue;
+                    }
+                    for (int previous = -1; previous < 4; ++previous) {
+                        auto& current = totals_[index(remaining, x, y, previous)];
+                        current[0] = x == target_x && y == target_y;
+                        for (int letter = 0; remaining > 0 && letter < 4; ++letter) {
+                            if (letter == (previous ^ 1)) {
+                                continue;
+                            }
+                            const auto [dx,dy] = moment_step(x, y, letter);
+                            const auto& children = totals_[index(remaining-1, x+xStep[letter],
+                                                                 y+yStep[letter], letter)];
+                            for (int m = 0; m < moment_keys; ++m) {
+                                current[translate_moments(m, dx, dy)] += children[m];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    WordCode count(const Prefix& prefix, int target) const {
+        const auto rest = translate_moments(target, -(prefix.moment / moment_modulus),
+                                           -(prefix.moment % moment_modulus));
+        return totals_[index(radius_-prefix.depth, prefix.x, prefix.y, prefix.previous)][rest];
+    }
+
+private:
+    std::size_t index(int length, int x, int y, int previous) const {
+        return ((std::size_t(length)*width_+radius_+x)*width_+radius_+y)*5+previous+1;
+    }
+
+    int radius_, width_;
+    std::vector<MomentCounts> totals_;
+};
+
+bool sorts_in_place(WordCode count) { return count > 250'000'000; }
 
 struct ExponentBucket {
     int x, y;
     WordCode count;
+    const MomentCounts* refinements = nullptr;
+    int moment = 0;
 
-    // Large groups sort their records in place to cap peak memory.
-    bool sortsInPlace() const { return count > 250'000'000; }
-    WordCode storageSlots() const { return sortsInPlace() ? count : 2 * count; }
+    bool accepts(const Prefix& prefix, const MomentSuffixes* suffixes) const {
+        return x == prefix.x && y == prefix.y && (suffixes == nullptr || moment == prefix.moment);
+    }
+
+    WordCode storageSlots() const {
+        const auto slots = [](WordCode size) { return sorts_in_place(size) ? size : 2*size; };
+        if (refinements == nullptr) {
+            return slots(count);
+        }
+        WordCode largest = 0;
+        for (const auto part : *refinements) {
+            largest = std::max(largest, slots(part));
+        }
+        return largest;
+    }
 };
+
+#ifndef FOLD_ROW_MOMENT_THRESHOLD
+#define FOLD_ROW_MOMENT_THRESHOLD 750000000
+#endif
+constexpr WordCode moment_threshold = FOLD_ROW_MOMENT_THRESHOLD;
 
 // A reversible mix disperses the row and exponent fields across shards.
 // Any fingerprint collision only adds a pair to the next exact sieve.
@@ -209,13 +295,25 @@ public:
         std::cerr << "total " << visited << ' ' << firstMatches << ' ' << bothMatches << '\n';
     }
 
-    void runByExponents(unsigned jobs) {
+    void runByExponents(unsigned jobs, bool refine) {
         fillCompletions();
+        const auto distribution = refine ? momentDistribution() : std::vector<MomentCounts>{};
         std::vector<ExponentBucket> buckets;
         for (int x = -radius_; x <= radius_; ++x) {
             for (int y = -radius_; y <= radius_; ++y) {
                 if (const auto count = countCompletions({}, x, y)) {
-                    buckets.push_back({x, y, count});
+                    const auto* parts = refine && count > moment_threshold
+                        ? &distribution[planeIndex(x, y)] : nullptr;
+                    if (parts != nullptr) {
+                        WordCode divided = 0;
+                        for (const auto part : *parts) {
+                            divided += part;
+                        }
+                        if (divided != count) {
+                            throw std::logic_error("Moment groups disagree with the signed exponent count.");
+                        }
+                    }
+                    buckets.push_back({x, y, count, parts});
                 }
             }
         }
@@ -370,6 +468,61 @@ private:
         return word;
     }
 
+    std::size_t planeIndex(int x, int y) const {
+        const int width = 2*radius_+1;
+        return std::size_t(x+radius_)*width+y+radius_;
+    }
+
+    std::vector<MomentCounts> momentDistribution() const {
+        const int width = 2*radius_+1;
+        std::vector<MomentCounts> totals(width*width);
+        using Layer = std::vector<std::array<MomentCounts, 4>>;
+        Layer frontier(totals.size()), next(totals.size());
+        const int start_depth = std::min(radius_, 3);
+        const auto seed = [&](const auto& self, const Prefix& prefix) -> void {
+            const auto index = planeIndex(prefix.x, prefix.y);
+            ++totals[index][prefix.moment];
+            if (prefix.depth == start_depth) {
+                if (prefix.previous >= 0) {
+                    ++frontier[index][prefix.previous][prefix.moment];
+                }
+                return;
+            }
+            for (int letter = 0; letter < 4; ++letter) {
+                if (allows(prefix, letter)) {
+                    self(self, prefix.extend(letter));
+                }
+            }
+        };
+        seed(seed, {});
+        for (int depth = start_depth; depth < radius_; ++depth) {
+            std::fill(next.begin(), next.end(), Layer::value_type{});
+            for (int x = -depth; x <= depth; ++x) {
+                const int yBound = depth-std::abs(x);
+                for (int y = -yBound; y <= yBound; ++y) {
+                    const auto& current = frontier[planeIndex(x, y)];
+                    for (int letter = 0; letter < 4; ++letter) {
+                        const auto target = planeIndex(x+xStep[letter], y+yStep[letter]);
+                        const auto [dx,dy] = moment_step(x, y, letter);
+                        for (int m = 0; m < moment_keys; ++m) {
+                            WordCode amount = 0;
+                            for (int previous = 0; previous < 4; ++previous) {
+                                if (previous != (letter ^ 1)) {
+                                    amount += current[previous][m];
+                                }
+                            }
+                            const int key = translate_moments(m, dx, dy);
+                            next[target][letter][key] += amount;
+                            totals[target][key] += amount;
+                        }
+                    }
+                }
+            }
+            frontier.swap(next);
+        }
+        return totals;
+    }
+
     std::size_t completionIndex(int remaining, int x, int y) const {
         const int width = 2 * radius_ + 1;
         return ((remaining * width + radius_ + x) * width) + radius_ + y;
@@ -421,12 +574,30 @@ private:
         return count;
     }
 
-    std::string decodeInBucket(const ExponentBucket& bucket, WordCode index) const {
+    WordCode countBucketCompletions(const Prefix& prefix, const ExponentBucket& bucket,
+                                    const MomentSuffixes* suffixes) const {
+        if (suffixes == nullptr) {
+            return countCompletions(prefix, bucket.x, bucket.y);
+        }
+        if (!prune_ || prefix.depth >= 3 || prefix.depth == radius_) {
+            return suffixes->count(prefix, bucket.moment);
+        }
+        WordCode count = bucket.accepts(prefix, suffixes);
+        for (int letter = 0; letter < 4; ++letter) {
+            if (allows(prefix, letter)) {
+                count += countBucketCompletions(prefix.extend(letter), bucket, suffixes);
+            }
+        }
+        return count;
+    }
+
+    std::string decodeInBucket(const ExponentBucket& bucket, const MomentSuffixes* suffixes,
+                               WordCode index) const {
         Prefix prefix;
         std::string word;
         word.reserve(radius_);
         for (;;) {
-            if (prefix.x == bucket.x && prefix.y == bucket.y) {
+            if (bucket.accepts(prefix, suffixes)) {
                 if (index == 0) {
                     return word;
                 }
@@ -441,7 +612,7 @@ private:
                     continue;
                 }
                 const auto child = prefix.extend(letter);
-                const auto count = countCompletions(child, bucket.x, bucket.y);
+                const auto count = countBucketCompletions(child, bucket, suffixes);
                 if (index < count) {
                     prefix = child;
                     word.push_back(alphabet[letter]);
@@ -457,8 +628,9 @@ private:
     }
 
     void enumerateExponents(const Row& row, const Prefix& prefix, const ExponentBucket& target,
-                            unsigned bits, std::vector<Packed>& records) const {
-        if (prefix.x == target.x && prefix.y == target.y) {
+                            const MomentSuffixes* suffixes, unsigned bits,
+                            std::vector<Packed>& records) const {
+        if (target.accepts(prefix, suffixes)) {
             const auto hash = digest(row, prefix.x, prefix.y);
             records.push_back((hash << bits) | records.size());
         }
@@ -470,10 +642,11 @@ private:
                 continue;
             }
             const auto child = prefix.extend(letter);
-            const int distance = std::abs(child.x - target.x) + std::abs(child.y - target.y);
-            if (distance <= radius_ - child.depth) {
-                enumerateExponents(multiply<firstModulus>(row, adjusted_[prefix.x + radius_][letter]),
-                                   child, target, bits, records);
+            const int distance = std::abs(child.x-target.x)+std::abs(child.y-target.y);
+            if (distance <= radius_-child.depth && (suffixes == nullptr ||
+                    countBucketCompletions(child, target, suffixes) != 0)) {
+                enumerateExponents(multiply<firstModulus>(row, adjusted_[prefix.x+radius_][letter]),
+                                   child, target, suffixes, bits, records);
             }
         }
     }
@@ -582,20 +755,43 @@ private:
         return result;
     }
 
-    std::array<WordCode, 2> checkExponentBucket(const ExponentBucket& bucket,
-                                               std::ostream& output) const {
+    std::array<WordCode, 2> checkRowGroup(const ExponentBucket& bucket,
+                                         const MomentSuffixes* suffixes, std::ostream& output) const {
         unsigned bits = 0;
         while ((bucket.count - 1) >> bits) {
             ++bits;
         }
         std::vector<Packed> records;
         records.reserve(bucket.count);
-        enumerateExponents({0, 0, 1}, {}, bucket, bits, records);
+        enumerateExponents({0, 0, 1}, {}, bucket, suffixes, bits, records);
         if (records.size() != bucket.count) {
             throw std::logic_error("Exponent bucket count disagrees with the suffix recurrence.");
         }
-        return checkRecords(records, bits, [&](auto index) { return decodeInBucket(bucket, index); },
-                            output, bucket.sortsInPlace());
+        return checkRecords(records, bits,
+            [&](auto index) { return decodeInBucket(bucket, suffixes, index); },
+            output, sorts_in_place(bucket.count));
+    }
+
+    std::array<WordCode, 2> checkExponentBucket(const ExponentBucket& bucket,
+                                               std::ostream& output) const {
+        if (bucket.refinements == nullptr) {
+            return checkRowGroup(bucket, nullptr, output);
+        }
+        MomentSuffixes suffixes(radius_, bucket.x, bucket.y);
+        std::array<WordCode, 2> totals{};
+        for (int moment = 0; moment < moment_keys; ++moment) {
+            const auto count = (*bucket.refinements)[moment];
+            const ExponentBucket group{bucket.x, bucket.y, count, nullptr, moment};
+            if (count != countBucketCompletions({}, group, &suffixes)) {
+                throw std::logic_error("The two moment group counts disagree.");
+            }
+            if (count != 0) {
+                const auto results = checkRowGroup(group, &suffixes, output);
+                totals[0] += results[0];
+                totals[1] += results[1];
+            }
+        }
+        return totals;
     }
 
     std::array<WordCode, 2> checkShard(unsigned shard) const {
@@ -634,14 +830,15 @@ private:
 
 int main(int argc, char** argv) {
     try {
-        if (argc >= 4 && std::string_view(argv[2]) == "exponents") {
+        const auto mode = argc >= 3 ? std::string_view(argv[2]) : std::string_view{};
+        if (argc >= 4 && (mode == "exponents" || mode == "moments")) {
             const int radius = std::stoi(argv[1]);
             const int jobs = std::stoi(argv[3]);
             if (radius < 0 || radius > maxCodeRadius || jobs < 1
                     || argc > 5 || (argc == 5 && std::string_view(argv[4]) != "full")) {
-                throw std::invalid_argument("Supply radius 0–22, exponents, a positive job count, and optionally 'full'.");
+                throw std::invalid_argument("Supply radius 0–24, exponents or moments, a positive job count, and optionally 'full'.");
             }
-            RowCollision(radius, 1, 1, {}, argc == 4).runByExponents(jobs);
+            RowCollision(radius, 1, 1, {}, argc == 4).runByExponents(jobs, mode == "moments");
             return 0;
         }
         if (argc < 5 || argc > 6 || (argc == 6 && std::string(argv[5]) != "full")) {
@@ -652,7 +849,7 @@ int main(int argc, char** argv) {
         const int groups = std::stoi(argv[3]);
         if (radius < 0 || radius > maxCodeRadius || bits < 1 || bits > 10 ||
                 groups < 1 || groups > (1 << bits) || (1 << bits) % groups != 0) {
-            throw std::invalid_argument("Use radius 0–22, 1–10 shard bits and a group count dividing the shards.");
+            throw std::invalid_argument("Use radius 0–24, 1–10 shard bits and a group count dividing the shards.");
         }
         RowCollision(radius, bits, groups, argv[4], argc == 5).run();
     } catch (const std::exception& error) {
