@@ -32,9 +32,11 @@ the split height ranges. An independent positive fixture checks ten
 candidates that should pass the indexed join. The width-28 shard
 contains 14,119,758 words in each field. Direct Gaussian multiplication
 and the indexed join both retain 84 of its 176 earlier candidates.
-At length 61, the first 128 prefixes at cutoff heights one and
-minus one give zero field survivors in 31,942,967,893,632 and
-32,676,040,802,883 words respectively.
+At length 61, the first 128 prefixes at cutoff heights one, minus one,
+two, and minus two give zero field survivors in 31,942,967,893,632,
+32,676,040,802,883, 29,024,591,747,370, and 30,403,916,566,360 words,
+respectively. With the height-zero pilot the five disjoint slices
+cover 157,290,678,475,481 words.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created

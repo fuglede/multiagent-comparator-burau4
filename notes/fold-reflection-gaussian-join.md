@@ -66,9 +66,14 @@ disjoint from the width-28 height-zero pilot on the same
 prefixes. The shard archive records the coverage of the
 height-one run. The same 128 prefixes at cutoff height minus one
 contain 32,676,040,802,883 words and also give zero survivors.
-The three disjoint height slices total 97,862,170,161,751 words.
+Heights two and minus two on those prefixes contain
+29,024,591,747,370 and 30,403,916,566,360 words, respectively.
+Both give zero survivors. The five disjoint height slices
+cover 157,290,678,475,481 words altogether.
 [Height-one counts](fold-odd-reflection-sweep/length61-height-one-gaussian28.tsv)
 [Height-minus-one counts](fold-odd-reflection-sweep/length61-height-negative-one-gaussian28.tsv)
+[Height-two counts](fold-odd-reflection-sweep/length61-height-two-gaussian28.tsv)
+[Height-minus-two counts](fold-odd-reflection-sweep/length61-height-negative-two-gaussian28.tsv)
 
 ```sh
 src=notes/fold-odd-reflection-sweep
@@ -84,6 +89,12 @@ python3 -B "$src/run_necklace_batches.py" /tmp/reflection-gaussian28 61 /tmp/ref
 python3 -B "$src/run_necklace_batches.py" /tmp/reflection-gaussian28 61 /tmp/reflection-61-gaussian-negative-one \
   --indexed --moments --shared-index --jobs 6 --prefix-depth 17 --limit 128 \
   --left-height -1 -1 --parameter 2147483645 --prime 2147483647
+python3 -B "$src/run_necklace_batches.py" /tmp/reflection-gaussian28 61 /tmp/reflection-61-gaussian2 \
+  --indexed --moments --shared-index --jobs 6 --prefix-depth 17 --limit 128 \
+  --left-height 2 2 --parameter 2147483645 --prime 2147483647
+python3 -B "$src/run_necklace_batches.py" /tmp/reflection-gaussian28 61 /tmp/reflection-61-gaussian-negative-two \
+  --indexed --moments --shared-index --jobs 6 --prefix-depth 17 --limit 128 \
+  --left-height -2 -2 --parameter 2147483645 --prime 2147483647
 ```
 
 The join condition is a paper deduction checked against exact
