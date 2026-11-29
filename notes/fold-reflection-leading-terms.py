@@ -2,7 +2,7 @@
 
 from collections import Counter
 from functools import reduce
-from itertools import product
+from itertools import permutations, product
 from pathlib import Path
 from runpy import run_path
 
@@ -105,6 +105,36 @@ def partial_conjugation(word, fixed, moved):
     return tuple(reduced[first:last+1])
 
 
+def centered_moments(word):
+    labels = []
+    height = 0
+    for j, color in enumerate(word):
+        sign = (-1) ** (j % 2)
+        if color == 1:
+            labels.append((height, sign))
+        elif color == 2:
+            height -= sign
+    return tuple(sum(m * (2*h-height)**k for h, m in labels) for k in (1, 3))
+
+
+def check_combined_obstruction():
+    word = tuple(map(int, "010101201210210102102"))
+    frontier = {word}
+    moves = tuple(permutations(range(3), 2))
+    for depth in range(3):
+        for image in frontier:
+            distances = tuple((b-a) % 3 for a, b in zip(image, image[1:] + image[:1]))
+            assert leading(distances) == leading(tuple(3-d for d in distances)) == 0
+            for colors in permutations(range(3)):
+                assert centered_moments(tuple(colors[c] for c in image)) == (0, 0)
+        if depth < 2:
+            frontier = {partial_conjugation(image, i, j) for image in frontier for i, j in moves}
+    polynomial = trace(word)
+    assert min(polynomial) == -27 and max(polynomial) == 27
+    assert polynomial[-27] == 1 and polynomial[27] == -1
+    assert polynomial == trace(word, source) and polynomial != one
+
+
 def check():
     for normal, root in zip(source, matrices):
         assert multiply(normal, basis) == multiply(basis, root)
@@ -131,7 +161,8 @@ def check():
     assert all(len(partial_conjugation(fixture, i, j)) >= len(fixture)
                for i, j in product(range(3), repeat=2) if i != j)
     assert trace(fixture) != one
-    print(f"Checked the leading coefficients of {checked} odd necklaces and the length-11 fixture.")
+    check_combined_obstruction()
+    print(f"Checked {checked} odd necklaces and the length-11 and length-21 fixtures.")
 
 
 if __name__ == "__main__":

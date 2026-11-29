@@ -89,6 +89,17 @@ Laurent trace nevertheless differs from one. Thus the two
 extreme coefficients and one-step length reduction leave a
 nontrivial case for the full trace criterion.
 
+The length-21 word `010101201210210102102` passes both
+leading-coefficient screens and the two centered height
+moment screens in every color relabeling. This remains true
+for all cyclically reduced results of one or two partial
+conjugations. The exact trace has both a \(t^9\) term and a
+\(-t^{-9}\) term. The replay exhausts these partial
+conjugations and verifies the extreme terms in both matrix
+frames. This gives an exact obstruction to combining the
+first leading coefficient with the two moments at that
+depth.
+
 ## Polynomial transfer for the remaining trace
 
 Let \(P e_j=e_{j+1}\) and put \(r=y^{-3}\). After a
