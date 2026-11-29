@@ -102,6 +102,10 @@ def pairing(routes, marks, signs):
     for face in marks:
         for edge, sign in routes[face]:
             increments[edge] += sign
+    return pairing_from_steps(increments, signs)
+
+
+def pairing_from_steps(increments, signs):
     degree = 0
     polynomial = Counter({0: 1})
     for change, sign in zip(increments, signs):
@@ -110,6 +114,15 @@ def pairing(routes, marks, signs):
         polynomial[degree+1] -= sign
     polynomial[degree+increments[-1]] += 1
     return {d: c for d, c in polynomial.items() if c}
+
+
+def circular_steps(pairs, reflection, gap, depths):
+    circumference = 2 * pairs
+    for step in range(pairs):
+        token = (-step*reflection-gap) % circumference
+        depth = min(token, circumference-1-token)
+        mass = sum(depth < mark for mark in depths)
+        yield mass if token >= pairs else -mass
 
 
 def diagrams(crossings, calibrating):
@@ -137,7 +150,17 @@ def diagrams(crossings, calibrating):
                 if not calibrating and exterior in (first, last):
                     continue
                 key = (order, signs, first, last, exterior)
-                yield key, pairing(routes, (*endpoint_faces, first, last), signs)
+                marks = (*endpoint_faces, first, last)
+                polynomial = pairing(routes, marks, signs)
+                if leaves == 2 and 0 < crossings <= 12 and exterior in bigons:
+                    pairs = crossings + 1
+                    reflection = ((order.index(0)+1)*signs[0]) % (2*pairs)
+                    middle = (reflection+1) // 2
+                    depths = tuple(len(routes[face]) for face in marks)
+                    assert any(polynomial == pairing_from_steps(
+                        tuple(circular_steps(pairs, reflection, gap, depths)), signs)
+                        for gap in (middle, middle+pairs))
+                yield key, polynomial
 
 
 def point_push(key):

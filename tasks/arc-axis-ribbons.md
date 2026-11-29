@@ -31,7 +31,11 @@ direct Dyck enumeration through twelve crossings. The replay
 checks 214 explicit Artin products and exhausts 200,322 ribbon
 placements through thirty-two crossings. The 7,226 placements
 with zero capped pairing all fail the full Laurent condition
-for equality of axes. Longer diagrams remain open.
+for equality of axes. A further paper argument excludes the
+path families with reflection offsets \(\pm1\) and
+\(\pm(m-1)\) at every crossing count, where \(m\) is the
+number of chords. It uses the exact signed degree increments
+along each reflection path.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created

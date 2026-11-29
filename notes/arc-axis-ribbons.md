@@ -92,6 +92,88 @@ the four marked faces and then take the prefix sums in the
 order along \(\alpha\). The full sum is the last endpoint
 degree. This computes the pairing by exact integers.
 
+## Two path families at every crossing count
+
+Put \(m=n+1\). Label the \(2m\) circle tokens from the first
+common endpoint, with the last endpoint at token \(m\). In
+the path case the matching is \(i\mapsto r-i\pmod{2m}\) with
+\(r\) odd. The switch across \(\gamma\) is \(i\mapsto-i\), so
+the \(j\)-th chord departure is at \(-jr\) and its arrival at
+\((j+1)r\). The two bigonal gaps are at \(c=(r+1)/2\) and
+\(c+m\), measured immediately before their tokens. Choose the
+gap containing the cap as the origin for the chord depths.
+
+After this shift a departure token \(v\) pairs with \(2m-1-v\).
+The chord depth is \(a=\min(v,2m-1-v)\). Let \(W(a)\) count
+the marked face depths greater than \(a\). The increment
+in the pairing degree is \(-W(a)\) for \(v<m\) and \(+W(a)\)
+for \(v\ge m\). This follows by crossing that chord away from
+the exterior along the dual path. Switching the cap gap
+reverses the step sign and replaces \(a\) by \(m-1-a\), with
+\(W\) computed in the new depths.
+
+For \(r=1\), the two common endpoints contribute at depths
+zero and \(m\). At least one other mark is at depth \(m\) to
+fill the other bigon. From gap one, every increment is positive
+and the last has magnitude at least two. The first and last
+endpoint terms give the actual extreme degrees. From gap
+\(m+1\), every increment is negative and the first has
+magnitude at least two, with the same conclusion. The Laurent
+width is at least three for every positive crossing count.
+
+For \(r=m-1\), write \(m=2l\). The depths of the two endpoints
+are \(l-1,l+1\), exchanged when switching the cap gap. One
+other mark is at depth \(m\) and the last is at some depth
+\(b\in[1,m]\). Thus
+\[
+ W(a)=1+\mathbf 1_{a<b}+\mathbf 1_{a<l-1}+\mathbf 1_{a<l+1}.
+\]
+Interior crossing signs alternate, starting positive. From
+gap \(l\), put \(s=2q\) for pair number \(q=0,\ldots,l-1\).
+The increments in that pair are as follows.
+
+| Range | First step | Second step |
+| --- | --- | --- |
+| \(s+1<l\) | \(+W(l-s-1)\) | \(-W(l+s+1)\) |
+| \(s+1=l\) | \(+W(0)\) | \(+W(2l-1)\) |
+| \(s\ge l\) | \(-W(s-l)\) | \(+W(3l-s-2)\) |
+
+At gap \(3l\) negate both steps and complement each depth.
+Every early pair strictly increases its endpoint degree and
+every late pair strictly decreases it for either cap. In the
+early and late comparisons the low depth counts strictly more
+endpoint marks than the high depth. The same strict comparison
+holds between neighboring pairs as long as both are early or
+both are late.
+
+If \(l\) is even, from gap \(l\) the unique highest degree of
+the crossing terms occurs at the odd step of the last early
+pair. From gap \(3l\) it occurs at the odd step of the first
+late pair. Indeed in the first case the early odd peaks
+increase and the late odd steps fall below their prior even
+steps. In the second case the early odd steps fall below their
+prior even steps and the late odd peaks decrease. Both maxima
+give a negative highest coefficient after multiplication by
+\(1-t\), above both endpoint degrees.
+
+If \(l\ge3\) is odd, from gap \(l\) the middle pair raises the
+degree through both steps and its even step is the unique
+maximum. Here the minimum is at zero or the last odd step,
+since the late odd degrees strictly decrease. The first endpoint
+and that odd crossing contribute positively at the minimum.
+From gap \(3l\) the middle pair lowers the degree through both
+steps. The first late odd move cannot recover the preceding
+low-depth loss. The last early even step is therefore the
+unique maximum. The minimum is at the first odd step or at
+the last endpoint, with a positive contribution in either case.
+Both cases have width greater than one. If \(l=1\) the two
+steps have the same sign and the width is again greater than
+one. Reflection exchanges \(r\) and \(-r\). The mirror braid
+reverses the Laurent parameter and preserves the axis equality
+criterion, giving the two mirror cases. This excludes
+the rotations \(r\equiv\pm1,\pm(m-1)\pmod{2m}\) at every
+crossing count where they occur.
+
 For validation, construct a rational representative of each
 small diagram with the polygonal annulus method. Move the two
 remaining punctures to their places, shrink the standard arc,
@@ -102,7 +184,9 @@ the axis criterion on all placements through four crossings.
 [Rational Artin models](arc-ribbon-models.md)
 
 The replay checks 200,322 placements through thirty-two
-crossings, including the 214 direct Artin comparisons. Of these,
+crossings, including the 214 direct Artin comparisons. For the
+path cases through twelve crossings it also compares the dual
+tree formula with the shifted-token formula. Of the full set,
 7,226 have vanishing capped pairing. The full Laurent pairing
 of every one differs from a monomial times \(1+t\). The
 enumeration and arithmetic are exact. The geometric reductions
