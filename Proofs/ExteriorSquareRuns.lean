@@ -41,37 +41,43 @@ private theorem three_steps (v : ResidualJet) :
       -v.w₀, -v.w₁ - v.y₀ - 2 * v.w₀⟩ := by
   ext <;> simp [ResidualJet.step] <;> ring
 
-/-- The initial jets from a positive square run with zero first constant. -/
-theorem run_three_mul (m : ℕ) (c k : ℤ) :
-    ResidualJet.run (3 * m) ⟨c, k, 0, c⟩ =
+/-- The run in the residue-zero case, with arbitrary third linear coefficient. -/
+theorem run_three_mul (m : ℕ) (c k d : ℤ) :
+    ResidualJet.run (3 * m) ⟨c, k, 0, d⟩ =
       ⟨(-1 : ℤ)^m * c, (-1 : ℤ)^m * (k + (m : ℤ) * c),
-        0, (-1 : ℤ)^m * ((m : ℤ) + 1) * c⟩ := by
+        0, (-1 : ℤ)^m * (d + (m : ℤ) * c)⟩ := by
   induction m with
   | zero => simp [ResidualJet.run]
   | succ m ih =>
     rw [show 3 * (m + 1) = 3 * m + 3 by omega]
-    change (ResidualJet.run (3 * m) ⟨c, k, 0, c⟩).step.step.step = _
+    change (ResidualJet.run (3 * m) ⟨c, k, 0, d⟩).step.step.step = _
     rw [three_steps, ih]
     ext <;> simp [pow_succ] <;> ring
 
 /-- The exceptional run residue leaves the first residual constant zero. -/
-theorem run_three_mul_add_two (m : ℕ) (c k : ℤ) :
-    ResidualJet.run (3 * m + 2) ⟨c, k, 0, c⟩ =
-      ⟨0, (-1 : ℤ)^m * ((m : ℤ) + 1) * c,
-        -((-1 : ℤ)^m * c), -((-1 : ℤ)^m * (k + (2 * (m : ℤ) + 2) * c))⟩ := by
-  change (ResidualJet.run (3 * m) ⟨c, k, 0, c⟩).step.step = _
+theorem run_three_mul_add_two (m : ℕ) (c k d : ℤ) :
+    ResidualJet.run (3 * m + 2) ⟨c, k, 0, d⟩ =
+      ⟨0, (-1 : ℤ)^m * (d + (m : ℤ) * c),
+        -((-1 : ℤ)^m * c), -((-1 : ℤ)^m * (k + d + (2 * (m : ℤ) + 1) * c))⟩ := by
+  change (ResidualJet.run (3 * m) ⟨c, k, 0, d⟩).step.step = _
   rw [run_three_mul]
   ext <;> simp [ResidualJet.step]
   ring
 
 /-- The second coordinate after the compensating exterior positive square survives. -/
-theorem compensation_ne_zero (m : ℕ) (c k : ℤ) (hc : c ≠ 0) :
-    let v := ResidualJet.run (3 * m + 2) ⟨c, k, 0, c⟩
+theorem compensation_ne_zero (m : ℕ) (c k d : ℤ) (hc : c ≠ 0)
+    (hd : d = 0 ∨ d = c) :
+    let v := ResidualJet.run (3 * m + 2) ⟨c, k, 0, d⟩
     v.y₁ - v.w₀ ≠ 0 := by
   rw [run_three_mul_add_two]
-  change (-1 : ℤ)^m * ((m : ℤ) + 1) * c - -((-1 : ℤ)^m * c) ≠ 0
-  rw [show (-1 : ℤ)^m * ((m : ℤ) + 1) * c - -((-1 : ℤ)^m * c) =
-      (-1 : ℤ)^m * ((m : ℤ) + 2) * c by ring]
-  exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (by decide)) (by omega)) hc
+  change (-1 : ℤ)^m * (d + (m : ℤ) * c) - -((-1 : ℤ)^m * c) ≠ 0
+  have sign : (-1 : ℤ)^m ≠ 0 := pow_ne_zero _ (by decide)
+  rcases hd with hd | hd
+  · rw [hd, show (-1 : ℤ)^m * (0 + (m : ℤ) * c) - -((-1 : ℤ)^m * c) =
+        (-1 : ℤ)^m * ((m : ℤ) + 1) * c by ring]
+    exact mul_ne_zero (mul_ne_zero sign (by omega)) hc
+  · rw [hd, show (-1 : ℤ)^m * (c + (m : ℤ) * c) - -((-1 : ℤ)^m * c) =
+        (-1 : ℤ)^m * ((m : ℤ) + 2) * c by ring]
+    exact mul_ne_zero (mul_ne_zero sign (by omega)) hc
 
 end Burau4.ExteriorSquareRuns

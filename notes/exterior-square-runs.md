@@ -129,6 +129,34 @@ safe. The first factor acting on the seed strictly drops the
 valuation. Subsequent factors preserve the allowed state with
 nonnegative drop, so the exterior action cannot be identity.
 
+## Positive padding with intervening powers of \(H\)
+
+Let \(U\) be any word in \(H,Q\) with \(r\ge1\) occurrences
+of \(Q\). Each of those contributes drop one. The \(H\)'s
+contribute nonnegative drops. The final normalized column
+of \(U\) has polynomial third coordinate. If its first
+constant is zero and its second constant is \(c\), the
+third constant \(d\) is \(c\) if the last operation in
+action order was \(Q\), and zero if it was \(H\). In the
+second case, a \(Q\) has already made the third coordinate
+polynomial. The final \(H\) multiplies this coordinate
+by \(-t^2\) before division by at most one power of \(t\).
+
+The same moving-pivot argument applies with \([t]W=d\).
+In the exceptional residue the first residual linear
+coefficient becomes \((-1)^m(d+mc)\). The left \(Q\)
+then has the nonzero coefficient \((-1)^m(d+(m+1)c)\).
+Consequently \(Q^sM^nU\) preserves the normalized state
+and has nonnegative drop if \(s+r\ge n\) in the two
+regular residues, or if \(s\ge1\) and \(s+r\ge n+1\)
+in the exceptional residue. With strict inequality in
+the padding count the factor strictly drops valuation
+on every normalized input. Products can mix these
+factors with the earlier list. If one factor is from the
+earlier list or has strict padding, a cyclic rotation
+can place it first in action order to start the strict
+drop from the seed.
+
 ## A common limit for closed projective domains
 
 The small powers impose a separate constraint on a projective

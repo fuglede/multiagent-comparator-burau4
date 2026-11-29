@@ -64,24 +64,27 @@ def check():
         for k in range(2):
             assert coefficient(residual, 3*n+k) == coefficient(expected, k)
 
-        # Choose X to cancel the pivot through the highest relevant degree.
-        # The first pair starts with (0,1) and W=tZ starts with t.
-        tail = add(power[0][1], multiply(monomial(1), power[0][2]))
-        X = {}
-        for k in range(3*n+3):
-            X[k] = -tail.get(k, 0) - sum(c*X.get(k-j, 0) for j, c in pivot.items() if j)
-        v = mat(({k: c for k, c in X.items() if c},), (1,), (monomial(1),))
-        image = product(inverse_change, power, v)
-        if n % 3 == 2:
-            after_q = product(P, image)
-            after_h = product(F, image)
-            assert pair_loss(after_q) == 3*n+1
-            assert pair_loss(after_h) == 3*n+2
-            assert all(k >= 3*n+1 for k in after_q[2][0])
-            assert all(k >= 3*n+1 for k in after_h[2][0])
-        else:
-            assert pair_loss(image) == 3*n
-            assert all(k >= 3*n-1 for k in image[2][0])
+        # Cancel the pivot through the highest relevant degree.
+        # The first pair starts with (0,1) and W=tZ has linear coefficient d.
+        for d in (0, 1):
+            W = monomial(1, d)
+            tail = add(power[0][1], multiply(W, power[0][2]))
+            X = {}
+            for k in range(3*n+3):
+                X[k] = -tail.get(k, 0) - sum(c*X.get(k-j, 0) for j, c in pivot.items() if j)
+            v = mat(({k: c for k, c in X.items() if c},), (1,), (W,))
+            image = product(inverse_change, power, v)
+            if n % 3 == 2:
+                after_q = product(P, image)
+                assert pair_loss(after_q) == 3*n+1
+                assert all(k >= 3*n+1 for k in after_q[2][0])
+                if d:
+                    after_h = product(F, image)
+                    assert pair_loss(after_h) == 3*n+2
+                    assert all(k >= 3*n+1 for k in after_h[2][0])
+            else:
+                assert pair_loss(image) == 3*n
+                assert all(k >= 3*n-1 for k in image[2][0])
 
     seed = mat((1,), (0,), (0,))
     for n in range(1, 9):

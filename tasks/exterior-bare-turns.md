@@ -47,7 +47,8 @@ This bounds every run length and gives the additional padded
 families in the square-run note. A short exact replay verifies
 the coefficient identities and the three residue cases.
 Lean verifies the pivot identity and the compensation coefficient
-for every run length. A separate paper argument gives a common
+for every run length. The same recurrence permits arbitrary
+powers of H between positive padding steps. A separate paper argument gives a common
 projective point for closed attracting-line domains whenever
 one of the two generator powers is one or two.
 
