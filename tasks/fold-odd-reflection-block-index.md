@@ -29,8 +29,10 @@ Width 22 matches the direct count and all candidates from four
 shards at length 43 in both fields. At width 28 the fixed-height
 length-55 shard contains 14,119,758 words and gives identical
 field survivor sets to direct recursion. The width-28 calibration
-uses approximately 2.3 GiB peak resident memory. A fixed-height
-length-61 pilot is running.
+uses approximately 2.3 GiB peak resident memory. The width-28
+length-61 pilot covered 33,243,161,465,236 canonical words
+at cutoff height zero across 128 prefix shards. There were no
+field survivors. [Exact shard counts](../notes/fold-odd-reflection-sweep/length61-height-zero-width28.tsv)
 
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

@@ -50,7 +50,12 @@ and direct recursion both counted 14,119,758 words in this shard.
 They emitted the same 176 survivors at \(t=1\) modulo 998244353
 and no survivors at \(t=-2\) modulo 2147483647. The largest
 measured resident set was approximately 2.3 GiB.
-The length-61 fixed-height-zero pilot has started.
+The length-61 fixed-height-zero pilot completed all 128 selected
+depth-17 shards. They covered 33,243,161,465,236 canonical words
+at that cutoff height and emitted no modular candidates at \(t=-2\)
+modulo 2147483647. The selected prefixes are the first 128
+17-bit strings in lexicographic order.
+[Per-shard counts](fold-odd-reflection-sweep/length61-height-zero-width28.tsv)
 
 ~~~sh
 src=notes/fold-odd-reflection-sweep
