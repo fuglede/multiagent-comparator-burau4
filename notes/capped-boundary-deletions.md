@@ -146,7 +146,7 @@ are among the required nonzero exponents.
 For the first lattice of `010102020101202`, put
 \(U=T_x^{-d}\), \(L=T_x^{a+d}\), \(V=T_y^b\),
 \(W=T_z^{-e}\), and \(R=T_z^{e-c}\). The word is
-\([U[V,L]U^{-1},,WUR U^{-1}]\). The first factor minus
+\([U[V,L]U^{-1},WUR U^{-1}]\). The first factor minus
 the identity has full range in the \(x,y\) plane. The second
 factor violates its cyclic stabilizer by the fourteen-syllable
 argument. For the second lattice put \(U=T_x^{-d}\),
@@ -156,7 +156,7 @@ Again the two rank-one updates in the first factor have
 independent axes and covectors, and the second factor is a
 reduced two-color word outside the cyclic stabilizer.
 
-## Cubic and quartic conditions at sixteen and seventeen syllables
+## Conditions through degree five at sixteen through eighteen syllables
 
 Use the complete associative power series on letters \(X,Y,Z\).
 Write the template product as \(\prod_i\exp(n_i X_{c_i})\).
@@ -185,21 +185,36 @@ constraints. If these operations leave nonlinear equations,
 scale one required exponent to one using homogeneity. Adjoin
 \(h\prod_i n_i-1\) to encode that every original exponent is
 nonzero. The rational Gröbner basis \(\{1\}\) then excludes the
-whole lattice. The replay checks the cubic and quartic formulas
-on three exact free deletion and Laurent matrix fixtures.
+whole lattice.
 
-| Syllables | Patterns | Cubic exclusions | Quartic linear exclusions | Quartic unit ideals |
-| --- | ---: | ---: | ---: | ---: |
-| 16 | 396 | 8 | 3 | 4 |
-| 17 | 677 | 12 | 1 | 3 |
+At degree five the terms come from \(F_5\) evaluated on the
+linear substitution and from \(F_4\) with one letter replaced
+by its quadratic term. The new terms are \([Y,X]/2\) for the
+fourth deletion and \(M_i-L_i^2/2\) for the matrix substitution,
+where \(M_i\) is the quadratic Laurent coefficient of \(U_i\).
+If the actual exponents are \(r\) times the normalized
+exponents, with first exponent \(r\), divide the quintic
+coefficient by \(r^4\). This leaves \(r F_5+G_4\), with
+\(G_4\) the contribution from the altered quartic substitution.
+The quintic test keeps \(r\) as a variable and saturates by
+\(r\) in addition to the normalized required exponents.
 
-The two rows exhaust the 15 and 16 exponent lattices remaining
-after the first three deletions. This is an exact computation
-using rational polynomial arithmetic.
+| Syllables | Patterns | Cubic exclusions | Quartic linear exclusions | Quartic unit ideals | Quintic unit ideals |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 16 | 396 | 8 | 3 | 4 | 0 |
+| 17 | 677 | 12 | 1 | 3 | 0 |
+| 18 | 1,336 | 39 | 7 | 20 | 2 |
+
+The rows exhaust the 15, 16, and 68 exponent lattices remaining
+after the first three deletions. Both quintic exclusions have
+color pattern `010101202010101202`. The replay uses exact
+rational polynomial arithmetic and checks the coefficient formulas
+against direct Laurent products and free deletion words. The
+quintic fixtures also check a signed normalization of magnitude two.
 
 ~~~sh
 # Requires SymPy for the rational polynomial computations.
-python3 -B notes/capped-boundary-deletion-jets.py 16 17
+python3 -B notes/capped-boundary-deletion-jets.py 16 18
 ~~~
 
 ## Checks
