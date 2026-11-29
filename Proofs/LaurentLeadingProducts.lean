@@ -24,7 +24,7 @@ theorem embed_injective : Function.Injective embed := by
   intro i j
   exact Polynomial.toLaurent_injective (congrFun (congrFun h i) j)
 
-private theorem embed_smul (scalar : Polynomial ℤ) (p : P) :
+theorem embed_smul (scalar : Polynomial ℤ) (p : P) :
     embed (scalar • p) = scalar.toLaurent • embed p := by
   ext i j
   simp [embed, smul_eq_mul]

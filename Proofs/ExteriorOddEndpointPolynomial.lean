@@ -66,7 +66,7 @@ private theorem eta_regular (k : ℕ) :
     ∃ a b : Pol, eta k = (1+X^2*a, 1+X^2*b) :=
   row_regular _ ⟨X, -1, by exact Prod.ext (by ring) (by ring)⟩ k
 
-private theorem coeff_one_mul (a b : Pol) :
+theorem coeff_one_mul (a b : Pol) :
     (a*b).coeff 1 = a.coeff 0 * b.coeff 1 + a.coeff 1 * b.coeff 0 := by
   rw [Polynomial.coeff_mul]
   have h : (Finset.antidiagonal 1 : Finset (ℕ × ℕ)) = {(0,1),(1,0)} := by decide

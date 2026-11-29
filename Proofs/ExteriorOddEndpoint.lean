@@ -14,8 +14,8 @@ noncomputable section
 private abbrev Pol := Polynomial ℤ
 
 /-- Intertwining with the frame whose columns represent the new coordinates. -/
-private def Forward (frame raw : M) (d : ℕ) (c : Pol) (p : P) : Prop :=
-  ((X^d*c).toLaurent) • (raw*frame) = frame*embed p
+def Forward (source target raw : M) (d : ℕ) (c : Pol) (p : P) : Prop :=
+  ((X^d*c).toLaurent) • (raw*source) = target*embed p
 
 private theorem scale_product (d e : ℕ) (c h : Pol) :
     (X^(e+d)*(h*c)).toLaurent = (X^e*h).toLaurent * (X^d*c).toLaurent := by
@@ -23,26 +23,22 @@ private theorem scale_product (d e : ℕ) (c h : Pol) :
   congr 1
   ring
 
-private theorem Forward.mul {f A B : M} {d e : ℕ} {c h : Pol} {p q : P}
-    (outer : Forward f B e h q) (inner : Forward f A d c p) :
-    Forward f (B*A) (e+d) (h*c) (q*p) := by
+theorem Forward.mul {source middle target A B : M} {d e : ℕ} {c h : Pol} {p q : P}
+    (outer : Forward middle target B e h q) (inner : Forward source middle A d c p) :
+    Forward source target (B*A) (e+d) (h*c) (q*p) := by
   unfold Forward at *
   rw [scale_product, ← smul_smul, mul_assoc, ← Matrix.mul_smul, inner,
-    ← mul_assoc B f, ← Matrix.smul_mul, outer, mul_assoc, map_mul]
+    ← mul_assoc B middle, ← Matrix.smul_mul, outer, mul_assoc, map_mul]
 
-private theorem embed_X_smul (p : P) :
-    embed ((X : Pol) • p) = (X : Pol).toLaurent • embed p := by
-  ext i j
-  simp [embed, smul_eq_mul]
-
-private theorem Forward.remove_parameter {f A : M} {d : ℕ} {c : Pol} {p : P}
-    (h : Forward f A (d+1) c ((X : Pol) • p)) : Forward f A d c p := by
+theorem Forward.remove_parameter {source target A : M} {d : ℕ} {c : Pol} {p : P}
+    (h : Forward source target A (d+1) c ((X : Pol) • p)) :
+    Forward source target A d c p := by
   unfold Forward at *
-  rw [pow_succ', mul_assoc, map_mul, ← smul_smul, embed_X_smul, Matrix.mul_smul] at h
+  rw [pow_succ', mul_assoc, map_mul, ← smul_smul, embed_smul, Matrix.mul_smul] at h
   exact smul_right_injective M (Polynomial.toLaurent_ne_zero.mpr Polynomial.X_ne_zero) h
 
-private theorem Forward.ne_one {f A : M} {d : ℕ} {c : Pol} {p : P}
-    (h : Forward f A d c p) (hf : f.det ≠ 0) (hd : 0 < d) (hp : constant p ≠ 0) :
+theorem Forward.ne_one {f A : M} {d : ℕ} {c : Pol} {p : P}
+    (h : Forward f f A d c p) (hf : f.det ≠ 0) (hd : 0 < d) (hp : constant p ≠ 0) :
     A ≠ 1 := by
   have certificate : Normalizes f.transpose f.transpose A.transpose d c p.transpose := by
     have ht := (congrArg Matrix.transpose h).symm
@@ -62,12 +58,12 @@ def blockOrder (p : ℕ × ℕ) : ℕ :=
   2*(p.1+p.2)+1+(if p.2=0 then 0 else 1)
 
 private theorem block_forward (b : ℕ) (p : ℕ × ℕ) :
-    Forward (endpointFrame b) (reverse (rawBlock b p)) (blockOrder p)
+    Forward (endpointFrame b) (endpointFrame b) (reverse (rawBlock b p)) (blockOrder p)
       (correction (b+1) * correction b) (block (magnitudeSign b) p.1 p.2) := by
   obtain ⟨k,l⟩ := p
-  have hh : Forward (endpointFrame b) (reverse (run (b+1) l))
+  have hh : Forward (endpointFrame b) (endpointFrame b) (reverse (run (b+1) l))
       (2*l+1) (correction (b+1)) (high (magnitudeSign b) l) := high_interpreted b l
-  have hl : Forward (endpointFrame b) (reverse (run b k))
+  have hl : Forward (endpointFrame b) (endpointFrame b) (reverse (run b k))
       (2*k+1) (correction b) (low (magnitudeSign b) k) := low_interpreted b k
   have h := hh.mul hl
   rw [rawBlock, map_mul]
@@ -81,7 +77,7 @@ private theorem block_forward (b : ℕ) (p : ℕ × ℕ) :
       show 2*l+1+(2*k+1) = 2*(k+l)+1+1 by omega] using h
 
 private theorem product_forward (b : ℕ) (pairs : List (ℕ × ℕ)) :
-    Forward (endpointFrame b) (reverse (pairs.map (rawBlock b)).prod)
+    Forward (endpointFrame b) (endpointFrame b) (reverse (pairs.map (rawBlock b)).prod)
       (pairs.map blockOrder).sum
       ((List.replicate pairs.length (correction (b+1)*correction b)).prod)
       (pairs.map (fun p => block (magnitudeSign b) p.1 p.2)).prod := by
