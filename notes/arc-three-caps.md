@@ -219,6 +219,66 @@ endpoint order gives the start-one family. The same
 endpoint reversal covers lengths \((2u,u,u)\) with these
 two starts.
 
+A larger subfamily is available with lengths \((u,u,2ku)\)
+at start zero, where \(k\ge1\) and \(u\) is a positive multiple
+of \(M=2k+2\). Use the same residue \(r\) modulo \(2u\), now
+with \(M\) slots. The slot cycle is
+\[
+0,\ M-1,\ M-3,\ldots,1,\ M-2,\ M-4,\ldots,2 .
+\]
+On each residue wrap the extra slot increment is one.
+Since \(2u\) is a multiple of \(M\), the successive passes
+start at slots \(0,1,\ldots,k\) and end at the terminal slot
+\(k+1\). Each pass includes all residues. These are
+therefore connected diagrams.
+
+Keep the cap in the first arm. Slots zero and one
+contribute \(+4,-1\) below \(r=u\) and \(-4,+1\) above it.
+In the third arm the slot steps from two through \(k\)
+are \(-2\), those of \(k+1,k+2\) are \(-1,+1\), and the
+remaining ones are \(+2\). At the first step subtract one
+for the initial endpoint. At the terminal step add one
+for the final endpoint. These are the only corrections.
+The end face lies at depth \(2u(k-1)+1\) and gives the
+\(-1,+1\) steps at the two central slots and the extra
+one at the last step. Each full slot cycle has drift
+three below \(r=u\) and minus three above it. Thus each
+pass ends at degree \(-1\) until the terminal correction
+returns the degree to zero. As before the endpoint counts
+are \(-1,+1\) and the three arm counts are all zero.
+
+Along the slot cycle, the odd slots of the third arm
+first contribute positive steps totaling \(k\) and then
+negative steps totaling \(-(k-1)\). The even slots
+contribute \(k-1\) and then \(-k\) in the same order.
+Before the initial endpoint correction, the last
+increasing cycle of the first pass reaches a unique
+peak at offset \(k+4\) from that cycle's start. The peak
+comes after the step from zero and the positive odd slots.
+The other positive run in the same cycle reaches only
+\(k+3\). In the first decreasing cycle from slot zero
+the maximum offset is at most \(\max(0,k-3)\).
+
+For a pass starting at one the largest offsets within the
+increasing and decreasing cycles are \(k+2\) and \(k\).
+For any start in slots two through \(k\), the initial
+negative tail has weight at most \(-2\). If the tail
+is on the odd part of the cycle, the increasing cycle
+reaches at most \(k\), since it must pass slot one and
+the full even part before the large positive step at zero.
+If it is on the even part, the increasing cycle reaches
+at most \(k+2\), using the initial loss before the step
+at zero. In either case the decreasing cycle reaches at
+most \(k\). Earlier increasing and later decreasing cycles
+are lower by their nonzero drift.
+
+Writing \(u/M=h\), the unique highest interior degree
+is \(3h+k\) in the first pass. Its contribution survives
+one degree higher in the Laurent pairing, above the target
+\(t^{-1}(1+t)\). This excludes the whole two-parameter
+family, including its images under reflection and endpoint
+reversal.
+
 ## Exact replay
 
 Modulo four the three capped equations at minus one
@@ -270,7 +330,9 @@ word is trivial, the direct three-strand braid after
 forgetting the first endpoint also has identity matrix.
 The two-equal-arm formulas were checked against direct
 ribbon grades for \(1\le u\le128\), including the disconnected
-odd cases. The topology and the weighted pairings are paper
+odd cases. The two-parameter formulas agree with the ribbon
+grades for \(1\le k\le10\) and \(1\le u/(2k+2)\le4\).
+The topology and the weighted pairings are paper
 arguments. The replays and Artin comparisons use exact
 arithmetic.
 

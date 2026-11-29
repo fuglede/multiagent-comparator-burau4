@@ -33,7 +33,10 @@ checks all five formulas on four rational models. The generic
 normal-subgroup lemma passes the independent Lean kernel
 checker and its exported proof uses only the permitted axioms.
 A paper argument excludes the family with arm lengths
-\((u,u,2u)\) and starts zero and one at every size. The exact
+\((u,u,2u)\) and starts zero and one at every size. A second
+argument excludes \((u,u,2ku)\) at start zero when \(2k+2\)
+divides \(u\), together with its reflected and reversed
+diagrams. The exact
 replay through 440 crossings covers 2,057,874,364 connected
 oriented diagrams and finds no simultaneous Laurent match.
 The 32 diagrams meeting both the capped slope and arm-word
