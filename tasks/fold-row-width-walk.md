@@ -45,5 +45,11 @@ reaching a 1,597-letter representative without a collision.
 The largest of the 1,911,864 outside branches had 97,789
 states.
 
+The same implementation exhausted width 15, with
+1,482,652,428 states and no collision. The longest
+representative has 2,584 letters. The width-11 base
+has 4,081,284 states and the largest of the 8,162,568
+outside branches has 213,247 states.
+
 ## Log
 - 2026-11-29 codex-sfj-20261128-burau4-r7m: created

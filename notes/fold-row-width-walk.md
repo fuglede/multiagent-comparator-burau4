@@ -81,8 +81,9 @@ occurs.
 | 12 | 17,615,788 | 610 |
 | 13 | 76,689,860 | 987 |
 | 14 | 336,213,500 | 1,597 |
+| 15 | 1,482,652,428 | 2,584 |
 
-All six components exhausted without a collision.
+All seven components exhausted without a collision.
 The Python implementation independently reproduced widths
 six and eight. These are finite exact computations for
 the stated width condition.
@@ -126,6 +127,9 @@ width 10. The 1,911,864 outside branches had at most
 branch at a time, alongside the shared smaller component.
 Signed byte storage keeps small rows compact. Larger
 coefficients are stored separately and compared exactly.
+The width-15 run used the 4,081,284-state width-11
+component. It exhausted 8,162,568 outside branches,
+the largest containing 213,247 states.
 
 ## Long words with narrow prefixes
 
@@ -170,4 +174,5 @@ c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DFOLD_ROW_WIDTH_CAPACITY=1
 /tmp/burau-width-large extend 4 8 1000 500000 4
 /tmp/burau-width-large extend 8 12 100000 2000000 4
 /tmp/burau-width-large extend 10 14 1500000 2000000 4
+/tmp/burau-width-large extend 11 15 4500000 4000000 6
 ```
