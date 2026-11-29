@@ -243,11 +243,11 @@ preserving the sum. Each count includes the cardinality of
 its orbit. The counts agree to 180 crossings with the
 separate walk that traces every oriented diagram.
 
-Through 400 crossings the computation covers
-1,406,455,944 connected oriented chord matchings.
+Through 440 crossings the computation covers
+2,057,874,364 connected oriented chord matchings.
 Both the arm parity test and all three capped equations
-hold for 3,324 of them. Among these, 32 have trivial arm
-word and 236 pass all three derivative tests. These two
+hold for 4,044 of them. Among these, 32 have trivial arm
+word and 248 pass all three derivative tests. These two
 sets are disjoint in this crossing range. The replay found
 no matching Laurent axis profiles.
 
@@ -276,7 +276,7 @@ arithmetic.
 
 ~~~sh
 c++ -O3 -std=c++17 notes/arc-three-caps.cpp -o /tmp/arc-three-caps
-/tmp/arc-three-caps 2 400
+/tmp/arc-three-caps 2 440
 python3 -B notes/arc-cap-change.py 1 1 1 0
 python3 -B notes/arc-cap-change.py 4 4 8 0
 python3 -B notes/arc-cap-change.py 8 8 16 1

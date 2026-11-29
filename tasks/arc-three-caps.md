@@ -34,7 +34,7 @@ normal-subgroup lemma passes the independent Lean kernel
 checker and its exported proof uses only the permitted axioms.
 A paper argument excludes the family with arm lengths
 \((u,u,2u)\) and starts zero and one at every size. The exact
-replay through 400 crossings covers 1,406,455,944 connected
+replay through 440 crossings covers 2,057,874,364 connected
 oriented diagrams and finds no simultaneous Laurent match.
 The 32 diagrams meeting both the capped slope and arm-word
 conditions fail the derivative test.
