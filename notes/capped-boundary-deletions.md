@@ -54,6 +54,66 @@ negation of every exponent sends that peripheral word to its
 inverse and corresponds to inverting the Laurent parameter.
 These symmetries justify the template quotient used in the replay.
 
+## Circulation bases for the first three deletions
+
+For each projection onto two colors, retain the original syllable
+indices in every cyclic run. A merged run carries the union of the
+indices of its two constituents. A trivial projected word can always
+remove a run whose signed exponents sum to zero. Otherwise the
+remaining alternating nonzero runs form a nontrivial cyclic word.
+A run with one original index cannot vanish because all input
+exponents are nonzero. Continue until the empty word, recording
+each removed index set as a block in the partition of its color.
+Conversely the block-sum equalities for any such removal schedule
+make the projected word trivial. Memoization by the remaining
+cyclic runs avoids repeating schedules that give the same partitions.
+
+Each original color occurs in two projections, so a combined choice
+supplies two partitions of that color's positions. Make a bipartite
+multigraph with one vertex for each block on each side. Its edge at
+syllable position \(i\) joins the two blocks containing \(i\). Orient
+all edges from the first partition to the second and place the signed
+exponent \(n_i\) on edge \(i\). The vanishing block sums are exactly
+flow conservation at every vertex, with the equations on the second
+side negated. Each color is independent in this construction.
+
+Use the lexicographically greedy spanning forest. Each nonforest
+edge gives a signed cycle on its unique forest path, with coefficient
+one on that edge. Subtracting the signed exponent on every nonforest
+edge times its cycle leaves a circulation on a forest, hence zero
+by removing its leaves. The cycle basis therefore spans the full
+integral solution lattice. A position is zero on the whole lattice
+exactly when it lies on no fundamental cycle. If every position is
+covered, integer combinations with no zero coordinates exist, since
+there are only finitely many coordinate hyperplanes to avoid.
+
+The nonforest coordinates are the free columns for the ordered
+incidence equations. Their cycle vectors have zero entries in all
+other free columns. The greedy pivot columns and these vectors
+therefore depend only on the equation space, which allows exact
+deduplication of the combined lattices. Distinct lattices may still
+be contained in one another, and the implementation keeps them.
+
+The native enumerator obtains 2,146 lattices on 16,409 templates of
+length 22 and 5,027 lattices on 30,724 templates of length 23. At
+length 16 it agrees with the separate equation-branch solver on all
+396 templates, including the 15 lattices. At length 22 the native
+counts agree template by template with the earlier replay except
+for `0101020101202010201202` and `0101210210201012102102`.
+Each has one additional contained lattice, so the two solvers give
+the same union on both templates. The length-23 count
+describes the first three deletions. The fourth deletion and the
+Laurent identity still require the subsequent exact tests.
+
+~~~sh
+c++ -O3 -std=c++17 notes/capped-boundary-colors.cpp -o /tmp/capped-boundary-colors
+c++ -O3 -std=c++20 notes/capped-boundary-circulations.cpp -o /tmp/capped-boundary-circulations
+/tmp/capped-boundary-colors 16 > /tmp/capped-boundary-patterns-16.txt
+/tmp/capped-boundary-circulations < /tmp/capped-boundary-patterns-16.txt > /tmp/capped-boundary-lattices-16.txt
+python3 -B notes/capped-boundary-circulation-check.py /tmp/capped-boundary-patterns-16.txt /tmp/capped-boundary-lattices-16.txt
+/tmp/capped-boundary-colors 23 | /tmp/capped-boundary-circulations > /tmp/capped-boundary-lattices-23.txt
+~~~
+
 ## Rank and cubic exclusions through fifteen syllables
 
 The first three deletions leave no families through twelve
@@ -199,27 +259,49 @@ coefficient by \(r^4\). This leaves \(r F_5+G_4\), with
 The quintic test keeps \(r\) as a variable and saturates by
 \(r\) in addition to the normalized required exponents.
 
-| Syllables | Patterns | Cubic exclusions | Quartic linear exclusions | Quartic unit ideals | Quintic unit ideals |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 16 | 396 | 8 | 3 | 4 | 0 |
-| 17 | 677 | 12 | 1 | 3 | 0 |
-| 18 | 1,336 | 39 | 7 | 20 | 2 |
-| 19 | 2,376 | 92 | 2 | 23 | 2 |
-| 20 | 4,624 | 231 | 13 | 121 | 7 |
-| 21 | 8,486 | 504 | 15 | 187 | 6 |
+If fifth order leaves a lattice, the replay multiplies
+exact series to sixth order. For the fourth deletion it
+sends \(x,y\) to \(1+X,1+Y\) and sends \(z\) to
+\((1+Y)^{-1}(1+X)^{-1}\) in the truncated noncommutative
+series ring. Each integer power is expanded with generalized
+binomial coefficients. For the Laurent matrices it uses
+\[
+ T_i^n=I+(t^{-3n}-1)C_i/(1+t+t^2)
+\]
+in the axes frame. The exponent balance makes the products
+of \(T_i^n\) equal to the products of the determinant-one
+normalizations used above. Substituting the actual signed
+exponents keeps the first exponent scale throughout the
+series multiplication. Reducing coefficients modulo the
+known ideal during each multiplication preserves the
+necessary equations. The replay first adds the sixth
+deletion equations and then the sixth Laurent equations.
 
-The rows exhaust the 15, 16, 68, 119, 372, and 712 exponent
-lattices remaining after the first three deletions. The two quintic
+| Syllables | Patterns | Cubic exclusions | Quartic linear exclusions | Quartic unit ideals | Quintic unit ideals | Sixth deletion | Sixth Laurent |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 396 | 8 | 3 | 4 | 0 | 0 | 0 |
+| 17 | 677 | 12 | 1 | 3 | 0 | 0 | 0 |
+| 18 | 1,336 | 39 | 7 | 20 | 2 | 0 | 0 |
+| 19 | 2,376 | 92 | 2 | 23 | 2 | 0 | 0 |
+| 20 | 4,624 | 231 | 13 | 121 | 7 | 0 | 0 |
+| 21 | 8,486 | 504 | 15 | 187 | 6 | 0 | 0 |
+| 22 | 16,409 | 1,258 | 49 | 788 | 40 | 2 | 7 |
+
+The rows exhaust the 15, 16, 68, 119, 372, 712, and 2,144
+exponent lattices remaining after the first three deletions. The two quintic
 exclusions at eighteen have color pattern `010101202010101202`.
 The two at nineteen have pattern `0101010202010101202`.
 The replay uses exact
 rational polynomial arithmetic and checks the coefficient formulas
 against direct Laurent products and free deletion words. The
 quintic fixtures also check a signed normalization of magnitude two.
+The sixth-order fixtures compare the Laurent Taylor coefficient
+with an exact product and evaluate both a trivial deletion
+and a nontrivial negative power in the Magnus expansion.
 
 ~~~sh
 # Requires SymPy for the rational polynomial computations.
-python3 -B notes/capped-boundary-deletion-jets.py 16 21
+python3 -B notes/capped-boundary-deletion-jets.py 16 22
 ~~~
 
 ## Checks

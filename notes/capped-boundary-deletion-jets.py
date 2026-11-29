@@ -1,4 +1,4 @@
-"""Explore necessary conditions through degree five on the deletion lattices."""
+"""Explore necessary conditions through degree six on the deletion lattices."""
 
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
@@ -9,8 +9,11 @@ from pathlib import Path
 from runpy import run_path
 
 from sympy import Matrix, QQ, Rational, expand, factor_list, groebner, symbols
+from sympy.polys.rings import ring
 
-search = run_path(str(Path(__file__).with_name('capped-boundary-deletions.py')))
+notes = Path(__file__).resolve().parent
+search = run_path(str(notes / 'capped-boundary-deletions.py'))
+direct_series = run_path(str(notes / 'capped-boundary-deletion-series.py'))
 slopes = (Matrix([[-2, 1, 1], [0, 1, 0], [0, 0, 1]]),
           Matrix([[1, 0, 0], [1, -2, 1], [0, 0, 1]]),
           Matrix([[1, 0, 0], [0, 1, 0], [1, 1, -2]]))
@@ -171,7 +174,9 @@ def test(colors, basis):
             residues.append(constant + scale*linear)
     quintic_ideal = groebner([*quartic_ideal, *residues, reciprocal*scale - 1],
                             reciprocal, certificate, scale, *variables, order='grevlex', domain=QQ)
-    return 'saturated quintic' if list(quintic_ideal) == [1] else ('retained', tuple(quintic_ideal))
+    if list(quintic_ideal) == [1]:
+        return 'saturated quintic'
+    return direct_series['sixth_order'](colors, exps, scale, quintic_ideal)
 
 
 def laurent_jet(matrix, degree):
@@ -216,7 +221,16 @@ def calibrate():
             fifth = fifth_coefficients(colors, normalized, multiplier)
             assert not any(fifth[9:])
             assert tuple(multiplier**4*m for m in fifth[:9]) == laurent_jet(direct, 5)
-    print('Checked cubic, quartic, and scaled quintic coefficients on exact deletion controls.',
+    coefficient_ring, _ = ring('fixture', QQ)
+    as_coefficients = lambda values: [coefficient_ring(n) for n in values]
+    unchanged = lambda value: value
+    assert direct_series['matrix_series'](colors, as_coefficients(exponents), coefficient_ring,
+                                          unchanged, 6) == tuple(laurent_jet(direct, 6))
+    assert not direct_series['free_series'](colors, as_coefficients(exponents), coefficient_ring,
+                                           unchanged, 6)
+    assert direct_series['free_series']((0, 1, 2, 1), as_coefficients((1, 1, 1, -2)),
+                                       coefficient_ring, unchanged, 6) == {(1,)*6: 7}
+    print('Checked cubic, quartic, scaled quintic, and direct sixth-order coefficients.',
           flush=True)
 
 
