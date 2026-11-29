@@ -47,5 +47,11 @@ pair must have three monomial-shifted profiles with gaps
 three, two, and two. The exact replay excludes those
 profiles through 440 companion crossings.
 
+The companion comparison now uses exact phases and both endpoint caps.
+Twenty weighted Artin products calibrate the disjoint profiles.
+Through 338 crossings, 16 oriented diagrams pass the five signed
+value and derivative tests at minus one. Each fails the full Laurent
+comparison, independently checked by the face-cycle calculation.
+
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created

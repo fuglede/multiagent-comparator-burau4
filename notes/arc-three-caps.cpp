@@ -113,28 +113,96 @@ bool peripheral_word(const std::vector<int>& word, int arm) {
     return end - start == 2 && word[start] * word[start+1] == 2;
 }
 
+int mark_weight(int mark, int cap) {
+    return mark == cap ? -4 : 1;
+}
+
+int chord_weight(const Face& position, const std::array<Face, 5>& marks, int cap) {
+    return 1 + below(position, marks[0]) + below(position, marks[1])
+             - 5 * below(position, marks[cap]);
+}
+
+struct Reference {
+    int shift;
+    int degree;
+};
+
+// Normalize the three leaf windings by their common minimum. A disjoint
+// reference has one on each leaf on its terminal side and zero elsewhere.
+std::array<Reference, 5> references(const std::vector<Chord>& chords,
+                                    const std::array<Face, 5>& marks) {
+    std::array<int, 5> windings{};
+    for (const auto& [position, direction] : chords) {
+        for (int mark = 0; mark < 5; ++mark) {
+            if (below(position, marks[mark]))
+                windings[mark] += direction;
+        }
+    }
+    const int baseline = *std::min_element(windings.begin() + 2, windings.end());
+    std::array<Reference, 5> result;
+    for (int cap = 0; cap < 5; ++cap) {
+        int degree = mark_weight(1, cap);
+        for (int mark = 2; mark < 5; ++mark) {
+            const int wind = windings[mark] - baseline;
+            assert(wind == 0 || wind == 1);
+            degree += mark_weight(mark, cap) * wind;
+        }
+        result[cap] = {mark_weight(0, cap) * (windings[0] - baseline), degree};
+    }
+    return result;
+}
+
+bool matches_minus_one_jet(const std::vector<Chord>& chords, const std::vector<int>& signs,
+                           const std::array<Face, 5>& marks, int cap, const Reference& ref) {
+    int degree = 0;
+    long long interior = 0;
+    long long interior_derivative = 0;
+    for (std::size_t j = 0; j < chords.size(); ++j) {
+        const auto& [position, direction] = chords[j];
+        degree += direction * chord_weight(position, marks, cap);
+        if (j < signs.size()) {
+            const int signed_parity = signs[j] * parity(degree);
+            interior += signed_parity;
+            interior_derivative -= static_cast<long long>(degree) * signed_parity;
+        }
+    }
+    const int a = mark_weight(0, cap);
+    const int b = mark_weight(1, cap);
+    const int A = 1 - parity(a);
+    const int B = 1 - parity(b);
+    const int dA = a * parity(a);
+    const int dB = b * parity(b);
+    const long long value = B + A * parity(degree) + A * B * interior;
+    const long long derivative = dB + (dA - degree * A) * parity(degree)
+                                 + (dA * B + A * dB) * interior + A * B * interior_derivative;
+    const int reference_value = B + A * parity(ref.degree);
+    const int reference_derivative = dB + (dA - ref.degree * A) * parity(ref.degree);
+    return value == parity(ref.shift) * reference_value
+        && derivative == parity(ref.shift) * (reference_derivative - ref.shift * reference_value);
+}
+
 // The first two roles are the endpoints. The remaining roles are the
 // leaves, in the cyclic order of the three stacks.
 struct Pairing {
     long long derivative_minus_one;
     bool target;
     int disjoint_gap;
+    int low;
+    int high;
 };
 
 Pairing pairing(const std::vector<Chord>& chords, const std::vector<int>& signs,
                 const std::array<Face, 5>& marks, int cap,
                 std::vector<int>& degrees, int* coefficients) {
     const int length = static_cast<int>(chords.size());
-    const int start_weight = cap == 0 ? -4 : 1;
-    const int end_weight = cap == 1 ? -4 : 1;
+    const int start_weight = mark_weight(0, cap);
+    const int end_weight = mark_weight(1, cap);
     int degree = 0;
     int raw_low = std::min(0, end_weight);
     int raw_high = std::max(0, end_weight);
     for (int j = 0; j < length; ++j) {
         const auto& [position, direction] = chords[j];
-        const int weight = 1 + below(position, marks[0]) + below(position, marks[1])
-                             - 5 * below(position, marks[cap]);
-        degree += direction * weight;
+        degree += direction * chord_weight(position, marks, cap);
         degrees[j] = degree;
         raw_low = std::min(raw_low, degree + std::min(0, start_weight));
         raw_high = std::max(raw_high, degree + std::max(0, start_weight));
@@ -178,7 +246,21 @@ Pairing pairing(const std::vector<Chord>& chords, const std::vector<int>& signs,
         && coefficients[low] == 1 && coefficients[low+1] == -1
         && coefficients[high-1] == 1 && coefficients[high] == -1)
         disjoint_gap = high - low - 1;
-    return {derivative_minus_one, target, disjoint_gap};
+    return {derivative_minus_one, target, disjoint_gap, low, high};
+}
+
+bool matches_reference(const Pairing& pairing, const int* coefficients, int cap, const Reference& ref) {
+    const int a = mark_weight(0, cap);
+    const int b = mark_weight(1, cap);
+    const std::array<int, 4> degrees{ref.shift, ref.shift + b,
+                                     ref.shift + ref.degree, ref.shift + ref.degree + a};
+    const auto [low, high] = std::minmax_element(degrees.begin(), degrees.end());
+    for (int d = std::min(pairing.low, *low); d <= std::max(pairing.high, *high); ++d) {
+        const int expected = (d == degrees[0]) - (d == degrees[1]) + (d == degrees[2]) - (d == degrees[3]);
+        if ((pairing.low <= d && d <= pairing.high ? coefficients[d] : 0) != expected)
+            return false;
+    }
+    return true;
 }
 
 int slope(const std::vector<Chord>& chords, const std::vector<int>& signs,
@@ -244,6 +326,10 @@ bool search(int pairs, bool companion) {
     long long all_pairings = 0;
     long long disjoint_profiles = 0;
     long long peripheral_profiles = 0;
+    long long peripheral_endpoint_jets = 0;
+    long long peripheral_leaf_jets = 0;
+    long long peripheral_joint_jets = 0;
+    long long peripheral_joint_profiles = 0;
 
     for (int a = 1; a + 1 < pairs; ++a) {
         for (int b = 1; a + b < pairs; ++b) {
@@ -295,6 +381,31 @@ bool search(int pairs, bool companion) {
                                   << " gap three cap " << odd_gap_cap - 2
                                   << " peripheral word " << peripheral << '\n';
                     }
+                    if (peripheral) {
+                        const auto ref = references(chords, marks);
+                        bool leaves = true;
+                        bool endpoints = true;
+                        for (int cap = 0; cap < 5; ++cap) {
+                            const bool jet = matches_minus_one_jet(chords, signs, marks, cap, ref[cap]);
+                            (cap < 2 ? endpoints : leaves) &= jet;
+                        }
+                        peripheral_endpoint_jets += endpoints * multiplicity;
+                        peripheral_leaf_jets += leaves * multiplicity;
+                        peripheral_joint_jets += (endpoints && leaves) * multiplicity;
+                        bool exact = endpoints && leaves;
+                        int first_failed_cap = -1;
+                        for (int cap = 0; cap < 5 && exact; ++cap) {
+                            const auto actual = pairing(chords, signs, marks, cap, degrees, coefficients);
+                            exact = matches_reference(actual, coefficients, cap, ref[cap]);
+                            if (!exact)
+                                first_failed_cap = cap;
+                        }
+                        if (endpoints && leaves) {
+                            std::cout << "companion jet match " << a << ' ' << b << ' ' << c << ' ' << start
+                                      << " first failed cap " << first_failed_cap << '\n';
+                        }
+                        peripheral_joint_profiles += exact * multiplicity;
+                    }
                     continue;
                 }
                 const Face before_start = tripod.locate_gap(0);
@@ -334,7 +445,10 @@ bool search(int pairs, bool companion) {
     if (companion) {
         std::cout << "companion crossings " << pairs - 1 << " matchings " << matchings
                   << " parity " << parity_matches << " capped " << all_slopes << " profiles "
-                  << disjoint_profiles << " peripheral words " << peripheral_profiles << std::endl;
+                  << disjoint_profiles << " peripheral words " << peripheral_profiles
+                  << " endpoint jets " << peripheral_endpoint_jets << " leaf jets " << peripheral_leaf_jets
+                  << " joint jets " << peripheral_joint_jets << " joint profiles " << peripheral_joint_profiles
+                  << std::endl;
         return false;
     }
     std::cout << "crossings " << pairs - 1 << " matchings " << matchings << " parity " << parity_matches

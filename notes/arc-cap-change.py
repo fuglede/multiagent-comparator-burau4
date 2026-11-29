@@ -85,6 +85,51 @@ def weighted_artin(word, weights):
     return add(coordinate(2), neg(mul({a: 1}, coordinate(1))))
 
 
+def disjoint_pairing(weights, terminal, shift=0):
+    a, b = weights[:2]
+    degree = b + sum(weights[j] for j in terminal)
+    return mul({shift: 1}, add({0: 1, b: -1}, {degree: 1, degree+a: -1}))
+
+
+def validate_disjoint():
+    # Positive left and negative right twists put the single enclosed
+    # leaf on the initial side. Their inverses put it on the terminal side.
+    examples = (((1, 1), (3, 4)), ((-1, -1), (2,)),
+                ((3, 3), (3,)), ((-3, -3), (2, 4)))
+    normalize = ribbon['normalized']
+    for word, terminal in examples:
+        for cap in range(5):
+            weights = tuple(-4 if j == cap else 1 for j in range(5))
+            reference = disjoint_pairing(weights, terminal)
+            actual = weighted_artin(word, tuple(weights[j] for j in (2, 0, 1, 3)))
+            assert normalize(actual) == normalize(reference), (word, cap, actual, reference)
+    print('Checked 20 weighted disjoint profiles against Artin products.')
+
+
+def validate_companion_jets():
+    def minus_one_jet(poly):
+        value = sum(c*(-1)**(d % 2) for d, c in poly.items())
+        derivative = -sum(d*c*(-1)**(d % 2) for d, c in poly.items())
+        return value, derivative
+
+    examples = (((8, 8, 239), 96), ((64, 64, 127), 4),
+                ((8, 8, 241), 97), ((129, 64, 64), 4))
+    for lengths, start in examples:
+        order, signs = tripod(lengths, start)
+        routes, marks = face_tree(order, signs)
+        winding = tuple(sum(direction for _, direction in routes[i]) for i in marks)
+        baseline = min(winding[2:])
+        terminal = tuple(i for i in range(2, 5) if winding[i] == baseline+1)
+        assert len(terminal) in (1, 2) and max(winding[2:]) == baseline+1
+        for cap in range(5):
+            weights = tuple(-4 if j == cap else 1 for j in range(5))
+            actual = weighted_pairing(routes, marks, weights, signs)
+            target = disjoint_pairing(weights, terminal, weights[0]*(winding[0]-baseline))
+            assert minus_one_jet(actual) == minus_one_jet(target)
+            assert actual != target
+    print('Checked four joint jet matches against full Laurent pairings from face cycles.')
+
+
 def leaf_pairings(order, signs, routes, marks):
     for cap in range(2, 5):
         weights = [1]*5
@@ -130,7 +175,13 @@ def validate(lengths, start):
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('lengths', type=int, nargs=3)
-    parser.add_argument('start', type=int)
+    parser.add_argument('tripod', type=int, nargs='*', metavar='INTEGER')
+    parser.add_argument('--disjoint', action='store_true')
     args = parser.parse_args()
-    validate(args.lengths, args.start)
+    if args.disjoint and not args.tripod:
+        validate_disjoint()
+        validate_companion_jets()
+    elif len(args.tripod) == 4 and not args.disjoint:
+        validate(args.tripod[:3], args.tripod[3])
+    else:
+        parser.error('Give three lengths and a start, or --disjoint.')

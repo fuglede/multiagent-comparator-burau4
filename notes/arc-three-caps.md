@@ -192,6 +192,84 @@ capped values fails the full Laurent profiles.
 The capped and full-profile counts agree with the independent
 dual-tree computation through sixteen crossings.
 
+### Endpoint caps and exact phases
+
+The companion condition also gives a signed reference in all five
+frames. In a disjoint diagram with both arcs oriented from \(s\) to
+\(e\), let \(J\) be the set of leaves on the side of the terminal
+endpoint rounding. The initial rounding is on the other side.
+Using that initial side as the zero-winding face, the only chord
+increments the winding of \(e\) and each member of \(J\) by one.
+In cap frame \(w\), the disjoint diagram therefore has numerator
+\[
+ P_{w,J}^{0}(t)=(1-t^b)+(1-t^a)t^{D_0},
+ \qquad D_0=b+\sum_{j\in J}w_j.
+\]
+Choosing the opposite zero-winding face gives the same degree
+since the total weight of the five marks is zero. The endpoint
+cap profiles use \((a,b)=(-4,1)\) and \((1,-4)\). In these frames
+the leaf sum equals \(1\) or \(2\), depending on the chosen side.
+
+For a companion with the prescribed peripheral word, its leaf
+windings differ by at most one. Let \(L\) be their minimum, and
+let \(J\) consist of the leaves with winding \(L+1\).
+The closed companion loop is homotopic to the disjoint reference
+loop after forgetting the two endpoints. Its oriented winding
+differences therefore specify exactly this \(J\). Write
+\(U=\mu_s-L\) and \(V=\mu_e-L\). The degree of the actual
+pairing is \(D=aU+bV+\sum_{j\in J}w_j\).
+Also \(V-U=1+\sum_j\epsilon_j\), as proved below.
+Comparing the quadratic coefficients at one in
+\(P_w=t^h P_{w,J}^{0}\) gives
+\[
+ (a+b)h=a(D-D_0)-ab\sum_j\epsilon_j=(a+b)aU.
+\]
+Since \(a+b\) is two or minus three, the unique shift is \(h=aU\).
+The positive sign of the unit follows from the equal, nonzero
+first derivatives at one. This phase specializes to the earlier
+formula for the coincident-arc reference with \(J\) empty.
+
+The exact replay for companion diagrams compares both the value
+and the first derivative at minus one with this signed reference.
+Set \(S(t)=\sum_j\epsilon_j t^{d_j}\), \(A=1-(-1)^a\),
+\(B=1-(-1)^b\), \(A'=a(-1)^a\), and \(B'=b(-1)^b\).
+The two values for the actual numerator are
+\[
+ \begin{aligned}
+ P_w(-1)&=B+A(-1)^D+AB S(-1),\\
+ P_w'(-1)&=B'+(A'-DA)(-1)^D
+             +(A'B+AB')S(-1)+AB S'(-1).
+ \end{aligned}
+\]
+For the target pair take \(D=D_0\) and \(S=0\) in these
+expressions. Multiply the value by \((-1)^h\) and replace the
+derivative by \((-1)^h(P_{w,J}^{0\prime}(-1)-hP_{w,J}^{0}(-1))\).
+The arithmetic uses the accumulated degree of each chord, with
+\(S'(-1)=-\sum_j d_j\epsilon_j(-1)^{d_j}\). The replay also
+compares all Laurent coefficients for any peripheral diagram
+that passes the five joint conditions.
+
+Four disjoint arc models give the one-leaf and two-leaf cases
+in both orientations. Exact weighted Artin multiplication
+checks their reference polynomials up to unit in all five cap
+frames.
+
+Through 338 crossings there are 717,288,050 connected oriented
+tripods and 86,092 with the required capped absolute values.
+Of the 1,544 diagrams that also have the prescribed peripheral
+word, 96 pass the two endpoint jets, 96 pass the three signed leaf
+jets, and 16 pass all five. The 16 occur at 254 and 256 crossings.
+Their four symmetry representatives fail the full Laurent
+comparisons in all five frames by the independent face-cycle
+calculation. For example, at arm lengths \((8,8,239)\) and token
+start 96, the first endpoint cap has a term of degree \(-10\)
+with coefficient one, below the lowest reference degree two.
+
+~~~sh
+python3 -B notes/arc-cap-change.py --disjoint
+/tmp/arc-three-caps --companion 2 338
+~~~
+
 ## The arm word after forgetting both endpoints
 
 Call the endpoints \(s,e\). Because \(g\in K_e\), an
