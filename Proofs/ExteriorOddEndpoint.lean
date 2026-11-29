@@ -114,7 +114,7 @@ def runTurns (b k : ℕ) : List (ℕ × Bool) :=
 def alternatingTurns (b : ℕ) (pairs : List (ℕ × ℕ)) : List (ℕ × Bool) :=
   pairs.flatMap fun p => runTurns (b+1) p.2 ++ runTurns b p.1
 
-private theorem runTurns_matrix (b k : ℕ) :
+theorem runTurns_matrix (b k : ℕ) :
     ((runTurns b k).map signedBlockMatrix).prod = run b k := by
   have h : signedBlockMatrix (1,true) = negativeTurn := by
     simp [signedBlockMatrix, negativeTurn_eq]
@@ -140,25 +140,34 @@ theorem alternating_fold_ne_one (x : SignedSyllable) (xs : List SignedSyllable)
   rw [ne_eq, rho_signedSyllables_eq_one_iff x xs ha, hturns, alternatingTurns_matrix]
   exact alternating_raw_ne_one b pairs hne
 
-/-- Starting at a different point of the cyclic turn list preserves detection. -/
-theorem alternating_fold_ne_one_of_rotation (x : SignedSyllable) (xs : List SignedSyllable)
+/-- Starting at a different point of a detected cyclic turn list preserves detection. -/
+theorem fold_ne_one_of_turn_rotation (x : SignedSyllable) (xs : List SignedSyllable)
     (ha : ((x :: xs) ++ [x]).IsChain (fun a b => a.generator ≠ b.generator))
-    (b : ℕ) (pairs : List (ℕ × ℕ)) (hne : pairs ≠ [])
-    (hturns : List.IsRotated (signedSyllableTurns x xs x) (alternatingTurns b pairs)) :
+    (turns : List (ℕ × Bool))
+    (hturns : List.IsRotated (signedSyllableTurns x xs x) turns)
+    (hmat : (turns.map signedBlockMatrix).prod ≠ 1) :
     rho (foldFree (signedSyllableWord (x :: xs))) ≠ 1 := by
   intro h
   let l := signedSyllableTurns x xs x
   have hm : (l.map signedBlockMatrix).prod = 1 := (rho_signedSyllables_eq_one_iff x xs ha).mp h
   obtain ⟨n, hr⟩ := hturns
-  change l.rotate n = alternatingTurns b pairs at hr
+  change l.rotate n = turns at hr
   let j := n % l.length
   have hsplit : ((l.take j).map signedBlockMatrix).prod *
       ((l.drop j).map signedBlockMatrix).prod = 1 := by
     rwa [← List.prod_append, ← List.map_append, List.take_append_drop]
-  apply alternating_raw_ne_one b pairs hne
-  rw [← alternatingTurns_matrix, ← hr, List.rotate_eq_drop_append_take_mod,
-    List.map_append, List.prod_append]
+  apply hmat
+  rw [← hr, List.rotate_eq_drop_append_take_mod, List.map_append, List.prod_append]
   exact mul_eq_one_comm.mp hsplit
+
+theorem alternating_fold_ne_one_of_rotation (x : SignedSyllable) (xs : List SignedSyllable)
+    (ha : ((x :: xs) ++ [x]).IsChain (fun a b => a.generator ≠ b.generator))
+    (b : ℕ) (pairs : List (ℕ × ℕ)) (hne : pairs ≠ [])
+    (hturns : List.IsRotated (signedSyllableTurns x xs x) (alternatingTurns b pairs)) :
+    rho (foldFree (signedSyllableWord (x :: xs))) ≠ 1 := by
+  apply fold_ne_one_of_turn_rotation x xs ha _ hturns
+  rw [alternatingTurns_matrix]
+  exact alternating_raw_ne_one b pairs hne
 
 end
 

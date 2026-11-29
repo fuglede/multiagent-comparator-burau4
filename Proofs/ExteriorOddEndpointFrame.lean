@@ -196,15 +196,17 @@ noncomputable def chart (b : ℕ) : M :=
 
 noncomputable def endpointFrame (b : ℕ) : M := reverse frame * chart b
 
+private theorem reverseFrame_det : (reverse frame).det ≠ 0 := by
+  have hdet : LaurentPolynomial.invert frame.det = (reverse frame).det :=
+    LaurentPolynomial.invert.map_det frame
+  rw [← hdet]
+  exact (map_ne_zero_iff _ LaurentPolynomial.invert.injective).mpr frame_det_ne_zero
+
 theorem endpointFrame_det (b : ℕ) : (endpointFrame b).det ≠ 0 := by
   rw [endpointFrame, Matrix.det_mul]
-  apply mul_ne_zero
-  · have hdet : LaurentPolynomial.invert frame.det = (reverse frame).det :=
-      LaurentPolynomial.invert.map_det frame
-    rw [← hdet]
-    exact (map_ne_zero_iff _ LaurentPolynomial.invert.injective).mpr frame_det_ne_zero
-  · simpa [chart, Matrix.det_fin_three] using
-      mul_ne_zero (T_ne_zero (b : ℤ)) t_ne_zero
+  apply mul_ne_zero reverseFrame_det
+  simpa [chart, Matrix.det_fin_three] using
+    mul_ne_zero (T_ne_zero (b : ℤ)) t_ne_zero
 
 section Chart
 
@@ -302,6 +304,52 @@ theorem high_interpreted (b k : ℕ) :
       rw [interval_interpreted, weighted_sparse, mul_assoc]
       simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right, sign_succ]
       rw [high_chart, ← mul_assoc]
+
+private def unscaledChart (b : ℕ) : M :=
+  !![T ((b : ℤ)-1),0,0; 0,1,-1; 0,0,1]
+
+/-- The boundary frame after a positive turn of magnitude `b+1`. -/
+def boundaryFrame (b : ℕ) : M := reverse frame * unscaledChart b
+
+theorem boundaryFrame_det (b : ℕ) : (boundaryFrame b).det ≠ 0 := by
+  rw [boundaryFrame, Matrix.det_mul]
+  apply mul_ne_zero reverseFrame_det
+  simpa [unscaledChart, Matrix.det_fin_three] using T_ne_zero ((b : ℤ)-1)
+
+private theorem varying_chart (previous b k d : ℕ) (s : ℤ)
+    (hd : (d : ℤ) = 1+(previous : ℤ)-(b : ℤ)+3*(k : ℤ)) :
+    sparse ((b : ℤ)-1) s k * unscaledChart previous =
+      unscaledChart b * embed (varying s k d) := by
+  have hshift : (T (1-(b : ℤ)) : R) * t * (runPower k).toLaurent *
+      T ((previous : ℤ)-1) = t^d := by
+    simp only [runPower, Polynomial.toLaurent_X_pow, t, LaurentPolynomial.T_pow,
+      ← LaurentPolynomial.T_add, mul_one]
+    congr 1
+    push_cast
+    omega
+  apply Matrix.ext
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp [sparse, unscaledChart, varying, embed, Matrix.mul_apply, Fin.sum_univ_three,
+      xi_reversed, eta_reversed, neg_sub, -Polynomial.toLaurent_X, -Polynomial.toLaurent_X_pow,
+      -LaurentPolynomial.T_pow, -LaurentPolynomial.mul_T_assoc]
+  all_goals try (ring_nf; done)
+  linear_combination (1+t) * hshift
+
+theorem varying_interpreted (previous b k d : ℕ)
+    (hd : (d : ℤ) = 1+(previous : ℤ)-(b : ℤ)+3*(k : ℤ)) :
+    ((X^(2*k+1)*correction b).toLaurent) • (reverse (run b k) * boundaryFrame previous) =
+      boundaryFrame b * embed (varying (magnitudeSign b) k d) := by
+  unfold boundaryFrame
+  calc
+    _ = (((X^(2*k+1)*correction b).toLaurent) •
+          (reverse (run b k)*reverse frame)) * unscaledChart previous := by
+      rw [Matrix.smul_mul, mul_assoc (reverse (run b k))]
+    _ = _ := by
+      unfold correction
+      rw [← mul_assoc (X^(2*k+1)), interval_interpreted, weighted_sparse, mul_assoc,
+        varying_chart previous b k d _ hd,
+        ← mul_assoc]
 
 end Chart
 

@@ -220,6 +220,20 @@ theorem product_leading_nonzero (s : ℤ) (pairs : List (ℕ × ℕ)) (hs : s*s=
   have hp := congrFun h (1 : Fin 3)
   exact ha (by simpa [hz, plane] using hp.symm)
 
+/-- A single interval between weight-dependent frames, with the coordinate
+sum unscaled and incoming cost `d`. -/
+def varying (s : ℤ) (k d : ℕ) : P :=
+  !![0, -(xi k).1, -(X^3*runPower k*(1+X));
+     -(X^d*(1+X)), C s*(eta k).1, -(C s*X^2*runPower k*(1+X));
+     -(X^d*(1+X)), 0, 0]
+
+theorem constant_varying (s : ℤ) (k d : ℕ) :
+    constant (varying s k d) =
+      let e : ℤ := if d=0 then 1 else 0
+      !![0,-1,0; -e,s,0; -e,0,0] := by
+  cases d <;> apply Matrix.ext <;> intro i j <;> fin_cases i <;> fin_cases j <;>
+    simp [constant, varying, eval_xi, eval_eta]
+
 end
 
 end Burau4.ExteriorOddEndpoint
