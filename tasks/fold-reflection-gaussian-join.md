@@ -35,8 +35,9 @@ and the indexed join both retain 84 of its 176 earlier candidates.
 At length 61, the first 128 prefixes at cutoff heights one, minus one,
 two, and minus two give zero field survivors in 31,942,967,893,632,
 32,676,040,802,883, 29,024,591,747,370, and 30,403,916,566,360 words,
-respectively. With the height-zero pilot the five disjoint slices
-cover 157,290,678,475,481 words.
+respectively. The height-zero slice covers 136,132,079,125,676 words
+with no survivor on the first 640 prefixes. These disjoint runs cover
+260,179,596,135,921 words.
 
 ## Log
 - 2026-11-28 codex-sfj-20261128-burau4-r7m: created

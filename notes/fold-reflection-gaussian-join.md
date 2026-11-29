@@ -75,6 +75,14 @@ cover 157,290,678,475,481 words altogether.
 [Height-two counts](fold-odd-reflection-sweep/length61-height-two-gaussian28.tsv)
 [Height-minus-two counts](fold-odd-reflection-sweep/length61-height-negative-two-gaussian28.tsv)
 
+The baseline width-28 height-zero run continued on the next 512
+prefixes with the same parameter and prime. These prefixes contain
+102,888,917,660,440 additional words and no survivors. The 640
+height-zero prefixes contain 136,132,079,125,676 words. With the
+other four height slices the disjoint coverage is
+260,179,596,135,921 words.
+[Height-zero extension](fold-odd-reflection-sweep/length61-height-zero-width28-extension.tsv)
+
 ```sh
 src=notes/fold-odd-reflection-sweep
 c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -pthread -DREFLECTION_INDEX_DEPTH=22 "$src/reflection_sweep.cpp" -o /tmp/reflection-baseline22
@@ -95,6 +103,9 @@ python3 -B "$src/run_necklace_batches.py" /tmp/reflection-gaussian28 61 /tmp/ref
 python3 -B "$src/run_necklace_batches.py" /tmp/reflection-gaussian28 61 /tmp/reflection-61-gaussian-negative-two \
   --indexed --moments --shared-index --jobs 6 --prefix-depth 17 --limit 128 \
   --left-height -2 -2 --parameter 2147483645 --prime 2147483647
+python3 -B "$src/run_necklace_batches.py" /tmp/reflection-baseline28 61 /tmp/reflection-61-base0 \
+  --indexed --moments --shared-index --jobs 6 --prefix-depth 17 --limit 640 \
+  --left-height 0 0 --parameter 2147483645 --prime 2147483647
 ```
 
 The join condition is a paper deduction checked against exact
