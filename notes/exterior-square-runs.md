@@ -6,8 +6,8 @@ Write \(Q=H^2T\) and \(M=H^2T^{-1}\). The padded factor list
 can also include
 \[
 \begin{array}{lll}
-M^nQ^r & n\ge1,\ n\not\equiv2\pmod3, & r\ge n,\\
-QM^nQ^r & n\ge1, & r\ge n,\\
+Q^sM^nQ^r & n\ge1,\ n\not\equiv2\pmod3, & r\ge1,\ s+r\ge n,\\
+Q^sM^nQ^r & n\equiv2\pmod3, & r,s\ge1,\ s+r\ge n+1,\\
 H^hM^nQ^r & n\equiv2\pmod3,\ h\ge1, & r\ge n+1.
 \end{array}
 \]
@@ -76,8 +76,9 @@ The first pair can therefore lose at most \(3n\).
 Also \(W_n=q_{n,2}X_n+(R_n)_2\), whose valuation is at
 least the first-pair loss. Pair normalization allows at most
 a simple pole in \(Z_n=W_n/t\). The unscaled \(M^n\) block
-has exterior scale \(2n\), so \(n\) right-hand \(Q\)'s
-pay for the loss, and a left-hand \(Q\) is also safe.
+has exterior scale \(2n\). Each \(Q\) on either side pays
+one unit of possible extra loss, and at least one on the
+right ensures the input third coordinate is polynomial.
 
 For \(n=3m+2\), the constants of \(t^{-3n}R_n\) are
 \((-1)^m(0,-c)^{\mathsf T}\). The first linear coefficient
@@ -100,8 +101,9 @@ has linear coefficient \([t](Y_n-X_n)-[t^0]W_n\),
 which is \((-1)^m(m+2)c\ne0\).
 Its third coordinate in the \(Z\) frame is \(-X_n\).
 Thus the composite has loss at most \(3n+1\) and restores
-the allowed state. Its unscaled exterior cost before the
-right padding is \(2n+1\), so \(n\) right \(Q\)'s suffice.
+the allowed state. The exterior scale including the padding
+must be at least \(3n+1\), so there must be \(n+1\) total
+\(Q\)'s with at least one on either side.
 
 Alternatively, the left normalized \(H\) step gives a pair
 with a nonzero linear term if \([t]X_n\ne0\).
@@ -114,7 +116,7 @@ The combined loss is at most \(3n+2\) with at most a
 simple pole after normalization. The extra right \(Q\)
 funds this case. Further left \(H\)'s use their usual bound.
 
-## Strict drop and verification
+## Strict drop
 
 For the seed \((1,0,0)\), after \(Q^r\) the first
 coordinate has valuation at most one at pair scale. This is
@@ -127,10 +129,57 @@ safe. The first factor acting on the seed strictly drops the
 valuation. Subsequent factors preserve the allowed state with
 nonnegative drop, so the exterior action cannot be identity.
 
-This is a paper proof. The short replay checks the scaled matrix,
+## A common limit for closed projective domains
+
+The small powers impose a separate constraint on a projective
+ping-pong approach. Specialize in a valued field with
+\(0<|t|<1\). Fix positive powers \(p,q\), put \(n_0=n_2=p\)
+and \(n_1=n_3=q\), and set \(A_i=T^iH^{n_i}T^{-i}\) and
+\(v_i=T^ie_1\), using indices modulo four. Then
+\(A_{i+2}=A_i^{-1}\), and \([v_i]\) is the attracting line
+of \(A_i\).
+
+Suppose closed subsets \(U_i\) of projective space contain the
+respective \([v_i]\) and satisfy \(A_i U_j\subset U_i\) for
+\(j\ne i+2\). If \(n_i=1\), the identity
+\(HT^{-1}e_1=(1,1,1)^{\mathsf T}=-Te_1\) yields
+\(A_i[v_{i-1}]=[v_{i+1}]\), a point of both \(U_i\) and
+\(U_{i+1}\).
+
+If one power is two, choose \(i\) with \(n_{i-1}=2\).
+The two allowed transitions from \([v_{i-2}]\) give
+\[
+A_i A_{i-1}[v_{i-2}]
+  =[T^iH^{n_i}T^{-1}M e_1]\in U_i.
+\]
+The linear form \(\ell=(1+t)x-ty\) transforms by \(-t^{-1}\)
+under \(H\). Since \(Me_1=(1-t^{-1},1,1-t)^{\mathsf T}\), applying
+\(T^{-1}\) to this gives \((t-1,t-t^{-1},t)^{\mathsf T}\).
+Its value under \(\ell\) is zero and its second coordinate
+is nonzero. Both properties survive \(H^{n_i}\).
+
+The plane \(\ell=0\) has eigenvectors \(e_3\) and
+\(m=(t,1+t,1)^{\mathsf T}\) for \(H\), with eigenvalues
+\(-t\) and one. Iterating \(A_i\) thus gives points of
+\(U_i\) converging to \([T^im]\). The same reasoning gives
+\([T^{i+2}m]\in U_{i+2}\). Since \(T^2m=-m\), these
+two closed domains intersect. The argument applies to
+archimedean and nonarchimedean specializations for any other
+power \(n_i\).
+
+## Exact replay
+
+The passage from the weighted exterior matrices to the valuation
+bound is a paper proof. The short replay checks the scaled matrix,
 the two-by-two linear identities, and representative exact
-cancellations in all three residues.
+cancellations in all three residues. It also checks the Laurent
+identities giving the common projective limit. Lean verifies the moving-pivot
+row identity and the exceptional residue formula for every run
+length, including the nonzero coefficient after compensation.
+[Lean coefficient proof](../Proofs/ExteriorSquareRuns.lean)
 
 ~~~sh
 python3 -B notes/exterior-square-runs.py
+lake build +Proofs.ExteriorSquareRuns
+lake env leanchecker Proofs.ExteriorSquareRuns
 ~~~

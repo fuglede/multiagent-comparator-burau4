@@ -24,6 +24,24 @@ def pair_loss(column):
     return min(n for row in column[:2] for n in row[0])
 
 
+def check_projective_limit():
+    h, m = base['h'], base['m']
+    turn, inverse_turn = (base['base'][name] for name in ('t', 'ti'))
+    seed = mat((1,), (0,), (0,))
+    form = mat(({0: 1, 1: 1}, {1: -1}, 0))
+    assert product(h, inverse_turn, seed) == mat((1,), (1,), (1,))
+    assert product(turn, seed) == mat((-1,), (-1,), (-1,))
+    assert product(form, h) == tuple(tuple(multiply(monomial(-1, -1), entry) for entry in row)
+                                     for row in form)
+    image = product(inverse_turn, m, seed)
+    assert product(form, image) == mat((0,))
+    assert image[1][0] == {1: 1, -1: -1}
+    median = mat(({1: 1},), ({0: 1, 1: 1},), (1,))
+    opposite = tuple(({degree: -value for degree, value in row[0].items()},) for row in median)
+    assert product(h, median) == median
+    assert product(turn, turn, median) == opposite
+
+
 def check():
     assert B == mat(({0: 1, 1: -1}, {4: -1, 5: 1}, {4: -1, 5: 1, 6: -1}),
                     (1, {3: 1, 4: -1}, {3: 1, 4: -1, 5: 1}),
@@ -67,7 +85,8 @@ def check():
         before = product(*([P]*n), seed)
         assert min(before[0][0]) <= 1
         assert pair_loss(product(*([M]*n), before)) <= 1
-    print('Checked the moving-pivot identities and the three exact loss cases.')
+    check_projective_limit()
+    print('Checked the moving-pivot identities, the three loss cases, and the projective limit.')
 
 
 if __name__ == '__main__':
