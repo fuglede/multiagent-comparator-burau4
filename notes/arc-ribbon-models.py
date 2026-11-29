@@ -108,8 +108,8 @@ def map_point(x, pieces):
 
 
 def map_segment(a,b,pieces):
-    events=set()
-    for source,_ in pieces:
+    events={}
+    for source,target in pieces:
         initial, final = barycentric(a,source), barycentric(b,source)
         lower,upper = Q(0),Q(1)
         for left,right in zip(initial,final):
@@ -122,9 +122,13 @@ def map_segment(a,b,pieces):
                 break
         else:
             if lower<=upper:
-                events.update((lower,upper))
+                for parameter in (lower,upper):
+                    if parameter not in events:
+                        weights=affine(initial,final,parameter)
+                        events[parameter]=tuple(sum(w*p for w,p in zip(weights,axis))
+                                                for axis in zip(*target))
     assert min(events)==0 and max(events)==1
-    return tuple(map_point(affine(a,b,q),pieces) for q in sorted(events))
+    return tuple(events[q] for q in sorted(events))
 
 
 def polygonal_model(key):
