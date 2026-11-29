@@ -23,14 +23,69 @@ using Suffix = std::uint16_t;
 using Residue = std::uint32_t;
 using Matrix = std::array<Residue, 9>;
 
+struct UnitJet {
+    std::array<std::int8_t, 3> pair_sums{};
+    // Area of the two pair sums other than the indicated one.
+    std::array<std::int16_t, 3> areas{};
+    std::uint8_t parity = 0;
+
+    int pair_sign(int omitted) const {
+        return __builtin_parity(parity & (7u ^ (1u << omitted))) ? -1 : 1;
+    }
+
+    void append(int color) {
+        if (color == 1) {
+            const int step = pair_sign(2);
+            areas[0] += pair_sums[1] * step;
+            areas[1] += pair_sums[0] * step;
+            pair_sums[2] += step;
+        } else if (color == 2) {
+            const int step0 = pair_sign(0);
+            const int step1 = pair_sign(1);
+            areas[0] -= pair_sums[2] * step1;
+            areas[1] -= pair_sums[2] * step0;
+            areas[2] += pair_sums[0] * step1 - pair_sums[1] * step0;
+            pair_sums[0] += step0;
+            pair_sums[1] += step1;
+        }
+        parity ^= 1u << color;
+    }
+
+    int opposite_suffix(int omitted) const {
+        return -pair_sign(omitted) * pair_sums[omitted];
+    }
+
+    bool area_zero_with(const UnitJet& tail, int omitted) const {
+        const int a = omitted == 0 ? 1 : 0;
+        const int b = omitted == 2 ? 1 : 2;
+        const int sign_a = pair_sign(a);
+        const int sign_b = pair_sign(b);
+        return areas[omitted] + sign_a * sign_b * tail.areas[omitted]
+            + pair_sums[a] * sign_b * tail.pair_sums[b]
+            - pair_sums[b] * sign_a * tail.pair_sums[a] == 0;
+    }
+
+    bool zero_with(const UnitJet& tail) const {
+        const unsigned odd = parity ^ tail.parity;
+        if (odd == 0 || (odd & (odd - 1))) {
+            return false;
+        }
+        const int omitted = __builtin_ctz(odd);
+        return tail.pair_sums[omitted] == opposite_suffix(omitted)
+            && area_zero_with(tail, omitted);
+    }
+};
+
 struct HeightMoments {
     int height = 0;
     int exponent = 0;
     int first = 0;
     int second = 0;
     int cubic = 0;
+    UnitJet unit_jet;
 
     void append(int color, int index) {
+        unit_jet.append(color);
         const int sign = (index & 1) == 0 ? 1 : -1;
         if (color == 1) {
             exponent += sign;
@@ -51,7 +106,8 @@ struct HeightMoments {
         const int end = height + tail.height;
         const int combined_first = first + tail.first + height * tail.exponent;
         return 2 * combined_first == end * (exponent + tail.exponent)
-            && centered_cubic(-end) + tail.centered_cubic(2 * height - end) == 0;
+            && centered_cubic(-end) + tail.centered_cubic(2 * height - end) == 0
+            && unit_jet.zero_with(tail.unit_jet);
     }
 };
 
@@ -376,7 +432,9 @@ struct Sweep {
             fill_tail_table(prefix);
         }
         word[0] = '0';
-        necklaces(product(identity, 0), 1, 1, 0, 0, prefix, 0, HeightMoments{});
+        HeightMoments initial;
+        initial.append(0, 0);
+        necklaces(product(identity, 0), 1, 1, 0, 0, prefix, 0, initial);
         std::cout << "necklace length " << max_depth << " tested " << tested[max_depth]
                   << " survived " << survived[max_depth] << '\n';
     }
@@ -401,15 +459,24 @@ constexpr unsigned code_count = 1u << index_depth;
 constexpr int tail_limit = index_depth / 2;
 using WordCount = std::uint64_t;
 
-constexpr int cubic_bits = 24;
+constexpr int linear_bits = 11;
+constexpr int cubic_bits = 23;
+constexpr int pair_bits = 5;
+constexpr int tag_bits = 1;
 constexpr std::int64_t cubic_bound = std::int64_t{1} << (cubic_bits - 1);
-constexpr std::uint64_t cubic_mask = (std::uint64_t{1} << cubic_bits) - 1;
-static_assert(16 + cubic_bits + index_depth <= 64);
+static_assert(linear_bits + cubic_bits + pair_bits + tag_bits + index_depth <= 64);
 
-// The signed linear and cubic tail moments fit in 16 and 24 bits.
-std::uint64_t pack(int linear, std::int64_t cubic) {
-    return (std::uint64_t(std::uint16_t(linear)) << cubic_bits)
-        | (std::uint64_t(cubic) & cubic_mask);
+std::uint64_t packed_field(std::int64_t value, unsigned bits) {
+    return std::uint64_t(value) & ((std::uint64_t{1} << bits) - 1);
+}
+
+// The suffix has at most twelve labels of any one color, and its
+// centered height has magnitude at most 56 even at maximum length.
+std::uint64_t pack(int linear, std::int64_t cubic, int pair_sum, int odd_color) {
+    auto key = (packed_field(linear, linear_bits) << cubic_bits)
+        | packed_field(cubic, cubic_bits);
+    key = (key << pair_bits) | packed_field(pair_sum, pair_bits);
+    return (key << tag_bits) | (odd_color == 1);
 }
 
 int positive_mod3(int n) {
@@ -420,6 +487,7 @@ int positive_mod3(int n) {
 struct Tail {
     Matrix transpose{};
     int count = 0;
+    UnitJet unit_jet;
 };
 
 struct Bucket {
@@ -427,8 +495,8 @@ struct Bucket {
     int min_linear = std::numeric_limits<int>::max();
     int max_linear = std::numeric_limits<int>::min();
 
-    void insert(int linear, std::int64_t cubic, unsigned code) {
-        entries.push_back((pack(linear, cubic) << index_depth) | code);
+    void insert(int linear, std::int64_t cubic, int pair_sum, int odd_color, unsigned code) {
+        entries.push_back((pack(linear, cubic, pair_sum, odd_color) << index_depth) | code);
         min_linear = std::min(linear, min_linear);
         max_linear = std::max(linear, max_linear);
     }
@@ -466,15 +534,22 @@ struct MomentIndex {
         for (int left = -left_limit; left <= left_limit; ++left) {
             const int start = offset(left, 0, -tail_limit);
             for (std::size_t i = 0; i < sizes.size(); ++i) {
-                buckets[start + i].entries.reserve(sizes[i]);
+                const int right = static_cast<int>(i % (2 * tail_limit + 1)) - tail_limit;
+                buckets[start + i].entries.reserve(sizes[i] * ((left + right) % 2 == 0 ? 2 : 1));
             }
             for (unsigned code = 0; code < code_count; ++code) {
                 const auto& data = states[code];
                 const auto& state = data.moments;
                 const int displacement = left - state.height;
-                buckets[start + data.offset].insert(
-                    2 * state.first + displacement * state.exponent,
-                    state.centered_cubic(displacement), code);
+                const int linear = 2 * state.first + displacement * state.exponent;
+                const auto cubic = state.centered_cubic(displacement);
+                auto& bucket = buckets[start + data.offset];
+                if ((left + state.height) % 2 == 0) {
+                    bucket.insert(linear, cubic, state.unit_jet.pair_sums[0], 0, code);
+                    bucket.insert(linear, cubic, state.unit_jet.pair_sums[1], 1, code);
+                } else {
+                    bucket.insert(linear, cubic, state.unit_jet.pair_sums[2], 2, code);
+                }
             }
             for (std::size_t i = 0; i < sizes.size(); ++i) {
                 auto& entries = buckets[start + i].entries;
@@ -498,6 +573,7 @@ struct MomentIndex {
             states[code] = {state, slot};
             auto& data = tails[code];
             data.count = __builtin_popcount(code);
+            data.unit_jet = state.unit_jet;
             for (int i = 0; i < 3; ++i) {
                 for (int j = 0; j < 3; ++j) {
                     data.transpose[3*i+j] = right[3*j+i];
@@ -636,26 +712,39 @@ struct IndexedSweep {
             if (cubic < -cubic_bound || cubic >= cubic_bound) {
                 continue;
             }
-            const auto key = pack(linear, cubic);
-            const auto first = std::lower_bound(bucket.entries.begin(), bucket.entries.end(),
-                                                 key << index_depth);
-            for (auto entry = first; entry != bucket.entries.end() && (*entry >> index_depth) == key;
-                 ++entry) {
-                const auto code = static_cast<unsigned>(*entry) & (code_count - 1);
-                const auto& tail = index.tails[code];
-                if (tail.count > limit || !canonical((digits << index_depth) | code, period)) {
+            // Color two has odd parity exactly when the signed height is odd.
+            const bool odd_height = full_height % 2 != 0;
+            const int first_odd_color = odd_height ? 2 : 0;
+            const int end_odd_color = odd_height ? 3 : 2;
+            for (int odd_color = first_odd_color; odd_color < end_odd_color; ++odd_color) {
+                const int pair_sum = height.unit_jet.opposite_suffix(odd_color);
+                if (pair_sum < -tail_limit || pair_sum > tail_limit) {
                     continue;
                 }
-                if (Arithmetic::trace_suffix(left, tail.transpose) == 1) {
-                    ++survived;
-                    int current = color;
-                    for (int shift = index_depth - 1; shift > 0; --shift) {
-                        current = Arithmetic::after_turn(current, (code >> shift) & 1);
-                        word[index.length - shift] = char('0' + current);
+                const auto key = pack(linear, cubic, pair_sum, odd_color);
+                const auto first = std::lower_bound(bucket.entries.begin(), bucket.entries.end(),
+                                                    key << index_depth);
+                for (auto entry = first; entry != bucket.entries.end()
+                        && (*entry >> index_depth) == key; ++entry) {
+                    const auto code = static_cast<unsigned>(*entry) & (code_count - 1);
+                    const auto& tail = index.tails[code];
+                    const int parity = height.unit_jet.parity ^ tail.unit_jet.parity;
+                    if (parity != (1 << odd_color) || tail.count > limit
+                            || !height.unit_jet.area_zero_with(tail.unit_jet, odd_color)
+                            || !canonical((digits << index_depth) | code, period)) {
+                        continue;
                     }
-                    output << "candidate ";
-                    output.write(word.data(), index.length);
-                    output << '\n';
+                    if (Arithmetic::trace_suffix(left, tail.transpose) == 1) {
+                        ++survived;
+                        int current = color;
+                        for (int shift = index_depth - 1; shift > 0; --shift) {
+                            current = Arithmetic::after_turn(current, (code >> shift) & 1);
+                            word[index.length - shift] = char('0' + current);
+                        }
+                        output << "candidate ";
+                        output.write(word.data(), index.length);
+                        output << '\n';
+                    }
                 }
             }
         }
@@ -690,7 +779,9 @@ struct IndexedSweep {
     void run() {
         const Matrix identity{1, 0, 0, 0, 1, 0, 0, 0, 1};
         word[0] = '0';
-        recurse(index.arithmetic.product(identity, 0), 1, 1, 0, 0, 0, HeightMoments{});
+        HeightMoments initial;
+        initial.append(0, 0);
+        recurse(index.arithmetic.product(identity, 0), 1, 1, 0, 0, 0, initial);
     }
 };
 

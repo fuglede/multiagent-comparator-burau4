@@ -93,6 +93,71 @@ def height_moments(word):
     return tuple(sum(m * (2*h - height)**k for h, m in labels) for k in (1, 3))
 
 
+def unit_pair_sum(word):
+    odd = [color for color in "012" if word.count(color) % 2]
+    if len(odd) != 1:
+        return None
+    pair = [color for color in "012" if color != odd[0]]
+    remaining = [color for color in word if color in pair]
+    return sum((-1)**i for i, color in enumerate(remaining) if color == pair[1])
+
+
+def unit_pair_area(word):
+    odd = [color for color in "012" if word.count(color) % 2]
+    if len(odd) != 1:
+        return None
+    a, b = [tuple(c for c in "012" if c != excluded)
+            for excluded in "012" if excluded != odd[0]]
+    x = y = area = 0
+    sign_a = sign_b = 1
+    for color in word:
+        dx = sign_a if color == a[1] else 0
+        dy = sign_b if color == b[1] else 0
+        area += x * dy - y * dx
+        x += dx
+        y += dy
+        if color in a:
+            sign_a = -sign_a
+        if color in b:
+            sign_b = -sign_b
+    return area
+
+
+def calibrate_unit_jet():
+    checked = second = 0
+    for length in (1, 3, 5, 7, 9):
+        for word in product("012", repeat=length):
+            if any(a == b for a, b in zip(word, word[1:])):
+                continue
+            matrix = reduce(multiply, (generators[int(c)] for c in word), identity)
+            trace_at_one = sum(sum(matrix[i][i].values()) for i in range(3))
+            pair_sum = unit_pair_sum(word)
+            if pair_sum is None:
+                assert trace_at_one == -3
+            else:
+                assert trace_at_one == 1
+                square = multiply(matrix, matrix)
+                derivative_nonzero = any(
+                    sum(d*c for d, c in entry.items()) for row in square for entry in row
+                )
+                assert (not derivative_nonzero) == (pair_sum == 0)
+                if pair_sum == 0:
+                    second_nonzero = any(
+                        sum(d*d*c for d, c in entry.items()) for row in square for entry in row
+                    )
+                    assert (not second_nonzero) == (unit_pair_area(word) == 0)
+                    second += 1
+            checked += 1
+    fixture = "0120120121021"
+    assert height_moments(fixture) == (0, 0)
+    assert unit_pair_sum(fixture) != 0 and laurent_trace(fixture) != {0: 1}
+    fixture = "0120120210201"
+    assert height_moments(fixture) == (0, 0) and unit_pair_sum(fixture) == 0
+    assert unit_pair_area(fixture) == -8 and laurent_trace(fixture) != {0: 1}
+    print(f"Checked the first and second derivatives on {checked} and {second}"
+          " exact reflection products.")
+
+
 def calibrate_moments():
     cases = [(n, "") for n in range(3, 14, 2)]
     cases += [(23, prefix) for prefix in
@@ -104,8 +169,12 @@ def calibrate_moments():
             before, count_before = parse_output(check_output(arguments, text=True))
             after, count_after = parse_output(check_output([*arguments, "--moments"], text=True))
             assert count_before[length][0] == count_after[length][0]
-            assert set(after) == {word for word in before if height_moments(word) == (0, 0)}
-    print("Checked the centered height-moment screen in both fields.")
+            assert set(after) == {
+                word for word in before
+                if height_moments(word) == (0, 0)
+                and unit_pair_sum(word) == 0 and unit_pair_area(word) == 0
+            }
+    print("Checked the centered height moments and both derivative screens at one in both fields.")
 
 
 def exact_original_identity(word):
@@ -295,6 +364,8 @@ def verify_files(paths, necklaces=False, prefix_depth=None, parameter=None, prim
     for word in sorted(survivors):
         if moments:
             assert height_moments(word) == (0, 0)
+            assert unit_pair_sum(word) == 0
+            assert unit_pair_area(word) == 0
         exact = laurent_trace(word)
         if parameter is not None:
             assert sum(c * pow(parameter, degree, prime) for degree, c in exact.items()) % prime == 1
@@ -317,6 +388,7 @@ if __name__ == "__main__":
         assert all(ARGS.prime % divisor for divisor in range(2, isqrt(ARGS.prime) + 1))
         calibrate_necklaces(ARGS.parameter, ARGS.prime)
     if ARGS.moments:
+        calibrate_unit_jet()
         calibrate_moments()
     if ARGS.wide_index is not None:
         calibrate_wide_index(ARGS.wide_index)
