@@ -120,3 +120,7 @@ modules through `Cut` passed individual Lean checks and individual
 `leanchecker` replays. Axiom audits of the main results reported
 only `propext`, `Classical.choice` and `Quot.sound`. No Comparator
 verdict is claimed.
+
+[How long can a wrong descent last?](fold-compass-continuation.md)
+gives an exact height profile for a family of arbitrarily long false
+branches and a one-pass uniqueness test against strict competitors.
