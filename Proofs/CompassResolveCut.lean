@@ -19,7 +19,7 @@ theorem extend (a : Parsed x) (t : Tail i x) (b : Parsed y)
   | one => exact (distinct h.1 e).elim
   | @cons y j l s u v =>
     obtain ⟨rfl,_⟩ := identify v h e
-    obtain ⟨rfl,r⟩ := t.read u e
+    obtain ⟨rfl,r⟩ := Candidate.read (.inl t) u e
     rw [a.decode s r]
 
 theorem terminal {n : ℤ} (e : rho (foldFree (x*crossGen^m))=rho (foldFree (y*crossGen^n)))

@@ -1,4 +1,4 @@
-import Proofs.CompassResolveCut
+import Proofs.CompassResolveHead
 
 /-! In the eigenform basis the Hermitian norm bounds the interference between opposite ends. -/
 namespace Burau4.Compass.Signal.Band.Spectrum.Incidence.Resolve
