@@ -136,3 +136,7 @@ through `Boundary` passed individual Lean checks and separate
 `leanchecker` replays. Axiom audits of the main results reported
 only `propext`, `Classical.choice` and `Quot.sound` or a subset.
 No Comparator verdict is claimed.
+
+[A coefficient obstruction at arbitrary depth](fold-compass-mismatch.md)
+uses the first unmatched coefficient to exclude entire branches,
+including ones which change sign.
