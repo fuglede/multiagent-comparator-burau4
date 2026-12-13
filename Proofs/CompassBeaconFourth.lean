@@ -1,4 +1,4 @@
-import Proofs.CompassBeaconRigidity
+import Proofs.CompassBeaconNormal
 
 /-! The transported pole is constant modulo the fourth cyclotomic polynomial. -/
 namespace Burau4.Compass.Signal.Band.Spectrum.Incidence.Beacon
