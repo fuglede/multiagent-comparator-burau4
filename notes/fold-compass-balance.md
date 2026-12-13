@@ -256,6 +256,11 @@ some such cancellations in a different frame, but does not yet
 cover arbitrary signed level words. Neither alternative of
 `Challenge.lean` is proved.
 
+The [leading coefficient scan](fold-compass-parity.md) now distinguishes
+reinforcement, partial cancellation and exact cancellation at every
+tie up to the first degree loss. It also gives a one-ended test for
+overlapping arcs of a potential kernel word.
+
 ## Verification
 
 All 42 `Proofs.CompassBalance` modules passed individual Lean

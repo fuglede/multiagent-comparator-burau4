@@ -11,6 +11,10 @@ reflection and \(S\) for the swap. Put
 This is `pathM`, a product of singleton turns. There is no restriction
 on neighboring indices or on their magnitudes.
 
+For lists of arbitrary length the [jump sum obstruction](fold-compass-parity.md#positive-products-and-unit-sums)
+requires both unit sums in any collision. It yields uniqueness on all
+weakly increasing lists, and independently on all weakly decreasing lists.
+
 [`pathM_seven`](../Proofs/CompassSevenStrings.lean) proves
 \[
       W(p)=W(q),\quad |p|\le7 \quad\Longrightarrow\quad p=q .
