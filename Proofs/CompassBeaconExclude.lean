@@ -21,20 +21,28 @@ theorem Chain.track (a : Chain r i j g n) (t : Track (r i) (r (!i)) v l) :
     rw [Bool.not_not,X_mul,← mulVec_mulVec]
     exact ⟨_,_,(weight_power _ _).mul w,a',p.trans b'⟩
 
-theorem Chain.positive (a : Chain r i i g n) (s : Separated r) (p : 0 < k)
-    (e : X g=X (square z^k)) : False := by
+theorem Chain.no_recursion (a : Chain r i i g n) (s : Separated r) (p : 0 < k)
+    (wgt : Weight g k) (e : Recurs g k) : False := by
   have t := Track.start (s i)
   obtain ⟨_,_,w,h,b⟩ := a.track t
   obtain ⟨_,_,q,f,c⟩ := a.track h
-  have u := q.unique (weight_power z k) e
+  have u := q.unique wgt rfl
   have := b.height
   obtain ⟨r',y⟩ := Track.twice e p t h f (by omega)
   have := c.strict (by omega)
   have nil : n=0 := by omega
   subst n
   cases a
-  have := weight_one.unique (weight_power _ _) e
+  have := weight_one.unique wgt rfl
   omega
+
+theorem Chain.positive (a : Chain r i i g n) (s : Separated r) (p : 0 < k)
+    (e : X g=X (square z^k)) : False := by
+  have w : Weight g k := by
+    unfold Weight
+    rw [V,D,e]
+    exact weight_power z k
+  exact a.no_recursion s p w (power_recurrence e)
 
 theorem Chain.prepend (a : Chain r i j g n) (u : k≠0) :
     Chain r (!i) j (g*square (r (!i))^k) (n+1) := by

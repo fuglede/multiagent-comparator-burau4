@@ -8,10 +8,13 @@ noncomputable section
 
 variable {x y g z : F2} {v u : Vec} {k l m : ℤ}
 
-theorem power_recurrence (e : X g=X (square z^k)) (x : F2) (v : Vec) :
+def Recurs (g : F2) (k : ℤ) := ∀ (x : F2) (v : Vec),
     read x (X g *ᵥ X g *ᵥ v) =
       T (4*k)*read x (X g *ᵥ v) +
-      (T (-2*k)*read x (X g *ᵥ v) + -(T (2*k)*read x v)) := by
+      (T (-2*k)*read x (X g *ᵥ v) + -(T (2*k)*read x v))
+
+theorem power_recurrence (e : X g=X (square z^k)) : Recurs g k := by
+  intro x v
   rw [e]
   change read x (act z k (act z k v))=T (4*k)*read x (act z k v) +
     (T (-2*k)*read x (act z k v) + -(T (2*k)*read x v))
@@ -39,7 +42,7 @@ theorem small_error {i j : ℤ} (a : Col.Peak (read x v) i) (b : Col.Peak (read 
 
 
 
-theorem Track.twice (e : X g=X (square z^k)) (p : 0 < k) (t : Track x y v 0)
+theorem Track.twice (e : Recurs g k) (p : 0 < k) (t : Track x y v 0)
     (a : Track x y (X g *ᵥ v) l) (b : Track x y (X g *ᵥ X g *ᵥ v) m)
     (u : height x y v ≤ height x y (X g *ᵥ v)) :
     height x y (X g *ᵥ X g *ᵥ v)=height x y (X g *ᵥ v)+8*k ∧ l=m := by
@@ -48,7 +51,7 @@ theorem Track.twice (e : X g=X (square z^k)) (p : 0 < k) (t : Track x y v 0)
   rw [height,height,r.high_eq,s.high_eq] at u
   have c := small_error r s (by omega) p
   have q := (s.shift (4*k)).add c (by omega)
-  rw [← power_recurrence e] at q
+  rw [← e] at q
   refine ⟨by rw [height,height,q.high_eq,s.high_eq]; omega,?_⟩
   rcases a with ⟨w,_,rfl⟩|a
   · rcases b with ⟨_,_,rfl⟩|b
@@ -60,7 +63,7 @@ theorem Track.twice (e : X g=X (square z^k)) (p : 0 < k) (t : Track x y v 0)
   obtain ⟨_,_,s'⟩ := b.read_top
   have := s.unique (leading_peak r')
   have f := leading_add ((top_T (4*k)).mul r') c (by omega)
-  rw [← power_recurrence e] at f
+  rw [← e] at f
   simpa only [zero_add] using leading_unique f s'
 end
 end Burau4.Compass.Signal.Band.Spectrum.Incidence.Beacon
