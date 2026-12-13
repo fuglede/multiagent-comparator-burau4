@@ -20,6 +20,10 @@ give \(F_{b^i g a^j}=F_g\) for all integers \(i,j\).
 Put \(U=1+z^{-1}\), \(Z=z+z^{-1}\). Width means the difference of the
 largest and smallest exponents with nonzero coefficients.
 
+The [width-four classification](fold-compass-width-four.md) proves that
+one specified scalar has exactly two images at zero exponent sums, and
+turns a third word into a nonidentity kernel braid.
+
 ## What the scalar recognizes
 
 For **every** \(g\) exactly one row applies.
