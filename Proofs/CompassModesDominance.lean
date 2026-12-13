@@ -6,14 +6,14 @@ open LaurentPolynomial TurnCollection TurnCollection.Sides TurnDegrees TurnColle
 open Matrix Seven Col Crest Balance Parity Descent Leading Excess UnitRise GapOrder Continuation Mismatch ReturnPath
 noncomputable section
 
-variable {v : Col} {f g p h k i j a b : ℤ}
+variable {q : Modulus} {v : Col} {f g p h k i j a b : ℤ}
 variable {n : ℕ}
 
 theorem long_mark : Mark (T 1+T (-1)) 1 1 :=
   smaller (Mark.of_top (top_T 1)) (peak_T (-1)).cap (by decide)
 
 theorem left_run (x : Col.Peak v.x i) (y : Col.Cap v.y (i-2)) (c : Col.Cap v.c (i-2))
-    (l : 4≤n) (d : 4 ∣ n) : Full (Col.run n v) := by
+    (l : 4≤n) (d : q.val ∣ (n:ℤ)) : Full q (Col.run n v) := by
   have t := coeff_ne x
   have m : Mark v.x i _ := ⟨x.cap,rfl⟩
   have r : Mark (Col.plus v) i _ :=
@@ -22,7 +22,7 @@ theorem left_run (x : Col.Peak v.x i) (y : Col.Cap v.y (i-2)) (c : Col.Cap v.c (
     smaller (smaller m y (by omega)) (slope_mark.cap.mul c) (by omega)
   have z := minus_bound (v:=v) x.cap (y.mono (by omega)) (c.mono (by omega))
   exact ⟨_,_,_,_,create r s (z.mono (by omega)) t t l,by omega,
-    .inl ⟨by omega,mul_self_pos.mpr t⟩⟩
+    .inl ⟨by rwa [add_sub_cancel_right],mul_self_pos.mpr t⟩⟩
 
 theorem right_frame (y : Col.Peak v.y i) (x : Col.Cap v.x (i-1)) (c : Col.Cap v.c (i-1))
     (l : 4≤n) : Frame (Col.run n v) (↑n+(1+i)) i (v.y.coeff i) (v.y.coeff i) := by

@@ -8,23 +8,23 @@ and \(G_i(k)=b^{-i}a^k b^i\).
 
 ## Theorems
 
-* `free_three` gives a free triple
+* `free_three_for` gives a free triple for every integer \(m\ge5\)
   \[
-     W(a^4),\quad W(b^{-2}a^4 b^2),\quad W(b^6).
+     W(a^4),\quad W(b^{-2}a^4 b^2),\quad W(b^m).
   \]
-  `triple` allows the two fourth powers to be replaced independently
-  by any nonzero powers divisible by four. The translation exponent
-  can be any integer \(m\ge6\).
+  `triple` allows the two fourth powers to be replaced by any nonzero
+  powers with a common divisor \(q\ge4\).
 * [`Clusters.injective`](../Proofs/CompassModesFamily.lean) gives a free
-  family \(W(G_{r(d)}(u(d)))\) on any index type. The exponents are
-  nonzero multiples of four. Distinct indices have level distance two
-  or at least four, and each level has at most one neighbor at distance two.
+  family \(W(G_{r(d)}(u(d)))\) on any index type. Distinct indices have
+  level distance at least two, and each level has at most one neighbor
+  at distance two. Each exponent is nonzero and has a chosen divisor
+  \(q\ge4\). Only neighbors at distance two must use the same divisor.
   [`paired_family`](../Proofs/CompassModesPairs.lean) takes the levels
   \(6j,6j+2\) for all integers \(j\). This allows arbitrarily many
   visits to different pairs, in two residue classes modulo three.
 * [`Path.off_axis`](../Proofs/CompassModesPath.lean) detects individual
   nonempty products even against \(W(b^t)\) for any integer \(t\).
-  The distance rule only has to hold on consecutive factors. Two
+  The distance and divisor rules only have to hold on consecutive factors. Two
   successive jumps of size two must return to the original level.
   The list of levels need not lie in a fixed family of isolated pairs.
 
@@ -40,9 +40,10 @@ at the leading level. In the normalized Laurent variable \(z\) put
 An oriented power of length \(n\) multiplies them by \(z^n,1,s^n\)
 respectively. Let \(p,f\) be the upper degrees of \(P,F\), with nonzero
 leading coefficients \(a_0,b_0\), and assume \(\deg M\le f-3\).
-For \(g=p-f\) and \(A=z^{-g}P\) impose one of these alternatives.
+For \(g=p-f\), \(A=z^{-g}P\) and the current divisor \(q\), impose one of
+these alternatives.
 
-| \(g\bmod4\) | Additional condition |
+| \(g\bmod q\) | Additional condition |
 | --- | --- |
 | 0 | \(a_0 b_0>0\) |
 | 2 | \(a_0 b_0<0\) |
@@ -67,11 +68,11 @@ removes \(P\) entirely from \(P'\). In particular
  s^2P'=UVF-s(1+z+s)M .
 \]
 The term \(z^2y\) dominates \(F'\). Hence after a power of length
-\(n\ge4\) divisible by four the new gap is \(n\) when \(g\le2\),
+\(n\ge4\) divisible by \(q\) the new gap is \(n\) when \(g\le2\),
 and \(n+2-g\) otherwise. In the latter case the leading pair becomes
-\((b_0,-a_0)\), exactly interchanging the two even residue cases.
+\((b_0,-a_0)\), exactly interchanging residue classes zero and two.
 
-When the odd case needs to propagate, \(g\ge5\).
+When residue one needs to propagate, \(g\ge5\) since \(q\ge4\).
 [`flat_err`](../Proofs/CompassModesSwitch.lean) gives
 \(z^{-g}F'=-UA\) up to terms of degree at most \(f-3\).
 After rescaling both new comparisons by \(z^{-g}\), they become
@@ -87,8 +88,9 @@ changes of power length, including a much shorter power following a long one.
 
 [`Relay.advance`](../Proofs/CompassModesRelay.lean) remembers the previous
 oriented jump. After a jump of \(+2\) it retains a large gap. After a
-jump of \(-2\) it retains the residue conditions. At other jumps it gets
-both. The return rule ensures that the available condition always suffices
+jump of \(-2\) it retains the residue conditions. At distance at least
+three it gets both with any valid new divisor. The return rule ensures
+that the available condition always suffices
 for the next jump. The initial column satisfies both after its first power.
 The resulting nonzero entry rules out equality with any \(W(b^t)\), since
 these powers preserve the last column in the exchanged frame.

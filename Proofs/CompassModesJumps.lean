@@ -6,11 +6,11 @@ open LaurentPolynomial TurnCollection TurnCollection.Sides TurnDegrees TurnColle
 open Matrix Seven Col Crest Balance Parity Descent Leading Excess UnitRise GapOrder Continuation Mismatch ReturnPath
 noncomputable section
 
-variable {v : Col} {f g p h k i j a b : ℤ}
+variable {q : Modulus} {v : Col} {f g p h k i j a b : ℤ}
 variable {n : ℕ}
 
-theorem Bounds.far (e : Bounds v i j) (h : 4≤|k|) (d : Bool)
-    (l : 4≤n) (m : 4 ∣ n) : Full (Col.run n (pivot d k v)) := by
+theorem Bounds.far (e : Bounds v i j) (h : 3≤|k|) (d : Bool)
+    (l : 4≤n) (m : q.val ∣ (n:ℤ)) : Full q (Col.run n (pivot d k v)) := by
   have a := e.xy
   have b := e.yx
   rw [abs_eq_max_neg] at h
@@ -46,16 +46,16 @@ theorem Safe.reg (e : Safe v) : ∃ h, Col.Regular v h := by
   obtain ⟨_,_,_,_,a,b⟩ := e
   exact ⟨_,a.reg (by omega)⟩
 
-theorem Safe.left (e : Safe v) (l : 4≤n) (m : 4 ∣ n) :
-    Full (Col.run n (pivot false (-2) v)) := by
+theorem Safe.left (e : Safe v) (l : 4≤n) (m : q.val ∣ (n:ℤ)) :
+    Full q (Col.run n (pivot false (-2) v)) := by
   obtain ⟨h,r⟩ := e.reg
   apply left_run (i:=2+h) _ _ _ l m
   · simp only [pivot,Bool.false_eq_true,ite_false,change,swap,neg_neg]; exact r.x.shift _
   · exact (r.y.shift (-2)).mono (by omega)
   exact r.c.cap.mono (by omega)
 
-theorem Safe.right (e : Safe v) (l : 4≤n) (m : 4 ∣ n) :
-    Full (Col.run n (pivot true 2 v)) := by
+theorem Safe.right (e : Safe v) (l : 4≤n) (m : q.val ∣ (n:ℤ)) :
+    Full q (Col.run n (pivot true 2 v)) := by
   obtain ⟨h,r⟩ := e.reg
   apply right_full (i:=2+h) _ _ _ l m
   · exact r.x.shift _

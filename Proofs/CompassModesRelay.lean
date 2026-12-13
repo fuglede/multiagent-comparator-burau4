@@ -6,14 +6,14 @@ open LaurentPolynomial TurnCollection TurnCollection.Sides TurnDegrees TurnColle
 open Matrix Seven Col Crest Balance Parity Descent Leading Excess UnitRise GapOrder Continuation Mismatch ReturnPath
 noncomputable section
 
-variable {v : Col} {f g p h k i j a b : ℤ}
+variable {q t : Modulus} {v : Col} {f g p h k i j a b : ℤ}
 
-def Relay (k : ℤ) (v : Col) := (k= -2 ∨ Safe v) ∧ (k=2 ∨ Active v)
+def Relay (q : Modulus) (k : ℤ) (v : Col) := (k= -2 ∨ Safe v) ∧ (k=2 ∨ Active q v)
 
-theorem Full.relay (e : Full v) (k : ℤ) : Relay k v :=
+theorem Full.relay (e : Full q v) (k : ℤ) : Relay q k v :=
   ⟨.inr e.safe,.inr e.active⟩
 
-theorem Relay.bounds (e : Relay k v) : ∃ i j, Bounds v i j := by
+theorem Relay.bounds (e : Relay q k v) : ∃ i j, Bounds v i j := by
   rcases e.1 with h|r
   · rcases e.2 with t|⟨_,_,_,_,q,u⟩
     · omega
@@ -21,13 +21,14 @@ theorem Relay.bounds (e : Relay k v) : ∃ i j, Bounds v i j := by
   obtain ⟨_,q⟩ := r.reg
   exact ⟨_,_,regular_bounds q⟩
 
-theorem Relay.advance {n : ℕ} (e : Relay h v) (l : 4≤n) (m : 4 ∣ n)
-    (d : Bool) (s : |k|=2 ∨ 4≤|k|)
+theorem Relay.advance {n : ℕ} (e : Relay t h v) (l : 4≤n) (m : q.val ∣ (n:ℤ))
+    (d : Bool) (s : |k|=2 ∨ 3≤|k|) (same : |k|=2 → q=t)
     (turn : |k|=2 → |h|=2 → k=if d then h else -h) :
-    Relay k (Col.run n (pivot d k v)) := by
+    Relay q k (Col.run n (pivot d k v)) := by
   obtain ⟨i,j,r⟩ := e.bounds
   rcases s with a|a
-  · specialize turn a
+  · obtain rfl := same a
+    specialize turn a
     rw [abs_eq_max_neg] at a turn
     rcases show k=2 ∨ k= -2 by omega with rfl|rfl <;> cases d <;> simp only [Bool.false_eq_true,
       ite_false,ite_true] at turn

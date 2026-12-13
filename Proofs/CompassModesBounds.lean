@@ -6,7 +6,7 @@ open LaurentPolynomial TurnCollection TurnCollection.Sides TurnDegrees TurnColle
 open Matrix Seven Col Crest Balance Parity Descent Leading Excess UnitRise GapOrder Continuation Mismatch ReturnPath
 noncomputable section
 
-variable {v : Col} {f g p h k i j a b : ℤ}
+variable {q : Modulus} {v : Col} {f g p h k i j a b : ℤ}
 
 theorem plus_c (v : Col) :
     denom*(v.x+v.c)=(T (-2)-T (-1))*Col.flat v + (1-T (-1))*Col.minus v := by
@@ -31,7 +31,7 @@ structure Bounds (v : Col) (i j : ℤ) : Prop where
 theorem regular_bounds (e : Col.Regular v i) : Bounds v i (i-1) :=
   ⟨e.x,e.exact_y,by omega,by omega,e.c.cap.mono (by omega),e.c.cap.mono (by omega)⟩
 
-theorem Frame.bounds (e : Frame v p f a b) (u : Legal v p f a b) :
+theorem Frame.bounds (e : Frame v p f a b) (u : Legal q v p f a b) :
     ∃ i j, Bounds v i j := by
   by_cases l : 3≤p-f
   · exact ⟨_,_,regular_bounds (e.reg l)⟩

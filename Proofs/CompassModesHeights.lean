@@ -6,7 +6,7 @@ open LaurentPolynomial TurnCollection TurnCollection.Sides TurnDegrees TurnColle
 open Matrix Seven Col Crest Balance Parity Descent Leading Excess UnitRise GapOrder Continuation Mismatch ReturnPath
 noncomputable section
 
-variable {v : Col} {f g p h k i j a b : ℤ}
+variable {q : Modulus} {v : Col} {f g p h k i j a b : ℤ}
 
 theorem Frame.y_low (e : Frame v p f a b) (l : p-f≤1) : Mark v.y f b := by
   apply mark_cancel
@@ -27,15 +27,15 @@ theorem Frame.y_high (e : Frame v p f a b) (l : 3≤p-f) : Mark v.y (p-2) (-a) :
   rw [show -2+p=p-2 by omega] at z
   exact smaller (smaller (negate z) e.vf.cap (by omega)) e.low.neg (by omega)
 
-theorem Frame.y_small (e : Frame v p f a b) (u : Legal v p f a b) (l : p-f≤2) :
+theorem Frame.y_small (e : Frame v p f a b) (u : Legal q v p f a b) (l : p-f≤2) :
     ∃ c, Mark v.y f c ∧ 0 < b*c := by
   by_cases t : p-f=2
-  · have s : a*b < 0 := by unfold Legal at u; omega
+  · have s : a*b < 0 := u.tie t
     refine ⟨_,e.y_tie t,?_⟩
     nlinarith [sq_nonneg b]
   exact ⟨_,e.y_low (by omega),mul_self_pos.mpr e.eb⟩
 
-theorem Frame.x_small (e : Frame v p f a b) (u : Legal v p f a b) (l : p-f≤2) :
+theorem Frame.x_small (e : Frame v p f a b) (u : Legal q v p f a b) (l : p-f≤2) :
     ∃ i, Col.Peak v.x i ∧ f-2≤ i ∧ i≤f+1 := by
   have t := (e.low.shift (-1)).neg
   rcases lt_trichotomy (p-f) 1 with q|q|q
@@ -43,7 +43,7 @@ theorem Frame.x_small (e : Frame v p f a b) (u : Legal v p f a b) (l : p-f≤2) 
     apply peak_cancel denom_peak (i:=f) _ (by omega)
     rw [x_formula,sub_eq_add_neg,sub_eq_add_neg]
     exact ((e.vf.peak e.eb).add (e.up.cap.shift (-1)).neg (by omega)).add t (by omega)
-  · have s : Sep v p f := by rcases u with h|h|h <;> first | exact h.2 | omega
+  · have s : Sep v p f := u.unit q
     have z := s.2.neg
     rw [show f-p= -1 by omega,neg_sub] at z
     have m := (z.err (y:=denom*v.x) (by rw [x_formula,sub_sub_cancel_left]; exact t)

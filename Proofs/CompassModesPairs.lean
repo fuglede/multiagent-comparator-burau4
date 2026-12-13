@@ -9,10 +9,11 @@ noncomputable section
 
 def levels (d : ℤ × Bool) : ℤ := 6*d.1 + (if d.2 then 2 else 0)
 
-theorem pairs : Clusters levels (fun _ => 4) := by
+theorem pairs : Clusters (fun _ => four) levels (fun _ => 4) := by
   constructor
   · rintro ⟨i,a⟩ ⟨j,b⟩
     cases a <;> cases b <;> simp [levels,abs_eq_max_neg] <;> omega
+  · exact fun _ _ _ => rfl
   · rintro ⟨i,a⟩ ⟨j,b⟩ ⟨k,c⟩
     cases a <;> cases b <;> cases c <;> simp [levels,abs_eq_max_neg] <;> omega
   · intro; decide

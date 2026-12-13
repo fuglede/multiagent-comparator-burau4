@@ -32,8 +32,8 @@ theorem periodic_copies (m : ℤ) (r u : α → ℤ) (x : FreeGroup (ℤ × α))
     map_mul,map_zpow,Option.elim_none,Option.elim_some,generator,← zpow_mul]
   group
 
-theorem periodic_injective {m : ℤ} {r u : α → ℤ} (hm : m≠0)
-    (p : Clusters (fun d : ℤ × α => m*d.1+r d.2) (fun d => u d.2)) :
+theorem periodic_injective {M : ℤ × α → Modulus} {m : ℤ} {r u : α → ℤ} (hm : m≠0)
+    (p : Clusters M (fun d : ℤ × α => m*d.1+r d.2) (fun d => u d.2)) :
     Function.Injective ((rho.comp foldFree).comp (periodic m r u)) := by
   apply (MonoidHom.ker_eq_bot_iff _).mp
   apply bot_unique

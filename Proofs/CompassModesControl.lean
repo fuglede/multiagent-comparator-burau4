@@ -39,8 +39,40 @@ structure Frame (v : Col) (p f a b : ℤ) : Prop where
   ua : a≠0
   eb : b≠0
 
-def Legal (v : Col) (p f a b : ℤ) :=
-  ((p-f)%4=0 ∧ 0<a*b) ∨ ((p-f)%4=2 ∧ a*b<0) ∨ ((p-f)%4=1 ∧ Sep v p f)
+structure Modulus where
+  val : ℤ
+  large : 4≤val
+
+def four : Modulus := ⟨4,by decide⟩
+
+theorem Modulus.size (q : Modulus) (d : q.val ∣ k) : k=0 ∨ 4≤|k| := by
+  by_cases z : k=0
+  · exact .inl z
+  have t : q.val ∣ |k| := by
+    rcases le_total 0 k with h|h
+    · rwa [abs_of_nonneg h]
+    rwa [abs_of_nonpos h,dvd_neg]
+  exact .inr (q.large.trans (Int.le_of_dvd (abs_pos.mpr z) t))
+
+theorem Modulus.separate (q : Modulus) (d : q.val ∣ k) : k=0 ∨ 4≤k ∨ k≤ -4 := by
+  have h := q.size d
+  rw [abs_eq_max_neg] at h
+  omega
+
+def Legal (q : Modulus) (v : Col) (p f a b : ℤ) :=
+  (q.val ∣ p-f ∧ 0<a*b) ∨ (q.val ∣ p-f-2 ∧ a*b<0) ∨ (q.val ∣ p-f-1 ∧ Sep v p f)
+
+theorem Legal.tie {q : Modulus} (t : Legal q v p f a b) (l : p-f=2) : a*b < 0 := by
+  rcases t with ⟨d,_⟩|⟨_,u⟩|⟨d,_⟩
+  · have := q.separate d; omega
+  · exact u
+  have := q.separate d; omega
+
+theorem Legal.unit {q : Modulus} (t : Legal q v p f a b) (l : p-f=1) : Sep v p f := by
+  rcases t with ⟨d,_⟩|⟨d,_⟩|⟨_,s⟩
+  · have := q.separate d; omega
+  · have := q.separate d; omega
+  exact s
 
 theorem Frame.reg (e : Frame v p f a b) (l : 3≤p-f) : Col.Regular v (p-1) := by
   apply recover_regular

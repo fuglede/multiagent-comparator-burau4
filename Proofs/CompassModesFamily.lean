@@ -6,21 +6,22 @@ open LaurentPolynomial TurnCollection TurnCollection.Sides TurnDegrees TurnColle
 open Matrix Seven Col Crest Balance Parity Descent Leading Excess UnitRise GapOrder Continuation Mismatch ReturnPath
 noncomputable section
 
-variable {α : Type} {r u : α → ℤ}
+variable {α : Type} {M : α → Modulus} {r u : α → ℤ}
 
-structure Clusters (r u : α → ℤ) : Prop where
-  step (i j : α) : i≠j → |r i-r j|=2 ∨ 4≤|r i-r j|
+structure Clusters (M : α → Modulus) (r u : α → ℤ) : Prop where
+  step (i j : α) : i≠j → |r i-r j|=2 ∨ 3≤|r i-r j|
+  same (i j : α) : |r i-r j|=2 → M i=M j
   turn (i j k : α) : |r i-r j|=2 → |r j-r k|=2 → r i=r k
   nz (i : α) : u i≠0
-  dvd (i : α) : 4 ∣ u i
+  dvd (i : α) : (M i).val ∣ u i
 
-theorem Clusters.collect (p : Clusters r u) (w : List (α × Bool)) (d : α) (s : Bool)
+theorem Clusters.collect (p : Clusters M r u) (w : List (α × Bool)) (d : α) (s : Bool)
     (h : FreeGroup.IsReduced ((d,s)::w)) :
-    ∃ (n : ℕ) (j : α), Path (r d) (r j) (((n:ℤ)+1)*signedPower u d s)
+    ∃ (n : ℕ) (j : α), Path (M d) (r d) (r j) (((n:ℤ)+1)*signedPower u d s)
       (familyMap r u (FreeGroup.mk ((d,s)::w))) := by
   have he (d : α) (s : Bool) : signedPower u d s≠0 := by
     unfold signedPower; split <;> simp [p.nz]
-  have hm (d : α) (s : Bool) : 4 ∣ signedPower u d s := by
+  have hm (d : α) (s : Bool) : (M d).val ∣ signedPower u d s := by
     unfold signedPower; split <;> simp [p.dvd]
   induction w generalizing d s with
   | nil =>
@@ -44,9 +45,9 @@ theorem Clusters.collect (p : Clusters r u) (w : List (α × Bool)) (d : α) (s 
       rw [← z]; exact dvd_mul_of_dvd_right (hm _ _) _
     refine ⟨0,e,?_⟩
     rw [Nat.cast_zero,zero_add,one_mul]
-    exact f.more (p.step _ _ de) (p.turn _ _ _) (he _ _) (hm _ _)
+    exact f.more (p.step _ _ de) (p.same _ _) (p.turn _ _ _) (he _ _) (hm _ _)
 
-theorem Clusters.off_axis (p : Clusters r u) {w : FreeGroup α} (hw : w≠1) (t : ℤ) :
+theorem Clusters.off_axis (p : Clusters M r u) {w : FreeGroup α} (hw : w≠1) (t : ℤ) :
     rho (foldFree (familyMap r u w)) ≠ rho (foldFree (crossGen^t)) := by
   classical
   have hr := FreeGroup.isReduced_toWord (x := w)
@@ -59,7 +60,7 @@ theorem Clusters.off_axis (p : Clusters r u) {w : FreeGroup α} (hw : w≠1) (t 
     obtain ⟨_,_,a⟩ := p.collect tail d s hr
     exact a.off_axis t
 
-theorem Clusters.injective (p : Clusters r u) :
+theorem Clusters.injective (p : Clusters M r u) :
     Function.Injective ((rho.comp foldFree).comp (familyMap r u)) := by
   apply (MonoidHom.ker_eq_bot_iff _).mp
   apply bot_unique
