@@ -177,3 +177,7 @@ All 34 `Proofs.CompassDescent` files passed individual Lean checks
 and individual `leanchecker` replays. Axiom audits of the main
 theorems reported only `propext`, `Classical.choice` and `Quot.sound`.
 There was no full Comparator run or verdict.
+
+[The one-ended pair test](fold-compass-leading.md) gives a different
+way to recover unknown signs. When one end climbs strictly, it
+characterizes local ambiguity by two coefficients at that end alone.
