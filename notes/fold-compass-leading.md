@@ -89,3 +89,7 @@ All 11 `Proofs.CompassLeading` modules passed individual Lean checks
 and separate `leanchecker` replays. Axiom audits of the main results
 reported only `propext`, `Classical.choice` and `Quot.sound`. No full
 Comparator run or verdict is claimed.
+
+[Comparing how many coefficients cancel](fold-compass-gap-order.md)
+resolves repetitions throughout runs of unit gains. The extended
+integer scan also allows larger gains.
