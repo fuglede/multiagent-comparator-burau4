@@ -46,22 +46,20 @@ theorem translate_seed (e : rho (foldFree x)=1) (n : ℕ) : x^n*seed ∈ shell :
   rw [a]
   exact seed_mem.2
 
-theorem faithful_iff_finite : Faithful ↔ shell.Finite := by
-  refine ⟨fun h => (image_bound h).1,fun t => faithful_iff_free.mpr ?_⟩
+theorem faithful_of_finite {s : Set F2} (t : s.Finite)
+    (u : ∀ {w : F2}, rho (foldFree w)=1 → ∀ n : ℕ, w^n*seed ∈ s) : Faithful := by
+  apply faithful_iff_free.mpr
   apply (injective_iff_map_eq_one _).mpr
   intro x e
   have := t.to_subtype
   obtain ⟨m,n,r,h⟩ := Finite.exists_ne_map_eq_of_infinite
-    (fun n : ℕ => (⟨x^n*seed,translate_seed e n⟩ : shell))
+    (fun n : ℕ => (⟨x^n*seed,u e n⟩ : s))
   have w : x^m=x^n := mul_right_cancel (congrArg Subtype.val h)
-  have s (a b : ℕ) (u : a < b) (v : x^a=x^b) : x=1 := by
-    have z : x^(b-a)=1 := by
-      apply mul_left_cancel (a:=x^a)
-      rw [← pow_add,Nat.add_sub_of_le u.le,mul_one,v]
-    exact (pow_eq_one_iff.mp z).resolve_right (by omega)
-  rcases lt_or_gt_of_ne r with a|a
-  · exact s _ _ a w
-  exact s _ _ a w.symm
+  by_contra v
+  exact r (IsMulTorsionFree.pow_right_injective v w)
+
+theorem faithful_iff_finite : Faithful ↔ shell.Finite :=
+  ⟨fun h => (image_bound h).1,fun t => faithful_of_finite t translate_seed⟩
 
 end
 end Burau4.Compass.Signal.Band.Spectrum.Incidence.Middle
