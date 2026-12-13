@@ -103,9 +103,11 @@ these have levels \(mj+r(d)\). The off-axis conclusion forces this
 word of conjugates to be trivial. A diagonal entry then determines the
 translation exponent. Taking \(r=0,2\) proves the triple theorem.
 
-The proof does not cover three consecutive levels \(0,2,4\) in that
-order, arbitrary small powers, or the full pair \(W(a),W(b)\).
-Neither challenge target follows from these subgroup results.
+The [two-ended comparison](fold-compass-offsets.md) allows two
+independent paths and gives a separate scan covering straight jumps
+through \(0,2,4\) and successive adjacent levels under explicit
+exponent conditions. Arbitrary small powers and the full pair
+\(W(a),W(b)\) remain outside these results.
 
 ## Verification
 
