@@ -184,3 +184,7 @@ and individual `leanchecker` replays. The audited theorems, including
 the two challenge equivalences, depend only on allowed axioms
 (`propext`, `Classical.choice` and `Quot.sound`). There was no
 full Comparator run or verdict.
+
+[Reconstruction after a degree falls](fold-compass-descent.md)
+extends the scan through constant degrees and isolated losses. It
+also classifies reversals by comparing leading terms at opposite ends.
