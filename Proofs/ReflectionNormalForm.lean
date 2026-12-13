@@ -58,7 +58,7 @@ private noncomputable def switch : Parity →* Mˣ where
     rcases parity_cases p with rfl | rfl <;> rcases parity_cases q with rfl | rfl <;>
       simp [oddBit_ne_one, oddBit_mul_self, swap_square]
 
-private abbrev Extended := F ⋊[action] Parity
+abbrev Extended := F ⋊[action] Parity
 
 private theorem action_odd : action oddBit = invertAut := by
   simp [action, oddBit_ne_one]
@@ -66,7 +66,7 @@ private theorem action_odd : action oddBit = invertAut := by
 private theorem switch_odd : switch oddBit = swap := by
   simp [switch, oddBit_ne_one]
 
-private noncomputable def extendedFolded : Extended →* Mˣ :=
+noncomputable def extendedFolded : Extended →* Mˣ :=
   SemidirectProduct.lift folded switch fun p => by
     apply DFunLike.ext
     intro n
@@ -82,9 +82,9 @@ private def symbolBase : Color → F
   | some false => of false
   | some true => (of true)⁻¹
 
-private def symbol (c : Color) : Extended := ⟨symbolBase c, oddBit⟩
+def symbol (c : Color) : Extended := ⟨symbolBase c, oddBit⟩
 
-private theorem symbol_mul_self (c : Color) : symbol c * symbol c = 1 := by
+theorem symbol_mul_self (c : Color) : symbol c * symbol c = 1 := by
   have h : invertGenerators (symbolBase c) = (symbolBase c)⁻¹ := by
     cases c with
     | none => simp [symbolBase]
@@ -99,12 +99,85 @@ private theorem symbol_mul_self (c : Color) : symbol c * symbol c = 1 := by
 private theorem symbol_inv (c : Color) : (symbol c)⁻¹ = symbol c :=
   (mul_eq_one_iff_eq_inv'.mp (symbol_mul_self c)).symm
 
-private theorem extendedFolded_symbol (c : Color) : extendedFolded (symbol c) = reflection c := by
+theorem extendedFolded_symbol (c : Color) : extendedFolded (symbol c) = reflection c := by
   change folded (symbolBase c) * switch oddBit = reflection c
   rw [switch_odd]
   cases c with
   | none => simp [symbolBase]
   | some i => cases i <;> rfl
+
+theorem extendedFolded_inl (x : F) :
+    extendedFolded (SemidirectProduct.inl x) = folded x := by
+  change folded x * switch 1 = _
+  simp
+
+theorem swap_times_edge :
+    symbol none * symbol (some true) = SemidirectProduct.inl (of true) := by
+  apply SemidirectProduct.ext
+  · change 1 * action oddBit (of true)⁻¹ = of true
+    rw [one_mul, action_odd]
+    change invertGenerators ((of true)⁻¹) = of true
+    simp [invertGenerators, FreeGroup.lift_apply_of]
+  · exact oddBit_mul_self
+
+theorem axis_times_swap :
+    SemidirectProduct.inl (of false) * symbol none = symbol (some false) := by
+  apply SemidirectProduct.ext
+  · change of false * action 1 1 = of false
+    simp
+  · exact one_mul _
+
+/-- The extension is universal for a pair of elements inverted by an involution. -/
+theorem lift_pair {H : Type*} [Group H] (x y s : H)
+    (hs : s*s = 1) (hx : s*x*s = x⁻¹) (hy : s*y*s = y⁻¹) :
+    ∃ f : Extended →* H, f (SemidirectProduct.inl (of false)) = x ∧
+      f (SemidirectProduct.inl (of true)) = y ∧ f (symbol none) = s := by
+  let g : F →* H := FreeGroup.lift fun b => if b then y else x
+  let h : Parity →* H := {
+    toFun p := if p = 1 then 1 else s
+    map_one' := ite_eq_left rfl
+    map_mul' p q := by
+      rcases parity_cases p with rfl | rfl <;> rcases parity_cases q with rfl | rfl <;>
+        simp [oddBit_ne_one, oddBit_mul_self, hs] }
+  have ho : h oddBit = s := by simp [h,oddBit_ne_one]
+  have hc : ∀ p : Parity, g.comp (action p).toMonoidHom =
+      (MulAut.conj (h p)).toMonoidHom.comp g := by
+    intro p
+    rcases parity_cases p with rfl|rfl
+    · simp; rfl
+    rw [action_odd,ho]
+    apply FreeGroup.ext_hom
+    intro i
+    change g (invertGenerators (of i)) = s * g (of i) * s⁻¹
+    rw [invertGenerators,FreeGroup.lift_apply_of,map_inv,
+      show s⁻¹ = s from (mul_eq_one_iff_eq_inv'.mp hs).symm]
+    unfold g
+    rw [FreeGroup.lift_apply_of]
+    cases i
+    · exact hx.symm
+    · exact hy.symm
+  refine ⟨SemidirectProduct.lift g h (fun p => DFunLike.ext _ _ (DFunLike.congr_fun (hc p))),
+    ?_,?_,?_⟩
+  · change g (of false) * h 1 = x
+    simp [g]
+  · change g (of true) * h 1 = y
+    simp [g]
+  · change g 1 * h oddBit = s
+    simp [ho]
+
+/-- Every kernel element has even parity, by the determinant. -/
+theorem extended_kernel {x : Extended} (h : extendedFolded x = 1) :
+    ∃ w : F, x = SemidirectProduct.inl w ∧ rho (foldFree w) = 1 := by
+  obtain ⟨w,p⟩ := x
+  rcases parity_cases p with rfl|rfl
+  · refine ⟨w,rfl,(rho_eq_one_iff _).mpr ?_⟩
+    rwa [← extendedFolded_inl]
+  · change folded w * switch oddBit = 1 at h
+    rw [switch_odd] at h
+    have e := odd_det w
+    rw [odd,h,Units.val_one,Matrix.det_one] at e
+    have he := congrArg (LaurentPolynomial.eval₂ (RingHom.id ℤ) (1 : ℤˣ)) e
+    norm_num at he
 
 private def freeEval (L : List Color) : Extended := (L.map symbol).prod
 
@@ -142,12 +215,7 @@ private theorem even_representation (n : F) :
         simp
       · exact oddBit_mul_self
     · refine ⟨[none, some true], rfl, ?_⟩
-      apply SemidirectProduct.ext
-      · change 1 * action oddBit (of true)⁻¹ = of true
-        rw [one_mul, action_odd]
-        change invertGenerators ((of true)⁻¹) = of true
-        simp [invertGenerators, FreeGroup.lift_apply_of]
-      · exact oddBit_mul_self
+      simpa [freeEval] using swap_times_edge
   | inv_of n ih =>
     obtain ⟨L, hp, hL⟩ := ih
     refine ⟨L.reverse, by simpa using hp, ?_⟩

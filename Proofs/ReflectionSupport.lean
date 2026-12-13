@@ -11,7 +11,7 @@ local notation "L" => LaurentPolynomial D
 
 private abbrev exponent (i : ℤ) : WithBot ℤ := i
 
-private theorem degree_eq (p : L) : p.degree = p.supDegree exponent :=
+theorem degree_eq (p : L) : p.degree = p.supDegree exponent :=
   Finset.max_eq_sup_withBot _
 
 private theorem support_le_degree {p : L} {i : ℤ} (hi : i ∈ p.coeff.support) :
@@ -19,7 +19,7 @@ private theorem support_le_degree {p : L} {i : ℤ} (hi : i ∈ p.coeff.support)
   rw [degree_eq]
   exact Finset.le_sup hi
 
-private theorem degree_mul [IsDomain D] (p q : L) : (p*q).degree = p.degree+q.degree := by
+theorem degree_mul [IsDomain D] (p q : L) : (p*q).degree = p.degree+q.degree := by
   obtain rfl | hp := eq_or_ne p 0
   · simp
   obtain rfl | hq := eq_or_ne q 0
@@ -58,7 +58,7 @@ private theorem degree_mul [IsDomain D] (p q : L) : (p*q).degree = p.degree+q.de
   · rw [pa, qb, ← WithBot.coe_add]
     exact support_le_degree htop
 
-private theorem degree_add_le (p q : L) : (p+q).degree ≤ max p.degree q.degree := by
+theorem degree_add_le (p q : L) : (p+q).degree ≤ max p.degree q.degree := by
   simp only [degree_eq]
   exact AddMonoidAlgebra.supDegree_add_le
 

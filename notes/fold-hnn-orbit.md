@@ -175,7 +175,9 @@ $Y_1=0$, so one of the two opposite pairs coincides. A two-step Britton
 check prevents backtracking in the image of a reduced HNN walk.
 `FoldingHNN.stable_length_ge_six_of_kernel` proves that any nonidentity
 integral kernel word has at least six stable letters in reduced HNN form.
-The remaining graph problem is to exclude longer cycles.
+The [normalized turn argument](fold-turn-intervals.md) raises this
+bound to ten for kernel words by comparing degrees and the top two
+Laurent coefficients. The general orbit graph cycle problem remains open.
 
 ### The integral folded lattice
 

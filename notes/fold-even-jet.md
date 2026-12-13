@@ -12,6 +12,15 @@ Lean verifies the common-kernel equality in
 `Burau4.EvenFold.mem_commutator_even_of_rho_eq_one`. The comparison
 words below are checked by exact Laurent arithmetic.
 
+The [mod-three cover](fold-three-cover.md) gives another checked
+obstruction. It detects a family arbitrarily deep in the lower
+central series of the parity cover.
+
+The [quaternion cover](fold-quaternion-cover.md) refines the parity
+test by four integral coordinates. The square-zero increments at
+minus one also yield an [injectivity theorem for word equations](fold-rigidity.md)
+on the full folding image.
+
 ## Generators and specializations
 
 Use the four coset representatives $1,a,b,ab$ for $E$. For a parity

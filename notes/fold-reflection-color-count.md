@@ -6,6 +6,9 @@ Let \(F=\langle a,b\rangle\) be the folding group. Extend it by the involution \
 \]
 Its even subgroup is \(F\), with generators \(a=US\) and \(b=ST\). We prove that the image of a cyclically reduced odd word of length greater than one cannot square to the identity if any color occurs at most seven times. The length between occurrences of a color is unrestricted. A larger sufficient condition uses the parity of those gaps.
 
+See the [Lean proof by meeting columns and two jets](fold-turn-mass.md)
+for an independent derivation of the exclusion through seven occurrences.
+
 ## Matrices and parity
 
 Use the integral frame \((e_1,te_3,(1,1+t,t)^{\mathsf T})\) and form \(J=\operatorname{diag}(1,1,s)\) of the [integral folding representation](fold-hnn-orbit.md). Set \(s=t+t^{-1}\), \(p=s-1\), \(q=1-t\), and \(\bar q=1-t^{-1}\). In this frame \(S\) swaps the first two coordinates, and

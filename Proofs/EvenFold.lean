@@ -25,7 +25,7 @@ private theorem abelianization_eq_prod_zpow {ι K : Type*} [Fintype ι] [Group K
   exact Subgroup.mem_top _
 
 /-- An abelian target detecting every exponent vector has commutator kernel. -/
-private theorem ker_eq_commutator_of_zpow {ι K A : Type*} [Fintype ι] [Group K] [CommGroup A]
+theorem ker_eq_commutator_of_zpow {ι K A : Type*} [Fintype ι] [Group K] [CommGroup A]
     (g : ι → K) (hg : Subgroup.closure (Set.range g) = ⊤) (f : K →* A)
     (detect : ∀ n : ι → ℤ, (∏ i, f (g i) ^ n i) = 1 → ∀ i, n i = 0) :
     f.ker = commutator K := by
@@ -58,7 +58,7 @@ private def representative (p : Parity) : F :=
     if p.toAdd.2 = 0 then 1 else b
   else if p.toAdd.2 = 0 then a else a * b
 
-private def gen : Fin 5 → F :=
+def gen : Fin 5 → F :=
   ![a * a, b * a * b⁻¹ * a⁻¹, b * b, a * b * a * b⁻¹, a * b * b * a⁻¹]
 
 private abbrev H : Subgroup F := Subgroup.closure (Set.range gen)
@@ -134,7 +134,7 @@ private def shiftHom : Exponents →* ZMatrix where
     fin_cases i <;> fin_cases j <;>
       simp [shift, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
-private noncomputable def evalNegOne : R →+* ℤ :=
+noncomputable def evalNegOne : R →+* ℤ :=
   LaurentPolynomial.eval₂ (Int.castRingHom ℤ) (-1 : ℤˣ)
 
 /-- The folding representation evaluated at the unit minus one. -/
@@ -251,9 +251,9 @@ private theorem positive_gen (i : Fin 5) :
   have hb : atPosOneJet b = genB := atPosOneJet_letter true
   fin_cases i <;> simp [gen, map_mul, map_inv, ha, hb] <;> apply Units.ext <;> decide
 
-private def evenGen (i : Fin 5) : even := ⟨gen i, closure_eq_even ▸ gen_mem i⟩
+def evenGen (i : Fin 5) : even := ⟨gen i, closure_eq_even ▸ gen_mem i⟩
 
-private theorem even_generates : Subgroup.closure (Set.range evenGen) = ⊤ := by
+theorem even_generates : Subgroup.closure (Set.range evenGen) = ⊤ := by
   apply Subgroup.map_injective even.subtype_injective
   rw [MonoidHom.map_closure, Subgroup.map_top, Subgroup.range_subtype, ← Set.range_comp]
   exact closure_eq_even
@@ -291,7 +291,7 @@ private theorem parity_eq : parity = modTwo.comp exponents := by
   intro i
   cases i <;> simp [parity, exponents, letterParity, modTwo]
 
-private noncomputable def coordinates : even →* Multiplicative (Fin 5 → ℤ) where
+noncomputable def coordinates : even →* Multiplicative (Fin 5 → ℤ) where
   toFun w := Multiplicative.ofAdd
     ![(exponents w).toAdd.1, (exponents w).toAdd.2, (evenTangent w).toAdd 0 0,
       (evenTangent w).toAdd 0 1, (evenTangent w).toAdd 0 2]
@@ -304,11 +304,11 @@ private noncomputable def coordinates : even →* Multiplicative (Fin 5 → ℤ)
     funext i
     fin_cases i <;> simp only [Subgroup.coe_mul, map_mul] <;> rfl
 
-private def columns : Fin 5 → Fin 5 → ℤ :=
+def columns : Fin 5 → Fin 5 → ℤ :=
   ![![2, 0, -2, 1, 0], ![0, 0, 0, -2, 0], ![0, 2, -1, -1, 1],
      ![2, 0, 2, 1, 0], ![0, 2, 1, 1, -1]]
 
-private theorem coordinate_gen (j : Fin 5) :
+theorem coordinate_gen (j : Fin 5) :
     coordinates (evenGen j) = Multiplicative.ofAdd (columns j) := by
   have h := evenTangent_gen j
   simp only [coordinates, MonoidHom.coe_mk, OneHom.coe_mk, h]
@@ -390,5 +390,14 @@ theorem mem_commutator_even_of_rho_eq_one {w : F} (h : rho (foldFree w) = 1) :
     w ∈ ⁅even, even⁆ := by
   rw [← joint_kernel_eq]
   exact ⟨by simp [atNegOne, h], by simp [atPosOneJet, h]⟩
+
+/-- All the matrix increments at minus one annihilate one another. -/
+theorem shift_square_zero (x y : F) :
+    ((atNegOne x).val - 1) * ((atNegOne y).val - 1) = 0 := by
+  rw [atNegOne_eq]
+  change (shift (exponents x) - 1) * (shift (exponents y) - 1) = 0
+  apply Matrix.ext
+  intro i j
+  fin_cases i <;> fin_cases j <;> simp [shift,Matrix.mul_apply,Fin.sum_univ_three]
 
 end Burau4.EvenFold

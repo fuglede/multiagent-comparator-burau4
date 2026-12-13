@@ -34,3 +34,8 @@ The criterion has no length, color-count, or gap-count bound.
 The public theorem was checked by the pinned Lean elaborator and
 `leanchecker`. Its axiom audit lists `propext`, `Classical.choice`, and
 `Quot.sound`.
+
+The [binary corner criterion](fold-compass.md) encodes the direction of
+each change of color. It reduces faithfulness to the nonvanishing of
+one polynomial per finite binary word. The [run formulas](fold-compass-runs.md)
+give exact lowest coefficients for a family of arbitrary length.
