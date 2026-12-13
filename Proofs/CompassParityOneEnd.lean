@@ -46,24 +46,23 @@ theorem ClearAt.front (a : ClearAt b (i::p)) :
     rw [show Crest.flip (-1) (-1) = false by decide, side_step]
     exact ⟨h,n⟩
 
-theorem identify_level {h l : ℤ}
-    (a : LevelAt (side b (frontCol i (-1) x)) h)
-    (c : LevelAt (side b (frontCol j (-1) y)) l)
+theorem identify_level {k h l : ℤ}
+    (a : LevelAt (side b (frontCol i k x)) h)
+    (c : LevelAt (side b (frontCol j k y)) l)
     (e : output x=output y) : i=j := by
-  rw [col_change i j (-1) (-1) e,show Crest.flip (-1) (-1) = false by decide] at a
-  have t {v : Col} {k : ℤ} (u : LevelAt (pivot false k v) h)
-      (w : LevelAt v l) : k=0 := by
-    have := (w.x.shift (-k)).unique u.x
+  rw [col_change i j k k e,show Crest.flip k k=false by simp [Crest.flip]] at a
+  have t {v : Col} {z : ℤ} (u : LevelAt (pivot false z v) h)
+      (w : LevelAt v l) : z=0 := by
+    have := (w.x.shift (-z)).unique u.x
     have := w.c.unique u.c
     omega
-  have g : power (-1) (i-j)=0 := by
+  have g : power k (i-j)=0 := by
     cases b
     · simp only [side,Bool.false_eq_true,ite_false] at a c
       exact t a c
     simp only [side,ite_true,dual_pivot] at a c
     exact neg_eq_zero.mp (t a c)
-  simp [power] at g
-  omega
+  unfold power at g; split at g <;> omega
 
 end
 end Burau4.Compass.Signal.Band.Spectrum.Incidence.Parity
