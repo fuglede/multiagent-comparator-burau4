@@ -84,7 +84,7 @@ reading order** by negative letters at levels \(2,3,\ldots,N+1\).
 At the upper end the final counter has \(s=0,m=N,t=2\).
 Every member passes. The previous depth-and-count test fails
 for all \(N\ge5\). See [`staircase`, `stairs_unique` and
-`depth_only_fails`](../Proofs/CompassMismatchCriterion.lean).
+`depth_only_fails`](../Proofs/CompassMismatchFamily.lean).
 
 ## A necessary local condition for every reduced kernel word
 
@@ -128,3 +128,7 @@ All twelve `CompassMismatch` modules passed individual Lean checks
 and separate `leanchecker` replays. The audited theorems use only
 `propext`, `Classical.choice` and `Quot.sound`. No Comparator
 verdict is claimed.
+
+[Coefficient constraints on a return](fold-compass-return.md)
+treat equal leading coefficients using the next two terms and give
+an additional scan using one remembered displacement.
